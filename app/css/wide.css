@@ -1,0 +1,53 @@
+/* iPad・PC用。スマホの見た目は変えない（幅700px以上で、高さもある画面だけ） */
+.hw{display:none}.lva,.lvb,.lvc{display:contents}
+@media(min-width:700px) and (min-height:561px){
+#app{max-width:none;box-shadow:none}
+#hud{padding-inline:20px;gap:12px}.lv{max-width:440px;margin-right:auto}
+.page{padding:8px 24px 36px;gap:16px;width:100%;max-width:1200px;margin-inline:auto}
+.guide{max-width:640px}
+.chips{flex-wrap:wrap;overflow:visible}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(116px,1fr))}.tile{min-height:112px;font-size:15px;word-break:keep-all}
+.grid{grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:12px}.it img{height:112px}
+.pickm{grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:12px}
+.works{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.pinh{margin:0 -24px;padding-inline:24px}
+.fitw{margin:0 -24px;padding:0 24px 6px}
+#studio>.page{max-width:1000px;padding-top:max(14px,var(--top))}
+#nav{padding-inline:max(12px,calc(50% - 320px))}
+/* お部屋：窓や家具が切れないように、高さに合わせて広げる */
+.home .bub{max-width:460px;font-size:17px}
+.home .stage{width:min(72%,640px,max(190px,calc(100cqh - 170px)))}
+.scs{gap:14px}.scs.l{left:20px}.scs.r{right:20px}.sc{width:80px;height:82px;font-size:14px}
+.rst{left:20px;right:20px;top:12px}.home .bub{top:70px}
+.dock{padding:16px 24px 18px}
+.hw{display:grid;gap:10px}.hw h2{font-size:16px}.hw .tiles{gap:10px}.hw .tile{min-height:88px;font-size:14px}.hw .tile .ic{width:28px;height:28px}
+.hwl{display:grid;gap:8px}.hwl .note{min-height:54px;padding-block:6px}
+@container(min-aspect-ratio:5/6){.home .room>svg{width:83.4cqh;left:50%;transform:translateX(-50%);overflow:visible}}
+/* かぶせる画面は、まんなかに */
+.ov,.ov.mid{align-items:center;justify-content:center;padding:max(24px,var(--top)) 24px 24px}
+.ov .sheet{max-width:640px;max-height:100%;border-radius:28px;padding:20px 24px 24px}.ov.mid .sheet{max-width:560px}
+.ov:has(.fullin){padding:0}.ov .sheet.fullin{max-width:none;max-height:none;border-radius:0;padding:max(58px,calc(var(--top) + 50px)) 24px 24px}
+/* 配信モード：左に相棒、右に道具 */
+.ov.mid .sheet.lvm{max-width:1080px;grid-template-columns:minmax(230px,5fr) 8fr;gap:16px 22px;align-items:start;align-content:start}
+.lvm>.top{grid-column:1/-1;z-index:4}.lva,.lvc{display:grid;gap:14px;justify-items:center;width:100%}
+.lva{grid-area:2/1}.lvc{grid-area:3/1}.lvb{grid-area:2/2/5/3;display:grid;gap:14px;width:100%}.lvm .fit{width:min(250px,86%)}
+}
+/* 横向き：左にメニュー */
+@media(min-width:900px) and (min-height:561px) and (orientation:landscape){
+#app{display:grid;grid-template-columns:100px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
+#nav{grid-area:1/1/5/2;grid-template-columns:1fr;align-content:center;gap:12px;border-top:0;border-right:2px solid var(--line);padding:max(12px,var(--top)) 10px 12px}
+#nav button{min-height:76px}#nav .ic{width:28px;height:28px}
+#hud{grid-area:1/2}#view{grid-area:2/2}#mini{grid-area:3/2;padding-inline:20px}#upd{grid-area:4/2}
+.home{flex-direction:row}
+.dock{width:clamp(330px,34%,440px);flex:none;margin:0;border-radius:0;border-left:2px solid var(--line);overflow-y:auto;align-content:start;grid-auto-rows:max-content;gap:14px;padding:18px 20px}.dock .two .btn{padding-inline:8px;white-space:nowrap}
+.home .room{min-height:0}.hw .tiles{grid-template-columns:repeat(3,1fr)}.hw .tile{padding-inline:2px;font-size:13px;letter-spacing:-.02em}.dock .tpc{padding-left:10px;gap:4px}.dock .tpc .btn{padding-inline:9px}.dock .tpn strong{letter-spacing:-.03em}
+/* 着せ替え：左に相棒、右に服 */
+.page:has(>.fitw){grid-template-columns:minmax(260px,34%) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:28px}
+.fitw{grid-area:1/1/4/2;align-self:start;margin:0;padding:0 0 8px;background:none}.fitw .fit{width:min(94%,54dvh);margin:-6px auto 6px}.fitw .chips{justify-content:center}
+.page:has(>.fitw)>:not(.fitw){grid-column:2}
+/* カレンダー：左に月、右にその日 */
+.ov .sheet.calw{max-width:1040px;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:auto auto auto auto 1fr;column-gap:24px;align-content:start}
+.calw>.top{grid-column:1/-1}.calw>.calh{grid-area:2/1}.calw>.cal{grid-area:3/1/6/2;align-self:start;margin:0}.calw>.cnts{grid-area:2/2/4/3;align-content:start}.calw>.two{grid-area:4/2}.calw>details{grid-area:5/2}
+}
+/* マウスをのせたとき */
+@media(hover:hover) and (pointer:fine){.btn:hover,.tile:hover,.sc:hover,.it:hover,.note:hover,.pickm button:hover,.chips button:hover,.coin:hover,.rnd:hover{border-color:var(--ac)}#nav button:not([aria-current]):hover{background:var(--soft)}}

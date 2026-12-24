@@ -281,7 +281,7 @@ const FREE={night:{n:'深夜雑談',ch:[.63,.66,.86]},morning:{n:'朝活雑談',
   FR_COLS=[['rd','赤','#ff6470'],['or','オレンジ','#ffa64d'],['yl','黄','#ffe27a'],['lm','黄緑','#b9ee5c'],['gn','緑','#4fe07a'],['lb','水色','#4fe6f2'],['bl','青','#6f83ff'],['pu','紫','#b06bff'],['pk','ピンク','#ff7fd8'],['mix','カラフル','#ffffff']],
   // 配布元のポストのURL。入っているものだけ、画面にリンクが出る
   SRC_URL={night:'',morning:'',last:'',hallo:'',result:'',give:'',week:''};
-const srcLink=k=>{const u=safeURL(SRC_URL[k]);return u?`<p class="sub"><a href="${esc(u)}" target="_blank" rel="noopener">このデザインの配布元を見る</a></p>`:''};
+const srcLink=k=>{if(!(k in SRC_URL))return'';const u=safeURL(SRC_URL[k]);return`<p class="sub">素材提供：月鈴兎萌${u?`<br><a href="${esc(u)}" target="_blank" rel="noopener">このデザインの配布元を見る</a>`:''}</p>`};
 const frCol=k=>wz.fcol[k]||FREE[k].cols[0],frFile=(k,r)=>{const f=FREE[k],fg=r==='fg';return k+(f.cols&&!(fg&&f.one)?'-'+frCol(k):'')+'-'+r+(fg&&f.opt?wz.fopt[k]||'':'')},frKeys=()=>{const m=new Date().getMonth()+1;return Object.keys(FREE).sort((a,b)=>(FREE[b].m===m)-(FREE[a].m===m))},frSrc=n=>`img/free/${n}.webp`,frMem=new Map();
 // 見本のあいだは素材ボックスに入れず、作品にするとき（keep）に、使った分だけ入れる
 function frArt(n,name,role,o){if(!frMem.has(n))frMem.set(n,(async()=>{const a={product:'TP-S000',color:'',word:'',slot:'',v:'FREE',group:'TP-S000|free-'+n,role,name,w:900,h:900,...o,blob:await grab(frSrc(n))};a.id=await assetId(a.blob,a.group);return a})().catch(e=>{frMem.delete(n);throw e}));return frMem.get(n)}

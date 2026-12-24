@@ -35,7 +35,7 @@ function room(lv){
   const nt=['evening','late'].includes(slot()),d=mode()==='dark'||nt,k='stroke="#5b4030" stroke-width="3" stroke-linejoin="round"',has=n=>lv>=n;
   const stars=n=>Array.from({length:n},(_,i)=>`<circle cx="${(i%2?207:153)+(i*17)%40}" cy="${(i%4>1?150:105)+(i*23)%31}" r="${i%3?1.6:2.6}" fill="#ffe9a3"/>`).join('');
   return `<svg viewBox="0 0 400 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-  <path d="M-200 355H600V480H-200Z" fill="var(--fl)"/><path d="M-200 355H600" stroke="#0002" stroke-width="5"/>
+  <path d="M-900 355H1300V480H-900Z" fill="var(--fl)"/><path d="M-900 355H1300" stroke="#0002" stroke-width="5"/>
   <g ${k}><rect x="138" y="90" width="124" height="106" rx="14" fill="#fff"/><rect x="147" y="99" width="106" height="88" rx="8" fill="${nt?'#28356b':'#a9dcf5'}"/></g>${nt?`<circle cx="228" cy="122" r="11" fill="#fff2b8"/>${stars(has(40)?16:5)}`:'<path d="M160 146q4-16 18-10 12-14 24 2 14-2 12 12h-54Z" fill="#fff"/>'+(has(40)?stars(12):'')}<path d="M200 99V187M147 143H253" stroke="#fff" stroke-width="5"/>
   ${has(8)?`<g ${k} transform="rotate(-4 106 130)"><rect x="82" y="98" width="42" height="60" rx="3" fill="#fff"/><path d="m103 108 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z" fill="#ff9fb8" stroke-width="2"/></g>`:''}
   ${has(18)?`<g ${k}><rect x="282" y="190" width="72" height="166" rx="5" fill="#b98552"/><path d="M282 242h72M282 296h72"/><path d="M290 241v-36h10v36M302 241v-30h9v30M314 241v-40h12v40M292 295v-32h12v32M306 295v-39h9v39M330 295v-30h10v30" fill="#f7b5c4" stroke-width="2"/></g>`:''}
@@ -59,6 +59,10 @@ function nav(){const N=S.owned.filter(i=>!S.seen.includes(i)&&i!=='outfit-salope
 const guide=(t,mv='tilt')=>`<div class="guide" data-mv="${mv}"><button class="g" data-a="poke" aria-label="${esc(nm())}をなでる">${mascot()}</button><p>${esc(t)}</p></div>`;
 function views(){return{home:vHome,tools:vTools,dress:vDress,zukan:vZukan}[tab]()}
 function render(keep){hud();nav();const v=$('#view'),y=v.scrollTop;v.innerHTML=views();v.scrollTop=keep?y:0;const g=v.querySelector('.guide');if(g&&!keep)setTimeout(()=>act(g,g.dataset.mv),250)}
+// 読みこみ途中はアイコンがまだないので、ある物だけ出す（home.js が最後にもう一度描く）
+// 広い画面だけに出す、このあとの予定と、よく使う道具（css/wide.css で切りかえ）
+function homeWide(){const all=TOOLS.flatMap(g=>g[1]),pins=(S.tpins.length?S.tpins:['cal','studio','se','lots','gifts','rank']).map(k=>all.find(t=>t[0]===k)).filter(t=>t&&P[t[1]]),n=nextStream(),L=upcoming().filter(s=>s!==n&&s.id!==n?.id).slice(0,2);
+  return`<div class="hw">${L.length?`<h2>そのあとの予定</h2><div class="hwl">${L.map(s=>`<button class="note" data-a="streams">${ic('cal')}<div><strong>${esc(s.title)}</strong><small>${fmt(s.at)}</small></div></button>`).join('')}</div>`:''}<h2>よく使う道具</h2><div class="tiles">${pins.map(t=>TILE(t[0],t[1],t[2],t[3]?.()||'')).join('')}</div></div>`}
 function vHome(){
   const n=nextStream(),w=waiting()[0],d=dueList();
   say=say||chat();
@@ -69,13 +73,13 @@ function vHome(){
    <div class="scs l"><button class="sc" data-a="dues">${ic('bell')}おしらせ${d.length?`<span class="badge">${d.length}</span>`:''}</button><button class="sc" data-a="cal">${ic('cal')}予定</button></div>
    <div class="scs r"><button class="sc" data-a="talk">${ic('chat')}おはなし</button><button class="sc" data-a="closet">${ic('cap')}ガチャ</button></div>
    <button class="stage" data-a="poke" id="stage" aria-label="${esc(nm())}をなでる"><span class="shadow"></span>${mascot({cls:slot()==='late'?'sleepy':''})}</button></div>
-   <div class="dock">${window.mvNote?.()||''}${window.homeNow?.()||''}${card}${window.homeTopic?.()||''}<div class="two"><button class="btn pri" data-a="live">${ic('mic')}配信モード</button><button class="btn" data-a="reflect">${ic('pen')}ふりかえり</button></div></div></div>`;
+   <div class="dock">${window.mvNote?.()||''}${window.homeNow?.()||''}${card}${window.homeTopic?.()||''}<div class="two"><button class="btn pri" data-a="live">${ic('mic')}配信モード</button><button class="btn" data-a="reflect">${ic('pen')}ふりかえり</button></div>${homeWide()}</div></div>`;
 }
 const TILE=(a,i,n,b)=>`<button class="tile" data-a="${a}">${ic(i)}${n}${b?`<span class="badge">${b}</span>`:''}</button>`;
 // 道具の一覧。[操作, アイコン, 名前, しるしの数]
 const TOOLS=[['配信のまえ',[['cal','cal','カレンダー'],['rank','rank','ランク管理'],['streams','mic','配信予定',()=>upcoming().length],['dues','bell','リマインダー',()=>dueList().length],['studio','img','画像スタジオ'],['events','flag','イベント週',()=>evNow().length],['news','news','ニュース'],['debut','rocket','デビュー前<br>準備']]],
   ['配信中',[['live','mic','配信モード'],['se','bolt','効果音'],['bgm','note','BGM・<br>カラオケ'],['topics','chat','話題カード'],['cnts','count','カウンター'],['timers','clock','タイマー']]],
-  ['配信のあと',[['reflect','pen','ふりかえり'],['report','chart','レポート'],['result','frame','リザルト'],['album','img','サムネアルバム']]],
+  ['配信のあと',[['reflect','pen','ふりかえり'],['report','chart','レポート'],['result','frame','リザルト'],['album','img','サムネ<wbr>アルバム']]],
   ['企画とお礼',[['lots','cap','配信用ガチャ'],['wheels','wheel','ルーレット'],['panels','panel','パネル開け'],['vows','ban','禁止・<br>筋トレ'],['gifts','gift','返礼品',()=>S.gives.filter(g=>!g.done).length],['songs','song','楽曲申請']]]],MAXPIN=6;
 let pinning=false;
 function vTools(){const all=TOOLS.flatMap(g=>g[1]),pins=S.tpins.map(k=>all.find(t=>t[0]===k)).filter(Boolean),T=t=>TILE(t[0],t[1],t[2],t[3]?.()||''),E=t=>{const n=S.tpins.indexOf(t[0])+1;return`<button class="tile pk" data-a="pin:${t[0]}" aria-pressed="${n>0}">${ic(t[1])}${t[2]}${n?`<span class="badge">${n}</span>`:''}</button>`};
@@ -140,8 +144,8 @@ function reflectSheet(){const last=S.streams.filter(s=>s.done).sort((a,b)=>b.at.
 
 let tick;
 function liveSheet(){const re=live;const n=waiting()[0]||nextStream();live=re||{t:Date.now(),id:n&&new Date(n.at)-new Date()<36e5*3?n.id:'',drink:0};topic=topic||pick(TOPICS);if(!re)liveBgm(S.streams.find(s=>s.id===live.id));
-  open(`<div class="top"><h1>配信モード</h1><button class="btn sm" data-a="close">とじる</button></div><p class="sub">${live.id?esc(S.streams.find(s=>s.id===live.id).title):'配信のおとも'}</p><div style="font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums" id="lclk">0:00</div><div class="fit" style="margin:0">${mascot()}</div><p id="lsay" style="font-weight:800;min-height:3em">${esc(fill(pick(L().nervous)))}</p>
-  ${livePanel()}<div class="card" style="width:100%"><small class="sub">こまったときの話題</small><strong id="tp" style="font-size:18px">${esc(topic)}</strong><button class="btn sm" data-a="topic">べつの話題</button></div><button class="btn pri wide" data-a="liveend">配信おわり！</button><p class="sub">30分ごとに水分補給の声かけをします。とじてもBGMはそのまま流れます。</p>`,{mid:1});
+  open(`<div class="top"><h1>配信モード</h1><button class="btn sm" data-a="close">とじる</button></div><div class="lva"><p class="sub">${live.id?esc(S.streams.find(s=>s.id===live.id).title):'配信のおとも'}</p><div style="font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums" id="lclk">0:00</div><div class="fit" style="margin:0">${mascot()}</div><p id="lsay" style="font-weight:800;min-height:3em">${esc(fill(pick(L().nervous)))}</p></div>
+  <div class="lvb">${livePanel()}</div><div class="lvc"><div class="card" style="width:100%"><small class="sub">こまったときの話題</small><strong id="tp" style="font-size:18px">${esc(topic)}</strong><button class="btn sm" data-a="topic">べつの話題</button></div><button class="btn pri wide" data-a="liveend">配信おわり！</button><p class="sub">30分ごとに水分補給の声かけをします。とじてもBGMはそのまま流れます。</p></div>`,{mid:1,cls:'lvm'});
   clearInterval(tick);tick=setInterval(()=>{if(!live)return;const s=Math.floor((Date.now()-live.t)/1e3);const lc=$('#lclk');if(lc)lc.textContent=(s>=3600?Math.floor(s/3600)+':'+p2(Math.floor(s/60)%60):Math.floor(s/60))+':'+p2(s%60);const k=Math.floor(s/1800);if(k>live.drink){live.drink=k;const m='30分たったよ。お水をひとくち、どうぞ！';if(lc){$('#lsay').textContent=m;act($('.sheet'),'hop2',1)}else toast('お水をひとくち、どうぞ！','30分ごとの声かけだよ','hop2')}else if(lc&&s%40===0&&s)act($('.sheet'),pick(['nod','sway','tilt']))},1000)}
 let gp='';
 function closet(k){const gs=PACKS.filter(p=>p.gacha),full=p=>p.items.every(i=>S.owned.includes(i.id));gp=gs.some(p=>p.id===k)?k:gp||(gs.findLast(p=>!full(p))||gs.at(-1)).id;const p=gs.find(p=>p.id===gp),pool=p.items,rest=pool.filter(i=>!S.owned.includes(i.id));
