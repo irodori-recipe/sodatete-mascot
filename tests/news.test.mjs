@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';
+import {rss,iriam,fresh,dump,parseNews,text,jst} from '../scripts/news.mjs';
+const S={name:'T',host:'example.com',genres:['ゲーム']};
+const it=(t,u='https://example.com/a',d='Wed, 23 Dec 2026 16:00:00 +0000')=>`<item><title>${t}</title><link>${u}</link><pubDate>${d}</pubDate></item>`;
+test('RSSを読む・日本時間にする',()=>assert.deepEqual(rss(it('<![CDATA[A &amp; B]]>'),S),[['A & B','T','https://example.com/a',['ゲーム'],'2026-12-24','']]));
+test('よそのリンク・httpsでないリンク・同じ記事をはじく',()=>assert.equal(rss(it('x','https://evil.com/')+it('x','http://example.com/')+it('x','javascript:alert(1)')+it('x','https://badexample.com/')+it('a')+it('b'),S).length,1));
+test('暗い話題・広告をはじく',()=>assert.equal(rss(it('〇〇さん死去')+it('【PR】新作'),S).length,0));
+test('Atomを読む',()=>assert.equal(rss('<entry><title type="html">x</title><link rel="self" href="https://example.com/s"/><link href="https://example.com/z"/><updated>2026-12-23T00:00:00Z</updated></entry>',S)[0][2],'https://example.com/z'));
+test('IRIAM公式を読む',()=>{const c=(h,t,d)=>`<div id="block-x" class="notion-collection-card gallery"><a id="b" href="${h}" class="notion-link notion-collection-card__anchor" data-x="1">${t}</a><span class="date">${d}</span></div>`;const r=iriam(c('/abc','冬の イベント ','2026年12月1日')+c('/d','なし',''),{name:'IRIAM公式',genres:['IRIAM公式']});assert.equal(r.length,1);assert.equal(r[0][4],'2026-12-01');assert.equal(r[0][2],'https://info.iriam.com/abc')});
+test('古い記事と未来の記事を外す',()=>assert.deepEqual(fresh([['a','','',[],'2026-12-23'],['b','','',[],'2026-12-01'],['c','','',[],'2026-12-25']],{days:7},'2026-12-23').map(n=>n[0]),['a']));
+test('書き出しと読み直し・タグを閉じられない',()=>{const n={at:'2026-12-23 12:00',src:['T'],items:[['</script><b>','T','https://example.com/',['ゲーム'],'2026-12-23','']]},s=dump(n);assert.ok(!s.includes('</script'));const c={window:{}};vm.runInNewContext(s,c);assert.equal(c.window.NEWS.items[0][0],'</script><b>');assert.deepEqual(parseNews(s),n)});
+test('文字の後しまつ',()=>{assert.equal(text('a&#x3042;&#12356; &lt;b&gt;'),'aあい <b>');assert.equal(jst('x'),'')});

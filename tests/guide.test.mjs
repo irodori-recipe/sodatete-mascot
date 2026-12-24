@@ -1,0 +1,16 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import vm from 'node:vm';
+const J=f=>readFile(new URL('../'+f,import.meta.url),'utf8');
+test('説明書をひらいても、アプリの画面を返さない',async()=>{const on={},hit=[],scope='https://example.com/app/',cache={match:async k=>{hit.push(k);return 'アプリ'},put:async()=>{}};
+  vm.runInNewContext(await J('pwa/sw.js'),{URL,Promise,Error,Response,setTimeout,clearTimeout,location:{origin:'https://example.com'},caches:{open:async()=>cache,match:async()=>null},fetch:async()=>({ok:true,clone(){return this}}),self:{registration:{scope},addEventListener:(k,f)=>on[k]=f}});
+  const ask=(p,mode)=>{let r=null;on.fetch({request:{method:'GET',url:scope+p,mode},respondWith:x=>r=x});return r};
+  for(const p of['guide','guide/','guide/index.html','guide/#home'])assert.equal(ask(p,'navigate'),null,p);assert.equal(ask('guide/img/home.webp','no-cors'),null);
+  assert.equal(await ask('','navigate'),'アプリ');assert.equal(await ask('?x=1','navigate'),'アプリ');assert.deepEqual(hit,['./','./'])});
+test('設定に説明書のリンクがある',async()=>{const c=JSON.parse(await J('site.config.json'));assert.ok((await J('app/js/tooldata.js')).includes(`GUIDE_URL='${c.site_url}/guide/'`));assert.match(await J('app/js/app.js'),/LK\(GUIDE_URL/)});
+test('お渡しメッセージと、同じ人のまとめかた',async()=>{const c=vm.createContext({module:{exports:{}}});vm.runInContext(await J('app/js/gives.js'),c);const{gvKey,gvText}=c.module.exports;
+  assert.equal(gvKey('てすと さん'),gvKey(' てすと'));assert.equal(gvKey('ＡＢＣ'),gvKey('abcさん'));assert.notEqual(gvKey('みか'),gvKey('みかちゃん'));assert.equal(gvKey('さん'),'さん');assert.match(gvText('あ',['ボイス'],'https://a.jp'),/「ボイス」をお届けします。\nhttps:\/\/a\.jp\n受け取り期限/);
+  const t=gvText('あ',['ボイス2','ボイス3 ×3'],'');assert.match(t,/お礼をまとめてお届けします。\n・ボイス2\n・ボイス3 ×3$/);assert.doesNotMatch(t,/期限/)});
+test('ギフト耐久の数えかたと、ギフトの読み取り',async()=>{const c=vm.createContext({P:{},module:{exports:{}}});vm.runInContext(await J('app/js/taikyu.js'),c);const{tkSum,tkRead,tkText}=c.module.exports,I=(got,need,p)=>({n:'あ',c:'',p,need,got});
+  const s=tkSum({items:[I(1,1,10),I(1,3,100),I(0,1,0)]});assert.deepEqual([s.kind,s.ok,s.left,s.pt,s.rest],[3,1,3,110,200]);assert.equal(tkSum({items:[]}).rate,0);
+  assert.deepEqual(JSON.parse(JSON.stringify(tkRead('・バラ　10\nハート 1,000pt ×3\n\nくす玉\n花火500pt\nメガホン2'))),[{n:'バラ',c:'',p:10,need:1},{n:'ハート',c:'',p:1000,need:3},{n:'くす玉',c:'',p:0,need:1},{n:'花火',c:'',p:500,need:1},{n:'メガホン2',c:'',p:0,need:1}]);
+  assert.match(tkText({name:'全ギフト',items:[I(1,1,1),I(0,1,1)]}),/2種類のうち、1種類クリア/);assert.match(tkText({name:'全ギフト',items:[I(1,1,1)]},'#x'),/ぜんぶクリア[\s\S]*#x$/)});
+test('ギフトの一覧：名前が同じならポイントも同じで、長さと数字が正しい',async()=>{const c=vm.createContext({});vm.runInContext(await J('app/data/gifts.js')+';globalThis.G=GIFTS',c);const m=new Map;assert.ok(c.G.length>5);for(const[k,L]of c.G){assert.ok(k.length<=20);assert.equal(new Set(L.map(x=>x[0])).size,L.length,k);for(const[n,p]of L){assert.ok(n.length<=30&&Number.isInteger(p)&&p>0&&p<=30000,n);assert.equal(m.get(n)??p,p,n);m.set(n,p)}}assert.ok(m.size<=500)});

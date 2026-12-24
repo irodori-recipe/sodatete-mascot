@@ -1,0 +1,35 @@
+// 〇〇禁止・筋トレなど、ギフトの数でふえる約束ごと
+Object.assign(P,{ban:'<circle cx="12" cy="12" r="8.500"/><path d="m6 6 12 12"/>',arm:'<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>'});
+const MAXV=12,VK={ban:'禁止チャレンジ',work:'回数チャレンジ'},VU=['回','秒','分','セット','曲'];
+// 合計は「はじめの数＋ギフトの数×1個ぶん」。上限をこえた分は数えない
+const vwRaw=v=>v.base+v.n*v.per,vwTotal=v=>v.cap===''?vwRaw(v):Math.min(v.cap,vwRaw(v));
+const vwEnd=v=>v.kind==='ban'&&vwTotal(v)?dAdd(v.from,vwTotal(v)-1):'';
+// 禁止の1日は日付で区切る。最後の日の23:59まで
+function vwState(v,t){if(v.done)return'done';if(v.kind==='work')return vwTotal(v)&&v.did>=vwTotal(v)?'fin':'on';if(!vwTotal(v))return'wait';return t<v.from?'soon':t>vwEnd(v)?'fin':'on'}
+function vwLeft(v,t){return v.kind==='work'?Math.max(0,vwTotal(v)-v.did):vwState(v,t)==='soon'?vwTotal(v):vwEnd(v)&&t<=vwEnd(v)?dGap(t,vwEnd(v))+1:0}
+if(typeof window!=='undefined'&&typeof A!=='undefined'){
+  const by=id=>S.vows.find(v=>v.id===id),N=n=>n.toLocaleString('ja-JP'),ttl=v=>v.kind==='ban'?v.name+'禁止':v.name;
+  window.vwOpen=()=>S.vows.filter(v=>!v.done);
+  window.vwLine=(v,t=dayKey())=>{const s=vwState(v,t),l=vwLeft(v,t);return v.kind==='work'?s==='fin'?'ぜんぶできた！':`のこり ${N(l)}${v.unit}`:s==='wait'?'まだ0日':s==='soon'?`${dJ(v.from)}から ${l}日間`:s==='fin'?'おつかれさま！':`あと${l}日`};
+  window.vwName=ttl;
+  // カレンダーの帯
+  window.vwBars=()=>S.vows.filter(v=>v.kind==='ban'&&vwTotal(v)).map(v=>({from:v.from,to:v.stop&&v.stop<vwEnd(v)?v.stop:vwEnd(v),name:ttl(v),id:v.id}));
+  const row=v=>{const t=dayKey(),s=vwState(v,t),T=vwTotal(v),over=v.cap!==''&&vwRaw(v)>=v.cap;return`<div class="cnt vw ${s==='fin'?'ok':''}" data-vw="${v.id}"><button class="cn" data-a="vwedit:${v.id}" aria-label="${esc(ttl(v))}の設定">${esc(ttl(v))}${ic('pen')}</button><p class="vwl"><b>${vwLine(v,t)}</b>${v.kind==='ban'&&T?`<small>${dJ(vwEnd(v))} 23:59まで</small>`:''}${v.kind==='work'?`<small>${N(v.did)} / ${N(T)}${v.unit}</small>`:''}</p>${v.kind==='work'&&T?`<i class="bar"><i style="width:${Math.min(100,v.did/T*100)}%"></i></i>`:''}
+   <div class="cv"><button class="cb" data-a="vwadd:${v.id}:-1" aria-label="${esc(v.gift)}を1つへらす">${ic('minus')}</button><p aria-live="polite"><b>${N(v.n)}</b><small>${esc(v.gift)}</small></p><button class="cb p" data-a="vwadd:${v.id}:1" aria-label="${esc(v.gift)}を1つふやす">${ic('plus')}</button></div><small class="ci_">1個で${N(v.per)}${v.kind==='ban'?'日':v.unit}${v.base?`・はじめに${N(v.base)}${v.kind==='ban'?'日':v.unit}`:''}${v.cap!==''?`・${over?'上限の':'上限 '}${N(v.cap)}${v.kind==='ban'?'日':v.unit}${over?'になったよ':''}`:''}</small>
+   ${v.kind==='work'&&T?`<div class="row vwd">${[...new Set([1,5,10,30,vwLeft(v)])].filter(n=>n>0&&n<=vwLeft(v)).slice(-4).map(n=>`<button class="btn sm" data-a="vwdid:${v.id}:${n}">${n===vwLeft(v)?'ぜんぶ':n+v.unit}やった</button>`).join('')}${v.did?`<button class="btn sm" data-a="vwdid:${v.id}:-1">−1</button>`:''}</div>`:''}${s==='fin'||s==='on'&&(T||v.did)?`<button class="btn sm wide ${s==='fin'?'pri':''}" data-a="vwdone:${v.id}">${s==='fin'?'達成！おしまいにする':'ここでおしまいにする'}</button>`:''}</div>`};
+  window.vowsSheet=keep=>{const L=vwOpen(),D=S.vows.filter(v=>v.done).reverse();open(tp('禁止・筋トレチャレンジ')+guide('ギフトの数でふえていくチャレンジだよ','hop2')+`<div class="two"><button class="btn pri" data-a="vwnew:ban">${ic('ban')}〇〇禁止</button><button class="btn pri" data-a="vwnew:work">${ic('arm')}筋トレなど</button></div><div class="cnts">${L.map(row).join('')}</div>${L.length?'':'<p class="sub">「バラ1個でチョコ禁止1日」「ハート1個でスクワット10回」のように、決まりを自由に作れます。</p>'}`
+    +(D.length?`<h2>これまでのチャレンジ</h2>${D.slice(0,30).map(v=>`<div class="note"><div><strong>${esc(ttl(v))}</strong><small>${v.kind==='ban'?`${dJ(v.from)}〜${v.stop?dJ(v.stop):''}`:`${N(v.did)}${v.unit}`}・${esc(v.gift)} ${N(v.n)}個</small></div><button class="rnd del" data-a="ask:vow:${v.id}" aria-label="${esc(ttl(v))}の記録を消す">${ic('trash')}</button></div>`).join('')}`:'')+'<p class="sub">水分・食事・お薬・睡眠にかかわる禁止は、やめておこう。体がつらい日は、いつでも「ここでおしまい」で大丈夫です。</p>',{keep})};
+  const form=(k,id)=>{const v=by(id),b=k==='ban',u=b?'日':'';open(tp(id?'チャレンジをなおす':b?'〇〇禁止をつくる':'筋トレなどをつくる','vows')+FORM('t-vw',`<input type="hidden" name="kind" value="${k}">${F(b?'なにを禁止する？（うしろに「禁止」がつきます）':'なにをする？','name',v?.name||'',`maxlength="20" required placeholder="${b?'例：チョコ':'例：スクワット'}"`)}${F('どのギフトで？','gift',v?.gift||'',`maxlength="20" required placeholder="例：${b?'バラ':'ハート'}"`)}
+    <div class="two">${F(b?'1個で何日？':'1個でどれだけ？','per',v?.per??(b?1:10),'type="number" inputmode="numeric" min="1" max="10000" required')}${b?F('いつから？','from',v?.from||dAdd(dayKey(),1),'type="date" required'):SEL('数え方','unit',VU,v?.unit||'回')}</div><div class="two">${F(`はじめから${b?'の日数':'の分'}`,'base',v?.base||0,'type="number" inputmode="numeric" min="0" max="10000"')}${F(`上限${u&&'の日数'}（空ならなし）`,'cap',v?v.cap:b?30:300,'type="number" inputmode="numeric" min="1" max="100000"')}</div><button class="btn pri wide">${id?'保存する':'できた！'}</button>`,id||'')+(b?'<p class="sub">1日は日付で区切ります。最後の日の23:59までが禁止の期間です。</p>':'')+(id?`<button class="btn sm bad" data-a="ask:vow:${id}">このチャレンジを消す</button>`:''))};
+  window.liveVw=()=>{const L=vwOpen();return L.length?`<div class="card lv2"><strong>禁止・筋トレ</strong><div class="cnts">${L.map(row).join('')}</div></div>`:''};
+  const redo=id=>{for(const e of document.querySelectorAll(`[data-vw="${id}"]`))e.outerHTML=row(by(id))};
+  Object.assign(A,{vows(){vowsSheet()},vwnew(k){if(vwOpen().length>=MAXV)return toast(`いちどに${MAXV}個までだよ`,'終わったものを「おしまい」にしてね','tilt');form(k)},vwedit(id){form(by(id).kind,id)},
+    vwadd(id,d){const v=by(id),n=Math.max(0,Math.min(99999,v.n+ +d));if(n===v.n)return;v.n=n;save();redo(id);document.querySelector(`[data-vw="${id}"] ${d>0?'.cb.p':'.cb'}`)?.focus({preventScroll:true})},
+    vwdid(id,n){const v=by(id),was=vwState(v);v.did=Math.max(0,v.did+ +n);save();redo(id);if(was!=='fin'&&vwState(v)==='fin'){const b=$(`[data-vw="${id}"]`).getBoundingClientRect();burst(b.x+b.width/2,b.y+b.height/2,14);toast('ぜんぶできた！',ttl(v),'jump')}},
+    vwdone(id){const v=by(id),t=dayKey(),ok=vwState(v,t)==='fin';if(v.kind==='ban')v.stop=ok?vwEnd(v):t<v.from?v.from:t;v.done=true;const r=gain({key:'vow:'+t,xp:15});save();live?A.live():vowsSheet();reward(r,ok?'やりきった！すごい！':'ここまで、よくがんばったね！')}});
+  NAMES.vow=['vows','チャレンジ',()=>vowsSheet()];
+  document.addEventListener('submit',e=>{const f=e.target,id=f.dataset.id;if(f.dataset.f!=='t-vw')return;const v=Object.fromEntries(new FormData(f)),name=v.name.trim().replace(/禁止$/,''),gift=v.gift.trim();if(!name)return;if(!gift)return toast('ギフトの名前を入れてね','','tilt');const int=(x,a,b,d)=>String(x??'').trim()===''||!Number.isFinite(+x)?d:Math.max(a,Math.min(b,Math.round(+x))),b=v.kind==='ban';
+    const o={kind:v.kind,name:name.slice(0,20),gift:gift.slice(0,20),per:int(v.per,1,b?365:10000,1),base:int(v.base,0,b?365:10000,0),cap:int(v.cap,1,b?365:100000,''),unit:b?'日':VU.includes(v.unit)?v.unit:'回',from:b?v.from:dayKey()},x=by(id);
+    if(x)Object.assign(x,o);else S.vows.push({id:uid(),...o,n:0,did:0,stop:'',done:false});save();vowsSheet();toast(x?'なおしたよ':'チャレンジができたよ！','',x?'nod':'jump')});
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{vwTotal,vwEnd,vwState,vwLeft});

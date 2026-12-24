@@ -1,0 +1,16 @@
+{
+  "説明": "ニュースの出どころ。使うのは見出し・日付・リンクだけ。本文と画像は載せない。onをtrueにする前に、そのサイトの決まりを確認する",
+  "sources": [
+    {"name": "IRIAM公式", "on": true, "type": "iriam", "url": "https://info.iriam.com/イベントキャンペーン等お知らせ", "genres": ["IRIAM公式"], "days": 75, "max": 10, "決まり": "公式ページ。robots.txtは全体を許可（2026-12-23確認）"},
+    {"name": "IRIAM公式", "on": true, "type": "iriam", "url": "https://info.iriam.com/iriamふんわりジャーナル", "genres": ["IRIAM公式"], "days": 75, "max": 8, "決まり": "同上"},
+    {"name": "MoguLive", "on": true, "type": "rss", "url": "https://www.moguravr.com/feed/", "host": "moguravr.com", "genres": ["VTuber・Vライバー"], "need": "VTuber|Vtuber|VSinger|Vライバー|ホロライブ|にじさんじ|ぶいすぽ|IRIAM|配信者|ライバー|VRoid|Live2D|VRChat", "days": 10, "max": 20, "決まり": "RSSを公開。リンクの決まりは記載が見つからず（2026-12-23）"},
+    {"name": "PANORA", "on": true, "type": "rss", "url": "https://panora.tokyo/feed", "host": "panora.tokyo", "genres": ["VTuber・Vライバー"], "need": "VTuber|Vtuber|VSinger|Vライバー|ホロライブ|にじさんじ|ぶいすぽ|IRIAM|配信者|ライバー|VRoid|Live2D|VRChat", "days": 10, "max": 20, "決まり": "RSSを公開。文章・画像の無断転載と要約の転載は禁止（https://panora.tokyo/secondaryuse_donotrepost 2026-12-23確認）"},
+    {"name": "AUTOMATON", "on": true, "type": "rss", "url": "https://automaton-media.com/feed/", "host": "automaton-media.com", "genres": ["ゲーム"], "days": 5, "max": 15, "決まり": "リンクは原則自由。内容の無断転載は禁止（https://automaton-media.com/terms-of-use/ 2026-12-23確認）"},
+    {"name": "窓の杜", "on": true, "type": "rss", "url": "https://forest.watch.impress.co.jp/data/rss/1.0/wf/feed.rdf", "host": "forest.watch.impress.co.jp", "genres": [], "days": 5, "max": 12, "決まり": "記事ページへのリンクは自由（https://www.watch.impress.co.jp/guide/ 2026-12-23に検索結果の抜粋で確認）"},
+    {"name": "BARKS", "on": false, "type": "rss", "url": "https://barks.jp/feed/", "host": "barks.jp", "genres": ["声・音楽"], "決まり": "私的使用の範囲を超える利用は許諾が必要（https://barks.jp/terms-of-use/）。許可をもらうまで使わない"},
+    {"name": "ITmedia NEWS", "on": false, "type": "rss", "url": "https://rss.itmedia.co.jp/rss/2.0/news_bursts.xml", "host": "itmedia.co.jp", "genres": [], "決まり": "RSSの利用条件を未確認"},
+    {"name": "インサイド", "on": false, "type": "rss", "url": "https://www.inside-games.jp/rss20/index.rdf", "host": "inside-games.jp", "genres": ["ゲーム"], "決まり": "利用条件を未確認"},
+    {"name": "アニメ！アニメ！", "on": false, "type": "rss", "url": "https://animeanime.jp/rss20/index.rdf", "host": "animeanime.jp", "genres": ["アニメ・マンガ・小説"], "決まり": "利用条件を未確認"},
+    {"name": "GIGAZINE", "on": false, "type": "rss", "url": "https://gigazine.net/news/rss_2.0/", "host": "gigazine.net", "genres": [], "決まり": "利用条件を未確認"}
+  ]
+}

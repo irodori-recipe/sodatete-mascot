@@ -1,0 +1,25 @@
+/* ホームの日付・時計・天気・今日の話題 */
+.rst{position:absolute;left:12px;right:12px;top:8px;display:flex;justify-content:space-between;z-index:3;pointer-events:none}.rst>*,.rst .wx{pointer-events:auto}.dt,.wx{min-height:44px;padding:2px 14px;border-radius:16px;background:color-mix(in srgb,var(--card) 88%,transparent);display:flex;align-items:center;gap:8px;font-weight:800;font-variant-numeric:tabular-nums}.dt small{font-size:14px;font-weight:700}.dt b{font-size:20px}.wx .ic{color:var(--st);width:26px;height:26px}.wx b{font-size:18px}
+.home .bub{top:60px}.home .room{min-height:350px;container-type:size}.home .stage{width:min(78%,370px,max(190px,calc(100cqh - 148px)))}
+.tpc{display:flex;gap:8px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:4px 6px 6px 12px}.tpn{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:7px;text-align:left}.tpn small{color:var(--sub);font-weight:700;font-size:13px;flex:none}.tpn strong{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:15px;line-height:1.25}.tpn .ic{width:18px;height:18px;flex:none}.tpc .btn{flex:none;padding:4px 12px;white-space:nowrap}
+.wxb{display:flex;align-items:center;justify-content:center;gap:12px}.wxb .ic{width:54px;height:54px;color:var(--st)}.wxb b{font-size:34px}
+/* ピン留め */
+.row.bgr{justify-content:space-between}.pinh{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);margin:0 -16px;padding:10px 16px;border-bottom:2px solid var(--line)}.pinh small{display:block;color:var(--sub);font-weight:700}.pinh .btn{white-space:nowrap}.pk[aria-pressed=true]{border-color:var(--ac);background:var(--soft)}
+/* 着せ替え：下まで見ても、相棒はずっと見えるように */
+.fitw{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 94%,transparent);margin:0 -16px;padding:0 16px 4px}.fitw .fit{width:min(62%,34dvh,320px);margin:-6px auto 0}
+/* ポスト */
+#pso .chips{flex-wrap:wrap;overflow:visible}.sub a{color:inherit;text-decoration:underline;display:inline-block;padding:4px 0}#pzi .sub{margin-top:8px}
+.psi{display:grid;gap:8px;border-radius:16px;overflow:hidden;min-height:80px;align-items:center;justify-items:center}.psi img{max-width:100%;max-height:46dvh;border-radius:12px;border:2px solid var(--line)}.psi[data-n="2"],.psi[data-n="3"],.psi[data-n="4"]{grid-template-columns:1fr 1fr}#pst{min-height:150px}.psn{display:block;text-align:right;color:var(--sub);font-weight:700}.psn.over{color:#c2402c}[data-dark] .psn.over{color:#ff9d8c}.chk2{flex-wrap:wrap;gap:4px 18px}
+.pzi{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pzi img{width:84px;height:84px;object-fit:contain;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.ocd{border-color:var(--ac)!important;box-shadow:0 0 0 2px var(--ac)}.busy{pointer-events:none;opacity:.75}
+@media(max-height:680px){.home .room{min-height:320px}}
+@media(max-width:360px){.lotn .mini{display:none}.tpc .btn{padding-inline:9px}}
+.dock small{text-wrap:balance;word-break:auto-phrase}
+.it{text-wrap:balance}.it small{letter-spacing:-.02em;word-break:auto-phrase}
+/* 配信予定のサムネ */
+.hasth .mini{width:76px;height:76px;border-radius:14px}.hasth>div{min-width:0;flex:1}.addth{display:grid;place-items:center;align-content:center;gap:2px;border:2px dashed var(--line);font-size:13px;font-weight:700;color:var(--sub)}.addth .ic{width:24px;height:24px}
+.sth{display:grid;gap:10px}.thp{display:flex;align-items:center;gap:12px}.thp img{width:112px;height:112px;object-fit:cover;border-radius:16px;border:2px solid var(--line)}
+@media(max-height:680px){.dock .hasth .mini{width:48px;height:48px}}
+.sth .vh{width:1px;min-height:0;height:1px;padding:0;border:0}.sth .two>*{width:100%}
+/* 道具のボタン名やラインナップの名前が、とちゅうで折れないように */
+.lv2 .btn{white-space:nowrap;padding-inline:6px;gap:6px}.lotn{gap:7px}.lotn .mini{width:42px;height:42px}

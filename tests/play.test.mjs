@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFile} from 'node:fs/promises';
+const J=f=>readFile(new URL('../app/'+f,import.meta.url),'utf8');
+const play=await J('js/play.js'),cut=(a,b)=>play.slice(play.indexOf(a),play.indexOf(b));
+const c=vm.createContext({module:{exports:{}},localStorage:{getItem:()=>null,setItem(){}}});
+vm.runInContext('const window=globalThis;'+[await J('js/data.js'),await J('data/companions.js'),await J('data/hands.js'),await J('data/events.js'),await J('data/news.js'),await J('js/tooldata.js'),await J('js/core.js')].join('\n')+cut('function withNum','// はずした項目も')+cut('const pnN=','const pnFresh')+cut('function pnPolys','const rgb=')+';globalThis.T={normalize,FRESH,withNum,pnPolys,inPoly}',c);
+const {normalize,withNum,pnPolys,inPoly}=c.T,j=x=>JSON.parse(JSON.stringify(x));
+test('「×2」の書き方を読む',()=>{const f=(s,m=99999)=>Object.values(j(withNum(s,m)));
+  assert.deepEqual(f('セーフ！ ×2'),['セーフ！',2]);assert.deepEqual(f('バラ×５０個'),['バラ',50]);assert.deepEqual(f('初見さん x 3'),['初見さん',3]);assert.deepEqual(f('max3'),['max3',1]);assert.deepEqual(f('早口言葉3回'),['早口言葉3回',1]);assert.deepEqual(f('もう1回 ×99',20),['もう1回',20])});
+test('新しい道具がない古い記録も、そのまま読める',()=>{const s=normalize({v:1,ready:true,xp:10,gives:[{id:'abcd1',what:'お礼',who:'A'}]});assert.deepEqual(j([s.cnts,s.wheels,s.spins,s.panels]),[[],[],[],[]]);assert.equal(s.gives[0].n,1);assert.equal(s.xp,10)});
+test('こわれた記録を整える',()=>{const s=j(normalize({cnts:[{id:'cnt01',name:'入室',n:-5,goal:null,step:0}],wheels:[{id:'whe01',list:[]},{id:'whe02',list:[{t:'a',w:99}]}],panels:[{id:'pan01',cols:99,rows:2,col:'javascript',cells:[{t:'x',need:3,n:9}]}]}));
+  assert.deepEqual([s.cnts[0].n,s.cnts[0].goal,s.cnts[0].step],[0,'',1]);assert.equal(s.wheels.length,1);assert.equal(s.wheels[0].list[0].w,20);const p=s.panels[0];assert.deepEqual([p.cols,p.rows,p.cells.length,p.col,p.cells[0].n],[8,2,16,'#F59AB8',3])});
+test('どの分け方でも、すきまも重なりもない',()=>{for(const cut of['grid','slant','crack'])for(const[cols,rows]of[[1,1],[3,3],[4,5],[8,8]]){const Q=pnPolys({cols,rows,cut});for(let i=0;i<900;i++){const x=(i%30+.513)/30.03,y=(Math.floor(i/30)+.527)/30.05;assert.equal(Q.filter(q=>inPoly(q,x,y)).length,1,`${cut} ${cols}x${rows} ${x},${y}`)}}});
