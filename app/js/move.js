@@ -9,16 +9,19 @@ function flat(o,parts){if(o instanceof Blob){parts.push(o);return{$b:[parts.leng
 async function pack_(){const parts=[],db={};for(const s of STORES)db[s]=(await DB.all(s)).map(r=>flat(r,parts));
   const head=new TextEncoder().encode(JSON.stringify({v:1,at:Date.now(),s:S,db,sizes:parts.map(b=>b.size)})),n=new DataView(new ArrayBuffer(4));n.setUint32(0,head.length,true);
   return{blob:new Blob([MAGIC,n.buffer,head,...parts],{type:'application/octet-stream'}),count:db.assets.length+db.works.length+db.files.length+db.addons.length}}
+const okType=t=>/^(|(image\/(png|jpeg|webp|gif)|audio\/[\w.+-]+|video\/[\w.+-]+|application\/octet-stream)(;.*)?)$/i.test(t);
+// 目次の形から、記録の形へ戻す。take は、画像などの中身を取り出す役
+const revive=(o,k,take)=>{if(Array.isArray(o))return o.map(x=>revive(x,k,take));if(o&&typeof o==='object'){const r=o.$b||o.$a;if(r)return take(r,!!o.$b);
+    const n={};for(const[a,v]of Object.entries(o)){if(a==='__proto__')continue;n[plain(a)]=revive(v,a,take)}return n}
+  return typeof o==='string'&&!FREEKEY.has(k)?plain(o):o};
+window.MOVE={STORES,okType,revive};
 const broken=()=>{throw new PackError('控えのファイルが途中で切れているか、こわれています。もう一度つくってみてください')};
 async function unpack(file){if(await file.slice(0,10).text()!==MAGIC)throw new PackError('「まるごと控え」のファイルではないようです');
   const hb=await file.slice(10,14).arrayBuffer();if(hb.byteLength<4)broken();const len=new DataView(hb).getUint32(0,true);if(len>HEADMAX||14+len>file.size)broken();
   let j;try{j=JSON.parse(await file.slice(14,14+len).text())}catch{broken()}
   if(j?.v!==1||j.s?.v!==1||typeof j.s.xp!=='number'||!Array.isArray(j.sizes)||!j.sizes.every(x=>Number.isSafeInteger(x)&&x>=0))broken();
   const at=[];let q=14+len;for(const z of j.sizes){at.push(q);q+=z}if(q!==file.size)broken();
-  const back=(o,k)=>{if(Array.isArray(o))return o.map(x=>back(x,k));if(o&&typeof o==='object'){const r=o.$b||o.$a;
-      if(r){const i=r[0];if(!Number.isInteger(i)||!(i in at)||(o.$b&&!/^(|(image\/(png|jpeg|webp|gif)|audio\/[\w.+-]+|video\/[\w.+-]+|application\/octet-stream)(;.*)?)$/i.test(r[2])))broken();const b=file.slice(at[i],at[i]+j.sizes[i],o.$b?r[2]:'');return o.$b?b:{$buf:b}}
-      const n={};for(const[a,v]of Object.entries(o)){if(a==='__proto__')continue;n[plain(a)]=back(v,a)}return n}
-    return typeof o==='string'&&!FREEKEY.has(k)?plain(o):o};
+  const take=(r,isBlob)=>{const i=r[0];if(!Number.isInteger(i)||!(i in at)||(isBlob&&!okType(r[2])))broken();const b=file.slice(at[i],at[i]+j.sizes[i],isBlob?r[2]:'');return isBlob?b:{$buf:b}},back=(o,k)=>revive(o,k,take);
   const db={};for(const s of STORES)db[s]=list(j.db?.[s]).map(r=>{if(typeof r.id!=='string'||!r.id||r.id.length>120)broken();return back(r,'')});
   return{s:j.s,at:j.at,db}}
 async function restore(d,step){let n=0;const all=STORES.reduce((a,s)=>a+d.db[s].length,0);

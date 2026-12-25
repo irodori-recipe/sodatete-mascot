@@ -40,7 +40,7 @@ function normalize(r){
 }
 let S,saveOK=true;
 try{S=normalize(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{S=FRESH()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveOK=true}catch{saveOK=false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveOK=true}catch{saveOK=false}window.onSaved?.()}
 
 // ---- レベル（balance.md の曲線）
 const ANCHOR=[[1,0],[5,150],[10,450],[20,1400],[50,6000],[100,20000]];

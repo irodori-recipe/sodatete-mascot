@@ -9,7 +9,7 @@ self.addEventListener('message',e=>{if(e.data==='update')self.skipWaiting()});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
   if(/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))return e.respondWith((async()=>{const c=await caches.open(FONT),h=await c.match(r);if(h)return h;const x=await fetch(r);if(x.ok||x.type==='opaque')c.put(r,x.clone());return x})());
   if(u.origin!==location.origin||!r.url.startsWith(self.registration.scope))return;
-  if(u.href.startsWith(self.registration.scope+'guide/')||/\/guide$/.test(u.pathname))return; // 説明書は別のページ。アプリの画面を返さず、いつも新しいものを見せる
+  if(['guide','privacy'].some(d=>u.href.startsWith(self.registration.scope+d+'/')||u.pathname.endsWith('/'+d)))return; // 説明書とプライバシーポリシーは別のページ。アプリの画面を返さず、いつも新しいものを見せる
   if(u.pathname.includes('/vendor/'))return e.respondWith((async()=>{const c=await caches.open(FONT),h=await c.match(r);if(h)return h;const x=await fetch(r);if(x.ok)await c.put(r,x.clone());return x})());
   if(live(u))return e.respondWith((async()=>{const c=await caches.open(LIVE),k=u.origin+u.pathname;let t;
     try{const x=await Promise.race([fetch(k,{cache:'no-cache'}),new Promise((_,n)=>t=setTimeout(()=>n(new Error('時間切れ')),4000))]);if(x.ok){await c.put(k,x.clone());return x}throw new Error(x.status)}
