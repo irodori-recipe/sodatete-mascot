@@ -16,7 +16,10 @@ a('mic','星かざりのマイク','any','level',5,'hand'),a('penlight','ペン�
 o('stadium','オンエア・スタジャン','cool','gacha'),o('radio','夜更かしラジオベスト','cool','gacha'),o('stage','星夜のステージスーツ','cool','gacha'),o('roomwear','おやすみルームウェア','any','gacha'),h('casquette','チェックのキャスケット','any','gacha',0,'hat'),a('staffpass','放送部のスタッフパス','any','gacha',0,'pass')]},
 {id:'closet-2',name:'相棒の配信クローゼット 第二弾',gacha:true,items:[
 o('detective','探偵のインバネスコート','cool','gacha'),o('knight','騎士団の礼装','cool','gacha'),o('astronaut','宇宙飛行士スーツ','any','gacha'),o('gamer','ゲーマーセットアップ','any','gacha'),o('wizard','魔法学院のローブ','any','gacha'),a('magnifier','探偵の虫めがね','any','gacha',0,'hand')]}];
-window.ITEMS=PACKS.flatMap(p=>p.items.map(i=>({...i,pack:p.id})));
+// ガチャのレア度。RAREにないガチャの服は★1。[星, 出る確率(%), かぶったときのかけら, 交換に使うかけら]
+window.RARITY=[[1,55,1,5],[2,35,2,10],[3,10,5,20]];
+const RARE={'outfit-stadium':2,'outfit-radio':2,'outfit-roomwear':2,'outfit-stage':3,'outfit-detective':2,'outfit-astronaut':2,'outfit-wizard':2,'outfit-knight':3};
+window.ITEMS=PACKS.flatMap(p=>p.items.map(i=>({...i,pack:p.id,...(i.how==='gacha'?{r:RARE[i.id]||1}:{})})));
 window.TAGS={cute:'かわいい',cool:'かっこいい',any:'どっちでも'};
 
 window.STAGES=[[1,'まっさらな相棒'],[5,'マイクデビュー'],[10,'おめかし解禁'],[15,'お部屋らしく'],[20,'相棒の貫禄'],[30,'ステージ衣装'],[40,'窓の外に星空'],[55,'トロフィーの棚'],[75,'特別なオーラ'],[100,'伝説の相棒']];

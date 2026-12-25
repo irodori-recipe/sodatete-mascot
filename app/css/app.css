@@ -26,7 +26,7 @@ h1,h2,h3,p{margin:0}h1,h2,p,.bub{word-break:auto-phrase;text-wrap:balance}.it,.b
 .lv span{flex:1;margin-left:-26px;background:var(--card);border-radius:18px;padding:4px 12px 6px 34px;font-size:13px;font-weight:800;border:2px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar{display:block;height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:2px}.bar i{display:block;height:100%;border-radius:9px;background:var(--ac);transition:width .6s}
 .coin{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 12px 0 8px;border-radius:22px;background:var(--card);border:2px solid var(--line);font-weight:800}
-.coin i,.ci{display:inline-grid;place-content:center;width:22px;height:22px;border-radius:50%;background:#ffc93c;border:2px solid #c98a12;color:#8a5a00;font:800 12px/1 sans-serif}
+.ci{display:inline-block;width:24px;height:24px;vertical-align:-6px;flex:none}
 .rnd{width:46px;height:46px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:grid;place-content:center;position:relative}
 /* ホーム */
 .home{height:100%;min-height:520px;display:flex;flex-direction:column}
@@ -84,3 +84,10 @@ h1,h2,h3,p{margin:0}h1,h2,p,.bub{word-break:auto-phrase;text-wrap:balance}.it,.b
 @media(max-height:680px){.dock{gap:7px;padding-block:9px}.note{min-height:54px;padding-block:4px}.sc{height:58px}.scs{gap:9px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 .sheet:focus{outline:0}
+
+/* ガチャのレア度とかけら */
+.rr{font-size:13px;letter-spacing:1px;font-weight:800;line-height:1.2;color:var(--sub)}.rr.r2{color:var(--st)}.rr.r3{color:#7a4a00;background:linear-gradient(100deg,#ffe08a,#fff3c4 45%,#ffc93c);border-radius:9px;padding:2px 8px}.reward .rr{font-size:20px;justify-self:center}
+.kk_{display:inline-block;width:15px;height:15px;vertical-align:-2px;background:linear-gradient(135deg,#ff9db5,#ffd95e 40%,#7fd6c2 70%,#8fb4ff);clip-path:polygon(50% 0,100% 38%,72% 100%,22% 88%,0 32%)}
+.kk{text-align:center;gap:4px}.kk strong{font-size:18px}.it.can{border-color:var(--ac);background:var(--soft)}.it.can.lock img{opacity:.35}
+.rate{list-style:none;margin:0;padding:0;display:grid;gap:8px}.rate li{display:grid;grid-template-columns:74px 52px 1fr;align-items:center;gap:8px}.rate .rr{justify-self:start}.rate span:last-child{font-size:14px}
+[data-dark] .it.lock img{filter:brightness(0) invert(1);opacity:.28}[data-dark] .it.can.lock img{opacity:.45}
