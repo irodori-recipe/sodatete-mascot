@@ -14,7 +14,7 @@
 .ocd{border-color:var(--ac)!important;box-shadow:0 0 0 2px var(--ac)}.busy{pointer-events:none;opacity:.75}
 @media(max-height:680px){.home .room{min-height:320px}}
 @media(max-width:360px){.lotn .mini{display:none}.tpc .btn{padding-inline:9px}}
-.dock small{text-wrap:balance;word-break:auto-phrase}
+.dock small{text-wrap:balance;word-break:auto-phrase}.nb{display:inline-block;max-width:100%}
 .it{text-wrap:balance}.it small{letter-spacing:-.02em;word-break:auto-phrase}
 /* 配信予定のサムネ */
 .hasth .mini{width:76px;height:76px;border-radius:14px}.hasth>div{min-width:0;flex:1}.addth{display:grid;place-items:center;align-content:center;gap:2px;border:2px dashed var(--line);font-size:13px;font-weight:700;color:var(--sub)}.addth .ic{width:24px;height:24px}

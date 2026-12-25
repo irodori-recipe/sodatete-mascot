@@ -51,3 +51,6 @@
 }
 /* マウスをのせたとき */
 @media(hover:hover) and (pointer:fine){.btn:hover,.tile:hover,.sc:hover,.it:hover,.note:hover,.pickm button:hover,.chips button:hover,.coin:hover,.rnd:hover{border-color:var(--ac)}#nav button:not([aria-current]):hover{background:var(--soft)}}
+
+/* 頭より高い小物をのせたとき、着せ替え画面の上で切れないようにする */
+.fitw:has(.m .tall){padding-top:28px}

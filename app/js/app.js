@@ -68,7 +68,7 @@ function vHome(){
   say=say||chat();
   const card=w?`<div class="note"><div><small>配信おつかれさま！</small><strong>${esc(w.title)}</strong></div><button class="btn pri sm" data-a="finish:${w.id}">配信したよ</button><button class="btn sm" data-a="skip:${w.id}">お休みした</button></div>`
    :n?`<button class="note${thumbOf(n)?' hasth':''}" data-a="streams">${thumbOf(n)||ic('cal')}<div><small>つぎの配信まで あと${left(n.at)}</small><strong>${esc(n.title)}</strong><small>${fmt(n.at)}</small></div>${ic('next')}</button>`
-   :`<button class="note" data-a="addstream">${ic('cal')}<div><strong>つぎの配信を登録しよう</strong><small>準備のタイミングを${esc(nm())}がお知らせするよ</small></div>${ic('plus')}</button>`;
+   :`<button class="note" data-a="addstream">${ic('cal')}<div><strong>つぎの配信を登録しよう</strong><small>準備のタイミングを<span class="nb">${esc(nm())}が</span>お知らせするよ</small></div>${ic('plus')}</button>`;
   return `<div class="home"><div class="room">${room(level())}${window.homeTop?.()||''}<div class="bub" id="bub">${esc(say)}</div>
    <div class="scs l"><button class="sc" data-a="dues">${ic('bell')}おしらせ${d.length?`<span class="badge">${d.length}</span>`:''}</button><button class="sc" data-a="cal">${ic('cal')}予定</button></div>
    <div class="scs r"><button class="sc" data-a="talk">${ic('chat')}おはなし</button><button class="sc" data-a="closet">${ic('cap')}ガチャ</button></div>
