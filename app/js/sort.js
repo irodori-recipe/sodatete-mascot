@@ -1,5 +1,8 @@
 // 自分で入れた素材の、おまかせ仕分け。名前に手がかりがあれば名前で、なければ絵の形と色で、種類といろを見当づける。画像は端末の外に出ない
-const ownArt=a=>!a.product&&!a.pal,toneOf=a=>a.color||a.tone||'';
+const ownArt=a=>!a.product&&!a.pal,
+  // 名前に色の入っていない素材の、素材ボックスでのいろ。ステッカーは番号の順
+  BOXTONE={'TP-C016_A':'PK','TP-C016_B':'BL','ST-C016_A':['WH','GN','GN','RD','RD','WH','OR','PK','WH','RD','RD','YL']},
+  boxTone=a=>{const t=Object.hasOwn(BOXTONE,a.product||'')?BOXTONE[a.product]:'';return Array.isArray(t)?t[(/\|(\d+)/.exec(a.group||'')?.[1]||0)-1]||'':t},toneOf=a=>a.color||a.tone||boxTone(a);
 async function sortArt(a,name=a.name){const n=64,d=await pix(a.blob,n),named=guessRole(name),A=i=>d[i*4+3]>60;
   let l=n,r=-1,t=n,b=-1,on=0;for(let i=0;i<n*n;i++)if(A(i)){const x=i%n,y=i/n|0;on++;if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;b=y}
   if(!on)return{role:named,tone:''};

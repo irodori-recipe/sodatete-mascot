@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+const src=fs.readFileSync(new URL('../app/js/sort.js',import.meta.url),'utf8').split('async function sortArt')[0],c={};vm.runInNewContext(src+';this.toneOf=toneOf',c);const t=c.toneOf;
+test('お正月のテンプレとステッカーに、素材ボックスのいろがある',()=>{assert.equal(t({product:'TP-C016_A',color:''}),'PK');assert.equal(t({product:'TP-C016_B',color:''}),'BL');for(let i=1;i<=12;i++)assert.match(t({product:'ST-C016_A',color:'',group:`ST-C016_A|${String(i).padStart(2,'0')}_x`}),/^[A-Z]{2}$/)});
+test('色つきの素材と、自分で決めたいろは、そのまま',()=>{assert.equal(t({product:'TH-S001',color:'GN'}),'GN');assert.equal(t({product:'',color:'',tone:'PU'}),'PU');assert.equal(t({product:'',color:''}),'');assert.equal(t({product:'OHAYO_20261226_X',color:''}),'')});
