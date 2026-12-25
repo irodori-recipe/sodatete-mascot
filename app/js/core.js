@@ -6,7 +6,7 @@ const localDT=d=>`${dayKey(d)}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const FRESH=()=>({v:1,ready:false,user:'',comp:'jolly-green',mname:'',persona:'genki',status:'active',xp:0,coins:0,kake:0,ledger:{},owned:['outfit-salopette'],seen:[],equip:{outfit:'outfit-salopette',head:'',acc:''},streams:[],reminders:[],reflections:[],prep:PREP.map(p=>p[0]),mode:'auto',theme:{light:'00',dark:'00'},accent:{},draft:{},mine:[],...TOOL_FRESH()});
+const FRESH=()=>({v:1,ready:false,user:'',comp:'jolly-green',mname:'',persona:'genki',status:'active',xp:0,coins:0,kake:0,rsoff:[],ledger:{},owned:['outfit-salopette'],seen:[],equip:{outfit:'outfit-salopette',head:'',acc:''},streams:[],reminders:[],reflections:[],prep:PREP.map(p=>p[0]),mode:'auto',theme:{light:'00',dark:'00'},accent:{},draft:{},mine:[],...TOOL_FRESH()});
 const str=(v,n=200)=>typeof v==='string'?v.slice(0,n):'';
 const okDT=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v)&&!isNaN(new Date(v));
 const num=v=>Number.isFinite(+v)&&+v>=0?Math.floor(+v):0;
@@ -21,7 +21,7 @@ function normalize(r){
   s.mine=list(r.mine).filter(m=>/^my-[a-z0-9]{4,24}$/.test(m.id)).slice(0,5).map(m=>({id:m.id,name:str(m.name,20)||'オリジナル',mode:m.mode===3?3:1,back:!!m.back,neck:rng(m.neck,-30,30),s:rng(m.s,.4,2,1),dx:rng(m.dx,-30,30),dy:rng(m.dy,-30,30),eye:rng(m.eye,-20,20),skin:/^#[0-9a-f]{6}$/i.test(m.skin)?m.skin:'#ffebde'}));
   if(COMPANIONS.some(c=>c.id===r.comp)||s.mine.some(m=>m.id===r.comp)) s.comp=r.comp;
   if(Object.hasOwn(PERSONA,r.persona)) s.persona=r.persona;
-  s.status=r.status==='debut'?'debut':'active'; s.xp=num(r.xp); s.coins=num(r.coins); s.kake=num(r.kake);
+  s.status=r.status==='debut'?'debut':'active'; s.xp=num(r.xp); s.coins=num(r.coins); s.kake=num(r.kake); s.rsoff=['bd','pt','time','com','view'].filter(k=>Array.isArray(r.rsoff)&&r.rsoff.includes(k));
   s.ledger=Object.fromEntries(Object.entries(obj(r.ledger)).map(([k,v])=>[k,num(v)]));
   const has=id=>ITEMS.some(i=>i.id===id)||/^(outfit|head|acc)-gift-[a-z0-9-]{1,60}$/.test(id);
   s.owned=[...new Set(['outfit-salopette',...(Array.isArray(r.owned)?r.owned.filter(has):[])])];

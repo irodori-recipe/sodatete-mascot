@@ -46,7 +46,7 @@ async function put(name,blob,appProperties){const meta={name,parents:['appDataFo
 // ---- 記録のしるし。毎日のコインや季節の服のように、ひらくだけで変わるものは「進んだ」と数えない
 const stable=o=>Array.isArray(o)?'['+o.map(stable).join()+']':o&&typeof o==='object'?'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+stable(o[k])).join()+'}':JSON.stringify(o)??'null';
 function sign(s){const c=normalize(JSON.parse(JSON.stringify(s))),L=c.ledger;for(const k in L)if(k==='first'||k.startsWith('login:')){c.coins-=k==='first'?100:25;delete L[k]}
-  c.owned=c.owned.filter(id=>!['level','season'].includes(item(id)?.how)).sort();delete c.seen;delete c.draft;if(!c.kake)delete c.kake;const u=new TextEncoder().encode(stable(c));return crc32(u).toString(36)+'-'+u.length}
+  c.owned=c.owned.filter(id=>!['level','season'].includes(item(id)?.how)).sort();delete c.seen;delete c.draft;if(!c.kake)delete c.kake;if(!c.rsoff.length)delete c.rsoff;const u=new TextEncoder().encode(stable(c));return crc32(u).toString(36)+'-'+u.length}
 const dirty=()=>M.sig!==sign(S)||Object.keys(M.ch).length>0;
 
 // ---- 画像などの一覧。前の一覧を覚えておき、変わったものだけ調べ直す
