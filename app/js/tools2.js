@@ -12,7 +12,7 @@ Object.assign(A,{
   sesyn(i,k){S.se[i]={name:SYN[k],file:'',syn:k};save();playSe(S.se[i]);seSheet()},sename(i){const n=$('#sen').value.trim();if(!need1(n))return;S.se[i].name=n;save();seSheet()},
   seclr(i){dropFile(S.se[i]?.file);S.se[i]=null;save();seSheet()},
   // BGM
-  bgm(){bgmSheet()},bgadd(){bgF=null;bgForm()},bgtog(){BG.on?bgPause():bgPlay()},bgtrk(id){BG.id===id&&BG.on?bgPause():bgPlay(id)},bgnext(){bgNext(1)},bgstop(){bgStop()},
+  bgm(){bgmSheet()},bgadd(){bgF=null;bgForm()},bgtog(){BG.on?bgPause():bgPlay()},bgtrk(id){BG.id===id&&BG.on?bgPause():bgPlay(id)},lbopen(){lbO=!lbO;$('#lbp').innerHTML=lbPick();$('#lbp .btn').focus({preventScroll:true});if(lbO)jacketFill()},lbtrk(id){if(BG.id!==id||!BG.on)bgPlay(id)},bgnext(){bgNext(1)},bgstop(){bgStop()},
   bgrep(k){S.rep=k;BG.a.loop=k==='one';save();bgmSheet(1)},bgk(k){bgQ.k=k;bgmSheet(1)},bgfav(id){const x=byId('bgm',id);x.fav=!x.fav;save();$('#rows').innerHTML=bgRows()},
   // イベント
   events(){eventsSheet()},evcat(){EV.n=12;if(!EV.r)EV.r=S.reports.at(-1)?.rank||'';evCat()},evk(k){EV.k=k;EV.n=12;evCat(1)},evmore(){EV.n+=20;$('#rows').innerHTML=evRows()},evnew(){evForm()},evedit(id){evForm(id)},evopen(id){evOpen(id)},

@@ -14,4 +14,4 @@ async function jacketOf(f){try{const d=await jacketRaw(f);if(!d)return null;cons
 // 前から入っている曲にも、BGMの画面をひらいたときに、うしろで1曲ずつつける
 const jkSeen=new Set();let jkBusy=false;
 async function jacketFill(){if(jkBusy)return;jkBusy=true;let n=0;try{for(const t of [...S.bgm]){if(!t.file||t.img||jkSeen.has(t.file))continue;jkSeen.add(t.file);const r=await DB.get('files',t.file),f=r?.blob||(r?.buf&&new Blob([r.buf])),j=f&&await jacketOf(f);if(!j)continue;const id=await putFile(j,'ジャケット'),now=S.bgm.find(x=>x.id===t.id&&x.file===t.file&&!x.img);if(!now){dropFile(id);continue}now.img=id;n++}}catch(e){console.warn(e)}finally{jkBusy=false}
-  if(n){save();const y=$('#rows');if(y&&$('.sheet [data-a="bgadd"]'))y.innerHTML=bgRows();bgUI()}}
+  if(n){save();const y=$('#rows');if(y&&$('.sheet [data-a="bgadd"]'))y.innerHTML=bgRows();const p=$('#lbp');if(p)p.innerHTML=lbPick();bgUI()}}
