@@ -180,4 +180,6 @@ function newsSheet(t,keep){NT=t||NT;const pin=S.memos.filter(m=>m.pin),L=newsLis
   :guide(pin.length?`「今夜話す」が${pin.length}こあるよ`:'「今夜話す」にすると、配信モードに出るよ','nod')+`<h2>今夜話す</h2>${pin.map(memoRow).join('')||'<p class="sub">まだありません。下のメモで「今夜話す」を押すと、ここに固定されます。</p>'}<div class="card"><h2>話題をメモする</h2>${memoForm()}</div>${S.memos.length>pin.length?'<h2>メモ</h2>':''}${S.memos.filter(m=>!m.pin).sort((a,b)=>a.done-b.done).map(memoRow).join('')}`),{keep})}
 // 相棒がホームで話すニュース
 const SAD=/批判|誹謗|炎上|引退|脱退|卒業|解散|終了|謝罪|訴訟|提訴|被害|事故|脆弱性|攻撃|悪性|窃取|休止|閉鎖|問題/;
-function newsTalk(){if(!S.ntalk)return'';const wk=dayKey(new Date(Date.now()-7*864e5)),ng=kws(S.kng),L=NEWS.items.filter(n=>n[3].some(g=>S.gen[g]?.h)&&!S.nhide.includes(n[1])&&!hit(n,ng)&&n[0].length<46&&!SAD.test(n[0])&&(!n[4]||n[4]>=wk));return L.length?pick(['「{x}」だって。もう見た？','ニュースだよ！「{x}」'  ]).replace('{x}',pick(L)[0]):''}
+// 話したニュースの文から、その記事のURLと、話した時刻がわかるようにしておく
+const said_=new Map();window.newsSaid=t=>said_.get(t);
+function newsTalk(){if(!S.ntalk)return'';const wk=dayKey(new Date(Date.now()-7*864e5)),ng=kws(S.kng),L=NEWS.items.filter(n=>n[3].some(g=>S.gen[g]?.h)&&!S.nhide.includes(n[1])&&!hit(n,ng)&&n[0].length<46&&!SAD.test(n[0])&&(!n[4]||n[4]>=wk));if(!L.length)return'';const n=pick(L),t=pick(['「{x}」だって。もう見た？','ニュースだよ！「{x}」']).replace('{x}',()=>n[0]);said_.set(t,{u:safeURL(n[2]),at:Date.now()});return t}

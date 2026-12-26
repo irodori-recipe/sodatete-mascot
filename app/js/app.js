@@ -69,7 +69,7 @@ function vHome(){
   const card=w?`<div class="note"><div><small>配信おつかれさま！</small><strong>${esc(w.title)}</strong></div><button class="btn pri sm" data-a="finish:${w.id}">配信したよ</button><button class="btn sm" data-a="skip:${w.id}">お休みした</button></div>`
    :n?`<button class="note${thumbOf(n)?' hasth':''}" data-a="streams">${thumbOf(n)||ic('cal')}<div><small>つぎの配信まで あと${left(n.at)}</small><strong>${esc(n.title)}</strong><small>${fmt(n.at)}</small></div>${ic('next')}</button>`
    :`<button class="note" data-a="addstream">${ic('cal')}<div><strong>つぎの配信を登録しよう</strong><small>準備のタイミングを<span class="nb">${esc(nm())}が</span>お知らせするよ</small></div>${ic('plus')}</button>`;
-  return `<div class="home"><div class="room">${room(level())}${window.homeTop?.()||''}<div class="bub" id="bub">${esc(say)}</div>
+  return `<div class="home"><div class="room">${room(level())}${window.homeTop?.()||''}<div class="bub" id="bub">${bubIn(say)}</div>
    <div class="scs l"><button class="sc" data-a="dues">${ic('bell')}おしらせ${d.length?`<span class="badge">${d.length}</span>`:''}</button><button class="sc" data-a="cal">${ic('cal')}予定</button></div>
    <div class="scs r"><button class="sc" data-a="talk">${ic('chat')}おはなし</button><button class="sc" data-a="closet">${ic('cap')}ガチャ</button></div>
    <button class="stage" data-a="poke" id="stage" aria-label="${esc(nm())}をなでる"><span class="shadow"></span>${mascot({cls:slot()==='late'?'sleepy':''})}</button></div>
@@ -122,7 +122,9 @@ function nextReward(){
   setTimeout(()=>{open(`<h1>レベルアップ！</h1><div class="fit">${mascot({cls:'happy'})}</div><p style="font-size:26px;font-weight:800">Lv ${r.up[0]-1} → Lv ${l}</p>${names.length?`<p><b>あたらしくもらったよ</b><br>${names.map(esc).join('<br>')}</p>`:''}<p>${esc(fill(pick(L().done)))}</p><button class="btn pri wide" data-a="lvok">やったね！</button>`,{mid:1,cls:'reward'});act($('.sheet'),'spin',1);burst(innerWidth/2,innerHeight*.4,16)},500);
 }
 function burst(x,y,n=5){if(calm.matches)return;for(let i=0;i<n;i++){const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('viewBox','0 0 24 24');e.setAttribute('class','pt');e.innerHTML=P.heart;e.style.left=x-11+'px';e.style.top=y-11+'px';if(i%2)e.style.fill='#ffc93c';document.body.append(e);const a=Math.random()*6.28,d=40+Math.random()*(n>9?170:60);e.animate([{transform:'scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-50}px) rotate(${Math.random()*80-40}deg) scale(1.2)`,opacity:0}],{duration:900+Math.random()*400,easing:'ease-out'}).onfinish=()=>e.remove()}}
-function speak(t){say=t;const b=$('#bub');if(b){b.textContent=t;b.style.animation='none';b.offsetWidth;b.style.animation=''}}
+// ニュースの話をしているときだけ、吹き出しから記事をひらける
+const bubIn=t=>{const u=window.newsSaid?.(t)?.u;return u?`<a class="nsa" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}<small>記事をよむ${ic('next')}</small></a>`:esc(t)};
+function speak(t){say=t;const b=$('#bub');if(b){b.innerHTML=bubIn(t);b.style.animation='none';b.offsetWidth;b.style.animation=''}}
 // ---- 入力欄。途中の内容は下書きに残す
 const F=(l,n,v,x='')=>`<label class="field">${l}<input name="${n}" value="${esc(v)}" ${x}></label>`;
 function draft(k,d){return {...d,...(S.draft[k]||{})}}
@@ -163,7 +165,7 @@ function draw(){const g=drawCloset(gp);if(!g)return;hud();nav();$('#drawb').disa
 function tradeSheet(id){const i=item(id),c=rarity(i)[3],d=c-S.kake;open(top_('いろどりのかけらで交換')+`<div class="card" style="text-align:center;justify-items:center"><div class="fit">${mascot({equip:{...S.equip,[i.slot]:i.id}})}</div>${stars(i)}<h2>${i.name}</h2><p>${kake} かけら ${c}こで交換できます<br><span class="sub">持っているかけら ${S.kake}こ${d>0?`・あと${d}こ`:''}</span></p><div class="two" style="width:100%"><button class="btn" data-a="closet">もどる</button><button class="btn pri" data-a="tradeok:${id}" ${d>0?'disabled':''}>交換する</button></div></div>`)}
 function road(){const l=level(),u=nextUnlock(),lv=[...new Set([...STAGES,...ROOM].map(x=>x[0]).concat(ITEMS.filter(i=>i.how==='level').map(i=>i.n)))].filter(x=>x>1).sort((a,b)=>a-b);
   open(top_('成長の記録')+`<div class="card"><p class="sub">いまの称号</p><h2>${stageOf(l)}</h2><i class="bar" style="height:14px"><i style="width:${lvBar()}%"></i></i><p>Lv${l}・これまでに ${S.xp} XP${u?`<br>つぎは Lv${u.lv}「${esc(u.names[0])}」まで あと${u.xp} XP`:''}</p></div><ul class="steps">${lv.map(x=>`<li style="${x<=l?'':'opacity:.72'}"><b>Lv${x}</b><span>${unlocksAt(x).map(esc).join('、')}${x<=l?'　✓':''}</span></li>`).join('')}</ul><p class="sub">レベルやお部屋が下がることはありません。お休みしても、そのまま待っています。</p>`)}
-function talk(){open(top_(esc(nm())+'とおはなし')+`<div class="fit" id="tk">${mascot()}</div><div class="card" style="text-align:center"><strong id="tl" aria-live="polite" style="font-size:18px;min-height:3em;display:grid;place-content:center">${esc(chat())}</strong></div><div class="two">${[['praise','ほめて！'],['nervous','緊張する…'],['any','ひとこと聞かせて'],['topic','話題ちょうだい']].map(([k,n])=>`<button class="btn" data-a="say:${k}">${n}</button>`).join('')}</div>`)}
+function talk(){open(top_(esc(nm())+'とおはなし')+`<div class="fit" id="tk">${mascot()}</div><div class="card" style="text-align:center"><strong id="tl" aria-live="polite" style="font-size:18px;min-height:3em;display:grid;place-content:center">${bubIn(chat())}</strong></div><div class="two">${[['praise','ほめて！'],['nervous','緊張する…'],['any','ひとこと聞かせて'],['topic','話題ちょうだい']].map(([k,n])=>`<button class="btn" data-a="say:${k}">${n}</button>`).join('')}</div>`)}
 function settings(keep){const m=mode(),ts=THEMES.filter(t=>t.mode===m),t=ts.find(t=>t.id===S.theme[m]);
   const rad=(n,o,v)=>`<div class="opt">${o.map(([k,l])=>`<label><input type="radio" name="${n}" data-c="set:${n}" value="${k}" ${v===k?'checked':''}>${l}</label>`).join('')}</div>`;
   open(top_('設定')+`${LK(GUIDE_URL,ic('book')+'つかいかた（説明書）','btn wide')}<div class="card"><h2>なまえ</h2>${F('あなたの呼び名','user',S.user,'maxlength="20" data-c="set:user"')}${S.mine.some(m=>m.id===S.comp)?`<p>相棒：<b>${esc(cname())}</b></p><button class="btn sm" data-a="myedit:${S.comp}">名前や絵を直す</button>`:F('相棒のなまえ','mname',S.mname,`maxlength="20" data-c="set:mname" placeholder="${esc(cname())}"`)}${S.mine.length?'':'<button class="btn sm" data-a="myedit">描いた子を相棒にする</button>'}<b>相棒のせいかく</b>${rad('persona',Object.entries(PERSONA),S.persona)}<b>いまの活動</b>${rad('status',[['debut','デビュー前'],['active','活動中']],S.status)}</div>
@@ -230,7 +232,7 @@ let beat=0;
 setInterval(()=>{if(document.hidden||!S.ready)return;beat++;
   for(const d of dueList())if(!seenDue.has(d.id+d.at)){seenDue.add(d.id+d.at);if(tab==='home'&&!$('.ov')&&$('#studio').hidden){render(1);speak(d.line)}else toast(d.name,d.line,'hop2');act($('#stage'),'hop2',1);return}
   if($('.ov')||!$('#studio').hidden)return;const s=$('#stage')||$('#fit')||$('.guide');act(s,pick(['sway','tilt','walk','stretch','nod','hop2','jump'].filter(m=>s?.id==='stage'||m!=='walk')));
-  if(tab==='home'&&beat%4===0)speak(chat());
+  if(tab==='home'&&beat%4===0&&!(Date.now()-window.newsSaid?.(say)?.at<6e4))speak(chat());
 },5000);
 let day=dayKey();
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!S.ready)return;if(day!==dayKey()){day=dayKey();grantItems();const r=daily();if(!$('.ov'))render(1);reward(r,'また会えたね！')}else if(!$('.ov'))render(1)});
