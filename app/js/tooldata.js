@@ -18,7 +18,7 @@ const TOOL_FRESH=()=>({se:Array(12).fill(null),bgm:[],vol:{bgm:30,se:80},rep:'al
 function toolNormalize(s,r){
   const day=v=>/^\d{4}-\d\d-\d\d$/.test(v)&&!isNaN(new Date(v))?v:'',href=v=>/^https?:\/\//i.test(str(v,500))?str(v,500):'',id=x=>okId(x.id),one=(v,a,d=a[0])=>a.includes(v)?v:d,fid=v=>/^[a-z0-9-]{4,40}$/.test(v)?v:'',ids=v=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,200).map(x=>str(x,40)):[],nn=v=>v===''||v==null||!Number.isFinite(+v)?'':Math.round(+v);
   if(Array.isArray(r.se))s.se=Array.from({length:12},(_,i)=>{const x=obj(r.se[i]);return x.name?{name:str(x.name,12),file:fid(x.file),syn:str(x.syn,12)}:null});
-  s.bgm=list(r.bgm).map(x=>({id:id(x),title:str(x.title,60)||'曲',artist:str(x.artist,60),kind:one(x.kind,['bgm','kara']),file:fid(x.file),url:href(x.url),memo:str(x.memo,300),fav:!!x.fav}));
+  s.bgm=list(r.bgm).map(x=>({id:id(x),title:str(x.title,60)||'曲',artist:str(x.artist,60),kind:one(x.kind,['bgm','kara']),file:fid(x.file),img:fid(x.img),url:href(x.url),memo:str(x.memo,300),fav:!!x.fav}));
   s.vol={bgm:rng(obj(r.vol).bgm,0,100,30),se:rng(obj(r.vol).se,0,100,80)};s.rep=one(r.rep,['all','one','off']);
   s.events=list(r.events).filter(x=>day(x.from)&&day(x.to)).map(x=>({id:id(x),name:str(x.name,80)||'イベント',kind:one(x.kind,Object.keys(EKIND),'o'),from:x.from,to:x.to,rank:str(x.rank,80),src:href(x.src),goal:str(x.goal,300),memo:str(x.memo,500),group:fid(x.group),done:!!x.done,days:list(x.days).slice(0,40).map(d=>({d:day(d.d),t:str(d.t,120),ok:!!d.ok}))}));
   s.reports=list(r.reports).filter(x=>day(x.date)).map(x=>({id:id(x),date:x.date,rank:one(x.rank,['',...RANKS]),score:nn(x.score),...Object.fromEntries(MET.map(([k])=>[k,nn(x[k])])),memo:str(x.memo,300),img:fid(x.img)}));

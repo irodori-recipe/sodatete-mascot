@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+const c={Uint8Array,DataView,console};vm.runInNewContext(fs.readFileSync(new URL('../app/js/jacket.js',import.meta.url),'utf8')+';this.raw=jacketRaw',c);
+const B=(...p)=>new Blob([Uint8Array.from(p.flatMap(x=>typeof x==='string'?[...x].map(y=>y.charCodeAt(0)):x))]),be=n=>[n>>>24,n>>>16&255,n>>>8&255,n&255],syn=n=>[n>>21&127,n>>14&127,n>>7&127,n&127];
+const jpg=[255,216,255,224,1,2,255,0,3,...Array(30).fill(7),255,217],same=(a,b)=>assert.deepEqual([...a].slice(0,b.length),b);
+const id3=(ver,flag,frame)=>B('ID3',[ver,0,flag],syn(frame.length),frame,Array(40).fill(0)),apic=(fl,d)=>[...'APIC'].map(x=>x.charCodeAt(0)).concat(be(d.length+14),[0,fl],[0],[...'image/jpeg'].map(x=>x.charCodeAt(0)),[0,3,0],d);
+test('MP3 のジャケットを読む',async()=>{same(await c.raw(id3(3,0,apic(0,jpg))),jpg);same(await c.raw(id3(4,0,apic(0,jpg))),jpg)});
+test('ID3 の「ずらし書き」をもとに戻す',async()=>{const un=jpg.flatMap(x=>x===255?[255,0]:[x]);const plain=[...jpg];const u=[];for(let i=0;i<plain.length;i++){u.push(plain[i]);if(plain[i]===255&&(plain[i+1]===0||plain[i+1]>=224))u.push(0)}assert.ok(un.length>u.length);same(await c.raw(id3(3,128,apic(0,u))),jpg);same(await c.raw(id3(4,0,apic(2,u))),jpg)});
+test('M4A のジャケットを、moov が後ろにあっても読む',async()=>{const box=(n,b)=>[...be(b.length+8),...[...n].map(x=>x.charCodeAt(0)),...b],covr=box('covr',box('data',[0,0,0,13,0,0,0,0,...jpg])),r=await c.raw(B(box('ftyp',[...'M4A '].map(x=>x.charCodeAt(0)).concat([0,0,0,0])),box('mdat',Array(300).fill(9)),box('moov',covr),box('free',[1,2])));assert.deepEqual([...r],jpg)});
+test('ジャケットがない曲と、こわれたファイルは、なにも返さない',async()=>{assert.equal(await c.raw(id3(3,0,[1,2,3,4,5,6,7,8,9])),null);assert.equal(await c.raw(B(Array(50).fill(255))),null);assert.equal(await c.raw(B([1,2])),null);assert.equal(await c.raw(B([0,0,0,16],'ftypM4A ',Array(8).fill(0),[0,0,0,0],'free')),null)});
+test('ジャケットのない曲は、前の版の記録と同じに数える',()=>assert.ok(fs.readFileSync(new URL('../app/js/sync.js',import.meta.url),'utf8').includes('for(const x of c.bgm)if(!x.img)delete x.img;')));
