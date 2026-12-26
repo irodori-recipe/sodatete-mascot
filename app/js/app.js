@@ -88,12 +88,14 @@ function vTools(){const all=TOOLS.flatMap(g=>g[1]),pins=S.tpins.map(k=>all.find(
   <div class="row bgr"><h2>よく使う道具</h2><button class="btn sm" data-a="pinsel">${ic('pin')}${pins.length?'えらび直す':'ピン留めする'}</button></div>${pins.length?`<div class="tiles">${pins.map(T).join('')}</div>`:'<p class="sub">よく使う道具をピン留めすると、ここに並びます。</p>'}
   ${TOOLS.map(([h,L])=>`<h2>${h}</h2><div class="tiles">${L.map(T).join('')}</div>`).join('')}</div>`}
 const how=i=>i.how==='level'?`Lv${i.n}でもらえる`:i.how==='season'?`${i.n.join('・')}月にもらえる`:i.how==='gacha'?'ガチャでもらえる':i.how==='gift'?'素材の購入特典':'はじめから';
+// お気に入りのハート。はずしたものは、画面を切りかえるまでその場に残す
+const favB=(id,n)=>`<button class="hb" data-a="fav:${id}" aria-pressed="${S.favs.includes(id)}" aria-label="${esc(n)}をお気に入りにする">${ic('heart')}</button>`;
 function vDress(){
-  const f=i=>filt==='all'||(['outfit','head','acc'].includes(filt)?i.slot===filt:i.slot==='outfit'&&i.tag===filt);
+  const f=i=>filt==='all'||(filt==='fav'?S.owned.includes(i.id)&&S.favs.includes(i.id):['outfit','head','acc'].includes(filt)?i.slot===filt:i.slot==='outfit'&&i.tag===filt);
   const its=ITEMS.filter(f).sort((a,b)=>S.owned.includes(b.id)-S.owned.includes(a.id));
-  return `<div class="page"><div class="fitw"><div class="fit" id="fit"><button data-a="poke" style="display:block;width:100%" aria-label="${esc(nm())}をなでる">${mascot()}</button></div><div class="chips">${[['all','すべて'],['outfit','服'],['head','あたま'],['acc','小物'],['cute','服：かわいい'],['cool','服：かっこいい'],['any','服：どっちでも']].map(([k,n])=>`<button data-a="filt:${k}" aria-pressed="${filt===k}">${n}</button>`).join('')}</div></div>
+  return `<div class="page"><div class="fitw"><div class="fit" id="fit"><button data-a="poke" style="display:block;width:100%" aria-label="${esc(nm())}をなでる">${mascot()}</button></div><div class="chips">${[['all','すべて'],['fav',ic('heart')+'お気に入り'],['outfit','服'],['head','あたま'],['acc','小物'],['cute','服：かわいい'],['cool','服：かっこいい'],['any','服：どっちでも']].map(([k,n])=>`<button data-a="filt:${k}" aria-pressed="${filt===k}">${n}</button>`).join('')}</div></div>
   <div class="two"><button class="btn sm" data-a="random">おまかせコーデ</button><button class="btn sm" data-a="strip">ぜんぶ外す</button></div>${file('zip',ic('box')+'購入特典を受け取る','btn sm wide')}
-  <div class="grid">${its.map(i=>{const own=S.owned.includes(i.id),on=S.equip[i.slot]===i.id;return `<button class="it ${own?'':'lock'}" data-a="${own?'wear':'hint'}:${i.id}" aria-pressed="${on}">${own&&!S.seen.includes(i.id)&&i.how!=='base'?'<em>NEW</em>':''}<img alt="" src="${itemSrc(i)}">${esc(i.name)}<small>${own?(on?'着ているよ':TAGS[i.tag]):how(i)}</small></button>`}).join('')}</div></div>`;}
+  <div class="grid">${its.map(i=>{const own=S.owned.includes(i.id),on=S.equip[i.slot]===i.id;const b=`<button class="it ${own?'':'lock'}" data-a="${own?'wear':'hint'}:${i.id}" aria-pressed="${on}">${own&&!S.seen.includes(i.id)&&i.how!=='base'?'<em>NEW</em>':''}<img alt="" src="${itemSrc(i)}">${esc(i.name)}<small>${own?(on?'着ているよ':TAGS[i.tag]):how(i)}</small></button>`;return own?`<div class="fw">${b}${favB(i.id,i.name)}</div>`:b}).join('')}</div>${filt==='fav'&&!its.length?'<p class="sub">服や小物の右上のハートを押すと、ここに集まります。</p>':''}</div>`;}
 function vZukan(){
   const own=ITEMS.filter(i=>S.owned.includes(i.id)).length;
   return `<div class="page">${guide(zt==='comp'?`お友だちは全部で${COMPANIONS.length}体。いつでも、だれとでも交代できるよ`:`いま${own}点。ゆっくり集めようね`)}
@@ -182,6 +184,7 @@ const A={
   say(k){$('#tl').textContent=k==='topic'?pick(TOPICS):fill(pick(L()[k]));act($('#tk'),{praise:'jump',nervous:'nod'}[k]||pick(['sway','tilt','hop2']),k!=='topic')},
   pinsel(){pinning=true;render()},pinok(){pinning=false;render()},pin(k){const i=S.tpins.indexOf(k);if(i>=0)S.tpins.splice(i,1);else if(S.tpins.length>=MAXPIN)return toast(`ピン留めは${MAXPIN}個までだよ`,'どれかをはずしてから、えらんでね','tilt');else S.tpins.push(k);save();render(1)},
   filt(k){filt=k;render(1);const c=$('.fitw .chips');c.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})},zt(k){zt=k;render(1)},
+  fav(id){const on=!S.favs.includes(id);S.favs=on?[...S.favs,id]:S.favs.filter(x=>x!==id);save();for(const e of document.querySelectorAll(`[data-a="fav:${CSS.escape(id)}"]`))e.setAttribute('aria-pressed',on)},
   wear(id){const i=item(id);S.equip[i.slot]=S.equip[i.slot]===id?'':id;if(!S.seen.includes(id))S.seen.push(id);save();render(1);act($('#fit'),pick(['spin','jump']),1)},
   trade:tradeSheet,tradeok(id){const i=tradeCloset(id);if(i){hud();nav();gotSheet(i,'交換したよ！')}},
   hint(id){const i=item(id);if(i.how==='gacha'){closet(i.pack);return}toast(i.name,how(i)+'よ','tilt')},

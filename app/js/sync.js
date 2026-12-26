@@ -46,7 +46,7 @@ async function put(name,blob,appProperties){const meta={name,parents:['appDataFo
 // ---- 記録のしるし。毎日のコインや季節の服のように、ひらくだけで変わるものは「進んだ」と数えない
 const stable=o=>Array.isArray(o)?'['+o.map(stable).join()+']':o&&typeof o==='object'?'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+stable(o[k])).join()+'}':JSON.stringify(o)??'null';
 function sign(s){const c=normalize(JSON.parse(JSON.stringify(s))),L=c.ledger;for(const k in L)if(k==='first'||k.startsWith('login:')){c.coins-=k==='first'?100:25;delete L[k]}
-  c.owned=c.owned.filter(id=>!['level','season'].includes(item(id)?.how)).sort();delete c.seen;delete c.draft;if(!c.kake)delete c.kake;if(!c.rsoff.length)delete c.rsoff;const u=new TextEncoder().encode(stable(c));return crc32(u).toString(36)+'-'+u.length}
+  c.owned=c.owned.filter(id=>!['level','season'].includes(item(id)?.how)).sort();delete c.seen;delete c.draft;if(!c.kake)delete c.kake;if(!c.rsoff.length)delete c.rsoff;if(!c.favs.length)delete c.favs;const u=new TextEncoder().encode(stable(c));return crc32(u).toString(36)+'-'+u.length}
 const dirty=()=>M.sig!==sign(S)||Object.keys(M.ch).length>0;
 
 // ---- 画像などの一覧。前の一覧を覚えておき、変わったものだけ調べ直す
@@ -91,7 +91,7 @@ async function read(f){let j;try{j=JSON.parse(await(await fetchBlob(f.id)).text(
 // 端末の中を、その保存と同じにする。both:true のときは、この端末にしかない素材や作品ものこす
 async function apply(f,{base=M.base&&M.base.at>f.createdTime?{id:M.base.id,createdTime:M.base.at}:f,both=false,mine=false,say=f.appProperties?.d||'ドライブ'}={}){const j=await read(f),z=await snapshot(),same=new Map(STORES.flatMap(s=>z.db[s].map(r=>[s+':'+r.id,stable(r)])));
   const S2=normalize(mine?z.s:j.s),other=normalize(mine?j.s:z.s);
-  if(both){S2.owned=[...new Set([...S2.owned,...other.owned])];for(const m of other.mine)if(S2.mine.length<5&&!S2.mine.some(x=>x.id===m.id))S2.mine.push(m)}
+  if(both){S2.owned=[...new Set([...S2.owned,...other.owned])];S2.favs=[...new Set([...S2.favs,...other.favs])];for(const m of other.mine)if(S2.mine.length<5&&!S2.mine.some(x=>x.id===m.id))S2.mine.push(m)}
   const drawn=id=>S2.mine.some(m=>id.startsWith(m.id+'-')),extra=(s,id)=>s!=='files'||drawn(id),ids=Object.fromEntries(STORES.map(s=>[s,new Set(j.db[s].map(r=>r.id))]));
   const add=STORES.flatMap(s=>j.db[s].filter(r=>mine?!same.has(s+':'+r.id)&&extra(s,r.id):same.get(s+':'+r.id)!==stable(r)).map(r=>[s,r])),drop=mine?[]:STORES.flatMap(s=>z.db[s].filter(r=>!ids[s].has(r.id)&&!(both&&extra(s,r.id))).map(r=>[s,r.id]));
   const want=refs(add.map(x=>x[1])),got=new Map(),at=new Map((want.size?await files("name contains 'b-'"):[]).map(f=>[f.name.slice(2),f.id]));let n=0;
