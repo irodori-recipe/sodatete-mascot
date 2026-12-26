@@ -25,8 +25,12 @@ const thBox=v=>{const a=S.album.find(x=>x.id===v),L=[...S.album].sort((x,y)=>y.a
 let thId='new';const thField=(v,id)=>{thId=id;return`<div class="field">サムネ（なくてもOK）<div id="sth" class="sth">${thBox(v)}</div></div>`};
 function thSet(v){const e=$('#sth');if(!e)return;const x=e.querySelector('.hs')?.scrollLeft||0;e.innerHTML=thBox(v);const h=e.querySelector('.hs');if(h)h.scrollLeft=x;e.querySelector('[name=thumb]').dispatchEvent(new Event('input',{bubbles:true}))}
 async function copyText(t,m='コピーしたよ'){try{await navigator.clipboard.writeText(t);toast(m,'貼りつけて使ってね','nod')}catch{open(top_('コピーしてね')+`<label class="field">長押しでコピーできます<textarea readonly style="min-height:200px">${esc(t)}</textarea></label>`);$('.sheet textarea').select()}}
+// 端末へ保存する。iPhone・iPadは共有の画面から。それ以外の端末の共有は、ZIPや控えのファイル、大きなファイルを受けつけないので、画像だけにする。共有できなかったときは、ダウンロードに切りかえる
+async function giveFile(blob,name){const f=new File([blob],name,{type:blob.type});let can=false;try{can=matchMedia('(pointer:coarse)').matches&&(isApple||/^image\/(png|jpeg|webp|gif)$/.test(blob.type)&&blob.size<40*MB)&&!!navigator.canShare?.({files:[f]})}catch{}
+  if(can)try{return await navigator.share({files:[f]})}catch(e){if(e?.name==='AbortError')throw e;console.warn(e)}
+  const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e5)}
 async function saveBlob(blob,name){name=name.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_');
-  try{const d=dl||await window.claude?.use?.('downloads').catch(()=>null);if(d){dl=d;await d.save({filename:name,data:blob})}else{const f=new File([blob],name,{type:blob.type});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4)}}return true}
+  try{const d=dl||await window.claude?.use?.('downloads').catch(()=>null);if(d){dl=d;await d.save({filename:name,data:blob})}else await giveFile(blob,name);return true}
   catch(e){if(e?.name!=='AbortError'&&e?.code!=='declined')oops(e,'保存できませんでした');return false}}
 // ---- 効果音。登録がなくてもすぐ使えるように、その場で合成する音を8つ用意
 let AC=null,seGain,seOn=new Set(),seEdit=false;const seBuf=new Map();

@@ -364,7 +364,7 @@ Object.assign(A,{
     if(w.layers.some(l=>l.kind==='image'&&!l.hide&&!assets.has(l.a)))return box.innerHTML='<p>見つからない素材があります。「重なり」から消すか、素材を入れ直してください。</p>';
     box.innerHTML='<p class="sub">画像にしています…</p>';try{const b=await bake(w,...s);if(!$('#ex'))return;exportSheet.b=b;exportSheet.n=outName(w,s);URL.revokeObjectURL(exportSheet.u);exportSheet.u=URL.createObjectURL(b);
       const canDl=dl||!window.claude;box.innerHTML=`<div class="pv one"><img alt="できあがった画像" src="${exportSheet.u}"></div>${canDl?`<button class="btn pri wide" data-a="sdl">${ic('save')}PNGで保存する</button>`:''}<p class="sub">画像を長押しして保存することもできます。目安の線は入りません。</p>`}catch(e){box.innerHTML='<p>画像にできませんでした。素材を確認して、もう一度ためしてください。</p>';console.warn(e)}},
-  async sdl(){try{const f=new File([exportSheet.b],exportSheet.n,{type:'image/png'});if(dl)await dl.save({filename:exportSheet.n,data:exportSheet.b});else if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=exportSheet.u;a.download=exportSheet.n;a.click()}
+  async sdl(){try{if(dl)await dl.save({filename:exportSheet.n,data:exportSheet.b});else await giveFile(exportSheet.b,exportSheet.n);
       close();reward(studioXP(5),'すてきな画像ができたね！')}catch(e){if(e?.name==='AbortError'||e?.code==='declined')return;oops(e,'保存できませんでした')}},
   async spackok(_,e,el){const p=pend;el.disabled=true;try{let list=p.assets,pack;
       if(p.loose){list=[...p.on].map(i=>({...p.loose[i],role:p.role==='AUTO'?'OTHER':p.role,product:'',color:'',word:'',slot:'',group:''}));for(const a of list)try{const g=await sortArt(a);a.tone=g.tone;if(p.role==='AUTO')a.role=g.role}catch(x){console.warn(x)}libCol='*'}
