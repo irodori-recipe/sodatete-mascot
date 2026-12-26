@@ -63,3 +63,4 @@ html,body{overscroll-behavior:none}#studio:has(.ed){overflow:hidden}.cvw{touch-a
 /* お気に入りのハート */
 .fw{position:relative;display:grid;min-width:0}.fw>.as,.fw>.it{width:100%;min-width:0}.hb{position:absolute;top:0;right:0;width:40px;height:40px;display:grid;place-items:center;padding:0;background:none;border:0}.hb .ic{width:23px;height:23px;fill:#fff;stroke:#8d7f86;stroke-width:1.8}.hb[aria-pressed=true] .ic,.hbs[aria-pressed=true] .ic{fill:#f0588f;stroke:#b8285f}.chips button:has(>.ic){display:inline-flex;align-items:center;gap:5px}.chips button>.ic{width:19px;height:19px;flex:none}
 .sheet .hbs[aria-pressed=true]{background:var(--card)}.sheet .hbs[aria-pressed=true] .ic{fill:#f0588f;stroke:#b8285f}
+.shape.palmubg{width:24px;height:42px;margin-block:-2px;border-radius:7px}

@@ -25,14 +25,14 @@ once('<title>そだててマスコット！ 試作版</title>',`<title>${title}�
 once('</body>','<script src="pwa.js"></script></body>');
 once('<body>','<body><noscript><p style="padding:24px">このアプリを使うには、ブラウザの設定でJavaScriptをオンにしてください。</p></noscript>');
 once('<link rel="stylesheet" href="https://fonts','<link rel="stylesheet" crossorigin href="https://fonts');
-once('</head>',`<link rel="stylesheet" href="pwa.css">${cfg.moving?'<script>window.MOVING=true</script>':''}${cfg.drive_id?`<script>window.DRIVE_ID=${JSON.stringify(cfg.drive_id)}${cfg.drive_test?';window.DRIVE_TEST=true':''}</script>`:''}</head>`);
+once('</head>',`<link rel="stylesheet" href="pwa.css">${cfg.moving?'<script>window.MOVING=true</script>':''}${cfg.app_test?'<script>window.APP_TEST=true</script>':''}${cfg.drive_id?`<script>window.DRIVE_ID=${JSON.stringify(cfg.drive_id)}${cfg.drive_test?';window.DRIVE_TEST=true':''}</script>`:''}</head>`);
 await writeFile(path.join(dist,'index.html'),html);
 // 説明書の検索よけも、お披露目（launched）に合わせて外す
 const gp=path.join(dist,'guide','index.html'),NO='<meta name="robots" content="noindex">';let gh=await readFile(gp,'utf8');
 if(gh.split(NO).length!==2)throw new Error('説明書の検索よけの場所が見つかりません');
 if(cfg.launched)gh=gh.replace(NO,`<link rel="canonical" href="${url}/guide/">`);
 // 「別の端末と情報をそろえる」の説明は、みんなが使えるようになってから出す
-const cut=(s,k)=>s.replace(new RegExp(`<!--${k}:-->[^]*?<!--:${k}-->`,'g'),''),sync=!!cfg.drive_id&&!cfg.drive_test,show=s=>cut(s,sync?'nosync':'sync').replace(/<!--:?(no)?sync:?-->/g,'');gh=show(gh);await writeFile(gp,gh);
+const cut=(s,k)=>s.replace(new RegExp(`<!--${k}:-->[^]*?<!--:${k}-->`,'g'),''),sync=!!cfg.drive_id&&!cfg.drive_test,show=s=>cut(cut(s,sync?'nosync':'sync'),cfg.app_test?'apps':'noapps').replace(/<!--:?(no)?(sync|apps):?-->/g,'');gh=show(gh);await writeFile(gp,gh);
 const vp=path.join(dist,'privacy','index.html');let vh=await readFile(vp,'utf8');if(vh.split(NO).length!==2)throw new Error('プライバシーポリシーの検索よけの場所が見つかりません');vh=show(vh);if(cfg.launched)vh=vh.replace(NO,`<link rel="canonical" href="${url}/privacy/">`);await writeFile(vp,vh);
 
 // オフライン用の一覧。ニュースとイベントはいつも新しいものを取りに行くので、版の計算に入れない

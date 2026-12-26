@@ -25,3 +25,12 @@ test('禁止は日付で区切り、ギフトでのびて、上限で止まる',
 test('古い記録・こわれた記録も読める',()=>{let s=j(normalize({v:1,xp:5}));assert.deepEqual([s.tms,s.vows,s.calw,s.rank.on,s.rank.days],[[],[],0,false,{}]);
   s=j(normalize({tms:[{id:'tm001',name:'x',sec:-4,snd:'javascript:1'}],rank:{on:true,date:'2026-12-24',rank:'Z',need:99,days:{'2026-12-24':{p:'9',a:'4',b2:'8',ev:'x'},bad:{a:'1'},'2026-12-25':{p:'z'}}},vows:[{kind:'ban',per:0,cap:''}],calw:9}));
   assert.deepEqual([s.tms[0].sec,s.tms[0].snd,s.rank.rank,s.rank.need,s.rank.days],[1,'syn:fan','D',18,{'2026-12-24':{a:'4'}}]);assert.deepEqual([s.vows[0].per,s.vows[0].cap,s.calw],[1,'',2]);assert.deepEqual(j(normalize(s)),s)});
+
+const P=(v,o={})=>wk(v,{app:'palmu',...o});
+test('Palmu：14段階、スキップカードは週2枚',()=>{let s=P(['6','6','6'],{rank:'C3'});assert.equal(s['2026-12-04'].rank,'B1');s=P(['6','6','6'],{rank:'S'});assert.equal(s['2026-12-04'].rank,'SS');s=P(['6','6','6'],{rank:'A3'});assert.equal(s['2026-12-04'].rank,'A4');s=P(['1'],{pass:3});assert.equal(s['2026-12-07'].pass,5);s=P(['1'],{pass:9});assert.equal(s['2026-12-07'].pass,10)});
+test('Palmu：ダウンした次の期間はアップしない。キープのあとは戻れる（公式ヘルプの例）',()=>{
+  const s=P(['1','1','1','1','1','1','1', '6','6','6','6','1','1','1', '6','6','6'],{rank:'B3'});
+  assert.equal(s['2026-12-07'].ev,'down');assert.equal(s['2026-12-10'].ev,undefined);assert.equal(s['2026-12-10'].lock,true);assert.equal(s['2026-12-14'].ev,'keep');assert.equal(s['2026-12-14'].next,'B2');assert.equal(s['2026-12-17'].ev,'up');assert.equal(s['2026-12-17'].next,'B3')});
+test('Palmu：C1からDに下がったときは、すぐアップできる',()=>{const s=P(['1','1','1','1','1','1','1','6','6','6'],{rank:'C1'});assert.equal(s['2026-12-08'].rank,'D');assert.equal(s['2026-12-10'].ev,'up')});
+test('Palmu：保存しても残り、IRIAMの記録も消えない',()=>{const s=j(normalize({rank:{app:'palmu',on:true,date:'2026-12-27',rank:'SS',lock:true,dm:90,days:{'2026-12-27':{m:75}}},rank2:{on:true,date:'2026-12-01',rank:'C4',days:{'2026-12-01':{a:'2'}}}}));assert.deepEqual([s.rank.rank,s.rank.lock,s.rank.dm,s.rank.days['2026-12-27'].m,s.rank2.rank,s.rank2.days['2026-12-01'].a],['SS',true,90,75,'C4','2']);const o=j(normalize({}));assert.equal(o.rank2,null);assert.ok(!('app' in o.rank))});
+test('レポートは、どのアプリの記録かを保存する',()=>{const s=j(normalize({reports:[{date:'2027-01-01',rank:'SS',pt:200000,app:'palmu'},{date:'2027-01-01',rank:'C5',pt:10}]}));assert.deepEqual(s.reports.map(r=>[r.rank,r.app]),[['SS','palmu'],['C5',undefined]])});
