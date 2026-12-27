@@ -336,13 +336,13 @@ async function loadStudio(){if(A.studio.on)return;const[a,w,p]=await Promise.all
   const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+FONTS.map(f=>`family=${f[1].replace(/ /g,'+')}:wght@${f[2]}`).join('&')+'&display=swap';document.head.append(l);window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{})}
 const backView=(back,role)=>{if(st.hidden)render(1);else if(back==='edit'){if(role)cat=role;pane='add';panel()}else if(back==='lib')vLib();else if(back==='wiz')vWiz();else if(back==='rew')vRew();else if(back==='oha')vOha();else if(back==='info')vInfo();else if(back==='res')vRes();else if(back==='rad')vRad();else vStudio()};
 const giftRow=p=>`<div class="card"><h2>おまけの特典も入っているよ</h2><div class="gf">${p.addon.items.map(i=>`<div class="as"><img alt="" src="${(i.u??=URL.createObjectURL(i.blob))}">${esc(i.name)}</div>`).join('')}</div></div>`;
-async function takeGift(p){const{its,nw}=await getGift(p.addon),i=its[0];p.addon.items.forEach(i=>URL.revokeObjectURL(i.u));if(!nw.length)return toast('もう受け取っているよ','きせかえの画面でいつでも着られるよ','nod');
-  open(`<h1>特典GET！</h1><div class="fit">${mascot({cls:'happy',equip:{...S.equip,[i.slot]:i.id}})}</div><h2>${its.length>3?`${esc(p.addon.name)}<br>${its.length}点`:its.map(i=>esc(i.name)).join('<br>')}</h2><p>素材のお迎え、ありがとう！</p><div class="two"><button class="btn" data-a="close">しまっておく</button><button class="btn pri" data-a="gwear:${i.id}">このまま着る</button></div>`,{mid:1,cls:'reward'});act($('.sheet'),'spin',1);burst(innerWidth/2,innerHeight*.4,16)}
+async function takeGift(p,only){const{its,nw}=await getGift(p.addon),i=its[0];p.addon.items.forEach(i=>URL.revokeObjectURL(i.u));if(!nw.length){if(only)close();return toast('もう受け取っているよ','きせかえの画面でいつでも着られるよ','nod')}
+  open(`<h1>${only?'衣装':'特典'}GET！</h1><div class="fit">${mascot({cls:'happy',equip:{...S.equip,...Object.fromEntries((only?its:[i]).map(i=>[i.slot,i.id]))}})}</div><h2>${its.length>3?`${esc(p.addon.name)}<br>${its.length}点`:its.map(i=>esc(i.name)).join('<br>')}</h2><p>${only?'どの相棒にも着せられるよ':'素材のお迎え、ありがとう！'}</p><div class="two"><button class="btn" data-a="close">しまっておく</button><button class="btn pri" data-a="gwear:${(only?its:[i]).map(i=>i.id)}">このまま着る</button></div>`,{mid:1,cls:'reward'});act($('.sheet'),'spin',1);burst(innerWidth/2,innerHeight*.4,16)}
 // 素材ボックスで、いま並んでいる順のつぎの素材（自分で入れた画像だけ）
 const nextA=id=>{const L=[...st.querySelectorAll('[data-a^="sasset:"]')].map(e=>e.dataset.a.slice(7)).filter(x=>!assets.get(x)?.product);return L[L.indexOf(id)+1]};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.id==='an'){e.preventDefault();$('[data-a^="saname:"]')?.click()}});
 Object.assign(A,{
-  gwear(id){if(!st.hidden){if(view==='edit')store();A.sexit()}A.wearget(id)},
+  gwear(id){if(!st.hidden){if(view==='edit')store();A.sexit()}const L=id.split(',');for(const x of L.slice(1)){S.equip[item(x).slot]=x;if(!S.seen.includes(x))S.seen.push(x)}A.wearget(L[0])},
   async studio(){st.hidden=false;for(const e of['#hud','#view','#nav'])$(e).hidden=true;
     if(!A.studio.on)st.innerHTML='<p class="page">ひらいています…</p>';try{await loadStudio()}catch(e){A.sexit();return oops(e,'スタジオを開けませんでした')}
     vStudio();if(DB.mem)toast('いまは保存できない設定だよ','このブラウザでは、閉じると素材と作品が消えます。画像は作り終えたら保存してください','tilt')},

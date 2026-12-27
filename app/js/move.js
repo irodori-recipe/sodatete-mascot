@@ -9,7 +9,7 @@ function flat(o,parts){if(o instanceof Blob){parts.push(o);return{$b:[parts.leng
 async function pack_(){const parts=[],db={};for(const s of STORES)db[s]=(await DB.all(s)).map(r=>flat(r,parts));
   const head=new TextEncoder().encode(JSON.stringify({v:1,at:Date.now(),s:S,db,sizes:parts.map(b=>b.size)})),n=new DataView(new ArrayBuffer(4));n.setUint32(0,head.length,true);
   return{blob:new Blob([MAGIC,n.buffer,head,...parts],{type:'application/octet-stream'}),count:db.assets.length+db.works.length+db.files.length+db.addons.length}}
-const okType=t=>/^(|(image\/(png|jpeg|webp|gif)|audio\/[\w.+-]+|video\/[\w.+-]+|application\/octet-stream)(;.*)?)$/i.test(t);
+const okType=t=>/^(|(image\/(png|jpeg|webp|gif)|audio\/[\w.+-]+|video\/[\w.+-]+|application\/(octet-stream|x-sodatete-voice))(;.*)?)$/i.test(t);
 // 目次の形から、記録の形へ戻す。take は、画像などの中身を取り出す役
 const revive=(o,k,take)=>{if(Array.isArray(o))return o.map(x=>revive(x,k,take));if(o&&typeof o==='object'){const r=o.$b||o.$a;if(r)return take(r,!!o.$b);
     const n={};for(const[a,v]of Object.entries(o)){if(a==='__proto__')continue;n[plain(a)]=revive(v,a,take)}return n}

@@ -202,7 +202,7 @@ const A={
   strip(){S.equip={outfit:'',head:'',acc:''};save();render(1);act($('#fit'),'shake')},
   random(){for(const s of ['outfit','head','acc']){const o=ITEMS.filter(i=>i.slot===s&&S.owned.includes(i.id));S.equip[s]=o.length&&(s==='outfit'||Math.random()<.7)?pick(o).id:''}save();render(1);act($('#fit'),'spin',1)},
   wearget(id){const i=item(id);S.equip[i.slot]=id;if(!S.seen.includes(id))S.seen.push(id);save();close();tab='dress';render();act($('#fit'),'jump',1)},
-  swap(id){S.comp=id;say='';window.voStop?.();save();render(1);act($('.guide'),'jump',1)},
+  swap(id){if(id!==S.comp)window.mateWear?.(id);S.comp=id;say='';window.voStop?.();save();render(1);act($('.guide'),'jump',1)},
   obpick(id){S.comp=id;document.querySelectorAll('.pickm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a==='obpick:'+id))},ob2(){onboard(2)},
   lvok(){close();render(1)},
   finish(id){const s=S.streams.find(x=>x.id===id);if(!s||s.done)return;const r=finishStream(s);close();render();reward(r,'配信おつかれさま！');reflectSheet()},
