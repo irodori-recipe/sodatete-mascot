@@ -48,7 +48,8 @@ function parseManifest(m,root,names){
   return{product,title:str(m.title||m.productName,60)||PRODUCTS[product]||product,version:str(m.version||m.packageVersion,20),license:m.licensePath?root+m.licensePath:'',char,list};
 }
 async function openPack(file){
-  const z=await readZip(file),names=new Set(z.entries.map(e=>e.name)),by=new Map(z.entries.map(e=>[e.name,e])),ad=z.entries.find(e=>base(e.name)==='addon.json'),addon=ad?await parseAddon(z,ad):null,imgs=z.entries.filter(e=>/\.(png|jpe?g|webp)$/i.test(e.name)&&!addon?.files.includes(e.name)),mf=z.entries.filter(e=>base(e.name)==='manifest.json');
+  const z=await readZip(file),names=new Set(z.entries.map(e=>e.name)),by=new Map(z.entries.map(e=>[e.name,e])),ad=z.entries.find(e=>base(e.name)==='addon.json'),addon=ad?await parseAddon(z,ad):null,imgs=z.entries.filter(e=>/\.(png|jpe?g|webp)$/i.test(e.name)&&!addon?.files.includes(e.name)),mf=z.entries.filter(e=>base(e.name)==='manifest.json'),mt=z.entries.find(e=>base(e.name)==='companion.json');
+  if(mt)return{mate:await parseMate(z,mt),assets:[],license:''};
   if(mf.length>1)throw new PackError('連動データが2つ以上入っているため、読み込みを中止しました');
   if(addon&&!imgs.length)return{addon,title:addon.name,assets:[],license:''};
   let info=null;

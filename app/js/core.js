@@ -6,6 +6,8 @@ const localDT=d=>`${dayKey(d)}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+// 描いた子は5人まで。もらった相棒は、べつに12人まで
+const mineCap=a=>{let n=0,g=0;return a.filter(m=>m.gift===true?g++<12:n++<5)};
 const FRESH=()=>({v:1,ready:false,user:'',comp:'jolly-green',mname:'',persona:'genki',status:'active',xp:0,coins:0,kake:0,rsoff:[],favs:[],ledger:{},owned:['outfit-salopette'],seen:[],equip:{outfit:'outfit-salopette',head:'',acc:''},streams:[],reminders:[],reflections:[],prep:PREP.map(p=>p[0]),mode:'auto',theme:{light:'00',dark:'00'},accent:{},draft:{},mine:[],...TOOL_FRESH()});
 const str=(v,n=200)=>typeof v==='string'?v.slice(0,n):'';
 const okDT=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v)&&!isNaN(new Date(v));
@@ -18,7 +20,7 @@ const okId=v=>/^[a-z0-9]{4,24}$/.test(v)?v:uid();
 function normalize(r){
   const f=FRESH(),s={...f}; r=obj(r);
   s.ready=!!r.ready; s.user=str(r.user,20); s.mname=str(r.mname,20);
-  s.mine=list(r.mine).filter(m=>/^my-[a-z0-9]{4,24}$/.test(m.id)).slice(0,5).map(m=>({id:m.id,name:str(m.name,20)||'オリジナル',mode:m.mode===3?3:1,back:!!m.back,neck:rng(m.neck,-30,30),s:rng(m.s,.4,2,1),dx:rng(m.dx,-30,30),dy:rng(m.dy,-30,30),eye:rng(m.eye,-20,20),top:rng(m.top,-30,30,rng(m.eye,-20,20)),...(m.hs&&{hs:rng(m.hs,.6,1.6,1)}),skin:/^#[0-9a-f]{6}$/i.test(m.skin)?m.skin:'#ffebde'}));
+  s.mine=mineCap(list(r.mine).filter(m=>/^my-[a-z0-9]{4,24}$/.test(m.id))).map(m=>({...(m.gift===true&&{gift:true,p:Object.hasOwn(PERSONA,m.p)?m.p:'',...(m.vo===true&&{vo:true})}),id:m.id,name:str(m.name,20)||'オリジナル',mode:m.mode===3?3:1,back:!!m.back,neck:rng(m.neck,-30,30),s:rng(m.s,.4,2,1),dx:rng(m.dx,-30,30),dy:rng(m.dy,-30,30),eye:rng(m.eye,-20,20),top:rng(m.top,-30,30,rng(m.eye,-20,20)),...(m.hs&&{hs:rng(m.hs,.6,1.6,1)}),skin:/^#[0-9a-f]{6}$/i.test(m.skin)?m.skin:'#ffebde'}));
   if(COMPANIONS.some(c=>c.id===r.comp)||s.mine.some(m=>m.id===r.comp)) s.comp=r.comp;
   if(Object.hasOwn(PERSONA,r.persona)) s.persona=r.persona;
   s.status=r.status==='debut'?'debut':'active'; s.xp=num(r.xp); s.coins=num(r.coins); s.kake=num(r.kake); s.rsoff=['bd','pt','time','com','view','like','comn','folt'].filter(k=>Array.isArray(r.rsoff)&&r.rsoff.includes(k));

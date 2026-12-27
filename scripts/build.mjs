@@ -11,12 +11,12 @@ await cp(path.join(root,'app'),dist,{recursive:true});
 await cp(path.join(root,'pwa'),dist,{recursive:true});
 try{await cp(path.join(root,'.news','news.js'),path.join(dist,'data','news.js'))}catch{console.log('集めたニュースがないため、app/data/news.js を使います')}
 
-const title='そだててマスコット！',desc='配信のおしごとをするたびに、相棒が育つ。IRIAMライバーさんのための、無料のおしごとサポートアプリです。配信予定、リマインダー、サムネづくり、効果音、返礼品の管理まで、相棒といっしょに。';
+const title='そだててマスコット！',desc='配信のおしごとをするたびに、相棒が育つ。ライバーさんのための、無料のおしごとサポートアプリです。配信予定、リマインダー、サムネづくり、効果音、返礼品の管理まで、相棒といっしょに。';
 let html=await readFile(path.join(dist,'index.html'),'utf8');
 if(cfg.drive_id&&!/^[\w-]+\.apps\.googleusercontent\.com$/.test(cfg.drive_id))throw new Error('site.config.json の drive_id の形が正しくありません');
 const once=(a,b)=>{if(html.split(a).length!==2)throw new Error('index.html の置きかえ場所が見つかりません: '+a);html=html.replace(a,()=>b)};
 html=html.replace(/<meta name="claude:search"[^>]*>\n?/,'');
-once('<title>そだててマスコット！ 試作版</title>',`<title>${title}｜IRIAMライバーのおしごとサポート</title>
+once('<title>そだててマスコット！ 試作版</title>',`<title>${title}｜ライバーのおしごとサポート</title>
 <meta name="description" content="${desc}">${cfg.launched?'':'\n<meta name="robots" content="noindex">'}
 <link rel="canonical" href="${url}/">
 <meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}/"><meta property="og:image" content="${url}/icons/ogp.png"><meta name="twitter:card" content="summary_large_image">

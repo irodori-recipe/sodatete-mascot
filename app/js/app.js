@@ -8,7 +8,8 @@ const cname=()=>[...S.mine,...COMPANIONS].find(c=>c.id===S.comp)?.name||'相棒'
 const nm=()=>S.mine.some(m=>m.id===S.comp)?cname():S.mname||cname();
 const you=()=>S.user||'きみ';
 const fill=(s,x={})=>s.replace(/\{u\}/g,you()).replace(/\{m\}/g,nm()).replace(/\{t\}/g,x.t||'').replace(/\{r\}/g,x.r||'');
-const L=()=>LINES[S.persona];
+const guest=()=>S.mine.find(m=>m.id===S.comp&&m.gift),pers=()=>guest()?.p||S.persona; // もらった相棒は、その子だけの性格をもつ
+const L=()=>LINES[pers()];
 const slot=()=>{const h=new Date().getHours();return h<4?'late':h<11?'morning':h<17?'day':h<23?'evening':'late'};
 function chat(){ // 予定に合わせて話す。なければ時間帯か、いつものひとこと
   const w=waiting()[0],n=nextStream(),r=Math.random();
@@ -113,7 +114,7 @@ function toast(big,small,mv='jump'){const t=$('#toast');t.innerHTML=`<div><div c
 // もらえたものを相棒が渡す。レベルアップは特別な画面
 function reward(r,line){
   save();hud();nav();const w=[r.xp&&`+${r.xp} XP`,r.coins&&`グロウジュエル +${r.coins}`].filter(Boolean).join('　');
-  if(!r.up.length)toast(w||'できたね！',line||pick(L().done).replace('{u}',you()),pick(['jump','hop2','spin']));
+  if(!r.up.length)toast(w||'できたね！',line||fill(pick(L().done)),pick(['jump','hop2','spin']));
   if(!saveOK)toast('保存できませんでした','ブラウザの空き容量や設定を確認してください','shake');
   if(r.up.length)rewards.push(r); if(rewards.length&&!$('#layer').firstChild)nextReward();
 }
@@ -123,7 +124,15 @@ function nextReward(){
 }
 function burst(x,y,n=5){if(calm.matches)return;for(let i=0;i<n;i++){const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('viewBox','0 0 24 24');e.setAttribute('class','pt');e.innerHTML=P.heart;e.style.left=x-11+'px';e.style.top=y-11+'px';if(i%2)e.style.fill='#ffc93c';document.body.append(e);const a=Math.random()*6.28,d=40+Math.random()*(n>9?170:60);e.animate([{transform:'scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-50}px) rotate(${Math.random()*80-40}deg) scale(1.2)`,opacity:0}],{duration:900+Math.random()*400,easing:'ease-out'}).onfinish=()=>e.remove()}}
 // ニュースの話をしているときだけ、吹き出しから記事をひらける
-const bubIn=t=>{const u=window.newsSaid?.(t)?.u;return u?`<a class="nsa" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}<small>記事をよむ${ic('next')}</small></a>`:esc(t)};
+// ことばの途中で改行しないように、短い区切りごとにまとめる
+const phr=t=>(String(t).match(/[^、。！？…〜]+[、。！？…〜」）]*|[、。！？…〜」）]+/g)||[]).map(x=>x.length<13?`<span class="nb">${esc(x)}</span>`:esc(x)).join('');
+const bubIn=t=>{const u=window.newsSaid?.(t)?.u;return u?`<a class="nsa" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}<small>記事をよむ${ic('next')}</small></a>`:phr(t)};
+// ノアの笑いのツボ。つつくのをやめると元にもどる。回数は見せない・記録しない
+let tsN=0,tsT=0,tsAt=0,tsOut=false;
+function tsubo(el){const now=Date.now();if(now-tsAt>4000&&!tsOut)tsN=0;tsAt=now;
+  const m=el.querySelector('.m'),laugh=()=>{act(el,'laugh',1);clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('happy'),3200)};
+  if(!tsOut){tsN=!tsN&&Math.random()<.06?8:tsN+1;const s=TSUBO.filter(x=>x[0]<=tsN).at(-1);if(!s)return speak(pick(L().tap));if(s[0]===tsN)speak(s[1]);if(tsN<8)return act(el,s[2]);tsOut=true}
+  laugh();clearTimeout(tsT);tsT=setTimeout(()=>{tsOut=false;tsN=0;if(tab==='home'&&pers()==='noa'&&!$('.ov')){speak(TSUBO_END);window.voSay?.(TSUBO_END);act($('#stage'),'nod')}},3800)}
 function speak(t){say=t;const b=$('#bub');if(b){b.innerHTML=bubIn(t);b.style.animation='none';b.offsetWidth;b.style.animation=''}}
 // ---- 入力欄。途中の内容は下書きに残す
 const F=(l,n,v,x='')=>`<label class="field">${l}<input name="${n}" value="${esc(v)}" ${x}></label>`;
@@ -147,7 +156,7 @@ function reflectSheet(){const last=S.streams.filter(s=>s.done).sort((a,b)=>b.at.
    +(S.reflections.length?`<h2>これまでの記録</h2>`+[...S.reflections].reverse().map(r=>`<div class="note"><div><small>${r.date.replaceAll('-','/')}${r.title?'・'+esc(r.title):''}${r.fol!==''?`・フォロワー ${r.fol}`:''}</small>${r.hi?`<strong style="font-weight:700;white-space:pre-line">${esc(r.hi)}</strong>`:''}${r.next?`<small style="white-space:pre-line">つぎは：${esc(r.next)}</small>`:''}${r.hi||r.next?'':'<small>この日もおつかれさま</small>'}</div><button class="rnd del" data-a="ask:reflection:${r.id}" aria-label="この記録を消す">${ic('trash')}</button></div>`).join(''):''))}
 
 let tick;
-function liveSheet(){const re=live;const n=waiting()[0]||nextStream();live=re||{t:Date.now(),id:n&&new Date(n.at)-new Date()<36e5*3?n.id:'',drink:0};topic=topic||pick(TOPICS);if(!re)liveBgm(S.streams.find(s=>s.id===live.id));
+function liveSheet(){window.voStop?.();const re=live;const n=waiting()[0]||nextStream();live=re||{t:Date.now(),id:n&&new Date(n.at)-new Date()<36e5*3?n.id:'',drink:0};topic=topic||pick(TOPICS);if(!re)liveBgm(S.streams.find(s=>s.id===live.id));
   open(`<div class="top"><h1>配信モード</h1><button class="btn sm" data-a="close">とじる</button></div><div class="lva"><p class="sub">${live.id?esc(S.streams.find(s=>s.id===live.id).title):'配信のおとも'}</p><div style="font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums" id="lclk">0:00</div><div class="fit" style="margin:0">${mascot()}</div><p id="lsay" style="font-weight:800;min-height:3em">${esc(fill(pick(L().nervous)))}</p></div>
   <div class="lvb">${livePanel()}</div><div class="lvc"><div class="card" style="width:100%"><small class="sub">こまったときの話題</small><strong id="tp" style="font-size:18px">${esc(topic)}</strong><button class="btn sm" data-a="topic">べつの話題</button></div><button class="btn pri wide" data-a="liveend">配信おわり！</button><p class="sub">30分ごとに水分補給の声かけをします。とじてもBGMはそのまま流れます。</p></div>`,{mid:1,cls:'lvm'});
   clearInterval(tick);tick=setInterval(()=>{if(!live)return;const s=Math.floor((Date.now()-live.t)/1e3);const lc=$('#lclk');if(lc)lc.textContent=(s>=3600?Math.floor(s/3600)+':'+p2(Math.floor(s/60)%60):Math.floor(s/60))+':'+p2(s%60);const k=Math.floor(s/1800);if(k>live.drink){live.drink=k;const m='30分たったよ。お水をひとくち、どうぞ！';if(lc){$('#lsay').textContent=m;act($('.sheet'),'hop2',1)}else toast('お水をひとくち、どうぞ！','30分ごとの声かけだよ','hop2')}else if(lc&&s%40===0&&s)act($('.sheet'),pick(['nod','sway','tilt']))},1000)}
@@ -165,25 +174,25 @@ function draw(){const g=drawCloset(gp);if(!g)return;hud();nav();$('#drawb').disa
 function tradeSheet(id){const i=item(id),c=rarity(i)[3],d=c-S.kake;open(top_('いろどりのかけらで交換')+`<div class="card" style="text-align:center;justify-items:center"><div class="fit">${mascot({equip:{...S.equip,[i.slot]:i.id}})}</div>${stars(i)}<h2>${i.name}</h2><p>${kake} かけら ${c}こで交換できます<br><span class="sub">持っているかけら ${S.kake}こ${d>0?`・あと${d}こ`:''}</span></p><div class="two" style="width:100%"><button class="btn" data-a="closet">もどる</button><button class="btn pri" data-a="tradeok:${id}" ${d>0?'disabled':''}>交換する</button></div></div>`)}
 function road(){const l=level(),u=nextUnlock(),lv=[...new Set([...STAGES,...ROOM].map(x=>x[0]).concat(ITEMS.filter(i=>i.how==='level').map(i=>i.n)))].filter(x=>x>1).sort((a,b)=>a-b);
   open(top_('成長の記録')+`<div class="card"><p class="sub">いまの称号</p><h2>${stageOf(l)}</h2><i class="bar" style="height:14px"><i style="width:${lvBar()}%"></i></i><p>Lv${l}・これまでに ${S.xp} XP${u?`<br>つぎは Lv${u.lv}「${esc(u.names[0])}」まで あと${u.xp} XP`:''}</p></div><ul class="steps">${lv.map(x=>`<li style="${x<=l?'':'opacity:.72'}"><b>Lv${x}</b><span>${unlocksAt(x).map(esc).join('、')}${x<=l?'　✓':''}</span></li>`).join('')}</ul><p class="sub">レベルやお部屋が下がることはありません。お休みしても、そのまま待っています。</p>`)}
-function talk(){open(top_(esc(nm())+'とおはなし')+`<div class="fit" id="tk">${mascot()}</div><div class="card" style="text-align:center"><strong id="tl" aria-live="polite" style="font-size:18px;min-height:3em;display:grid;place-content:center">${bubIn(chat())}</strong></div><div class="two">${[['praise','ほめて！'],['nervous','緊張する…'],['any','ひとこと聞かせて'],['topic','話題ちょうだい']].map(([k,n])=>`<button class="btn" data-a="say:${k}">${n}</button>`).join('')}</div>`)}
+function talk(){open(top_(esc(nm())+'とおはなし')+`<div class="fit" id="tk">${mascot()}</div><div class="card" style="text-align:center"><strong id="tl" aria-live="polite" style="font-size:18px;min-height:3em;display:grid;place-content:center">${bubIn(chat())}</strong></div><div class="two">${[['praise','ほめて！'],['nervous','緊張する…'],['pat','なでなで'],['any','ひとこと聞かせて'],['topic','話題ちょうだい']].map(([k,n])=>`<button class="btn" data-a="say:${k}">${n}</button>`).join('')}</div>`)}
 function settings(keep){const m=mode(),ts=THEMES.filter(t=>t.mode===m),t=ts.find(t=>t.id===S.theme[m]);
   const rad=(n,o,v)=>`<div class="opt">${o.map(([k,l])=>`<label><input type="radio" name="${n}" data-c="set:${n}" value="${k}" ${v===k?'checked':''}>${l}</label>`).join('')}</div>`;
-  open(top_('設定')+`${LK(GUIDE_URL,ic('book')+'つかいかた（説明書）','btn wide')}<div class="card"><h2>なまえ</h2>${F('あなたの呼び名','user',S.user,'maxlength="20" data-c="set:user"')}${S.mine.some(m=>m.id===S.comp)?`<p>相棒：<b>${esc(cname())}</b></p><button class="btn sm" data-a="myedit:${S.comp}">名前や絵を直す</button>`:F('相棒のなまえ','mname',S.mname,`maxlength="20" data-c="set:mname" placeholder="${esc(cname())}"`)}${S.mine.length?'':'<button class="btn sm" data-a="myedit">描いた子を相棒にする</button>'}<b>相棒のせいかく</b>${rad('persona',Object.entries(PERSONA),S.persona)}${apOn()?`<b>使っている配信アプリ</b>${apChips('stapp')}<p class="sub">ランク管理やレポートなどが切りかわります。記録はアプリごとに残ります。</p>`:''}<b>いまの活動</b>${rad('status',[['debut','デビュー前'],['active','活動中']],S.status)}</div>
+  open(top_('設定')+`${LK(GUIDE_URL,ic('book')+'つかいかた（説明書）','btn wide')}<div class="card"><h2>なまえ</h2>${F('あなたの呼び名','user',S.user,'maxlength="20" data-c="set:user"')}${S.mine.some(m=>m.id===S.comp)?`<p>相棒：<b>${esc(cname())}</b></p><button class="btn sm" data-a="myedit:${S.comp}">名前や絵を直す</button>`:F('相棒のなまえ','mname',S.mname,`maxlength="20" data-c="set:mname" placeholder="${esc(cname())}"`)}${S.mine.some(m=>!m.gift)?'':'<button class="btn sm" data-a="myedit">描いた子を相棒にする</button>'}<b>相棒のせいかく</b>${rad('persona',Object.entries(PERSONA).slice(0,3),pers())}<span class="sub">Recette ∞ Colorée</span>${rad('persona',Object.entries(PERSONA).slice(3),pers())}${apOn()?`<b>使っている配信アプリ</b>${apChips('stapp')}<p class="sub">ランク管理やレポートなどが切りかわります。記録はアプリごとに残ります。</p>`:''}<b>いまの活動</b>${rad('status',[['debut','デビュー前'],['active','活動中']],S.status)}</div>${window.voCard?.()||''}
   <div class="card"><h2>いろ</h2>${rad('mode',[['auto','自動'],['light','ライト'],['dark','ダーク']],S.mode)}<div class="th">${ts.map(x=>`<button data-a="theme:${x.id}" aria-pressed="${x.id===t.id}"><i style="background:linear-gradient(90deg,${x.g.join()})"></i>${x.name}</button>`).join('')}</div><div class="row"><label class="row grow" style="font-weight:800">さし色<input type="color" data-c="accent" value="${S.accent[m+t.id]||t.ac}" style="width:60px;height:46px;border:0;background:none"></label><button class="btn sm" data-a="accreset">もとの色に戻す</button></div></div>
   ${window.wxCard?.()||''}${window.syCard?.()||''}<div class="card"><h2>データの引っ越し</h2><p class="sub">${window.syOn?.()?'記録は、この端末のブラウザと、あなたのGoogleドライブに保存されます。ドライブとつながっていない間に':'記録はこのブラウザの中だけに保存されます。'}閲覧データを消すと一緒に消えるので、ときどき控えをとってください。</p><button class="btn pri" data-a="mvout">まるごと控えをつくる</button><button class="btn" data-a="mvin">まるごと控えから戻す</button><p class="sub">画像や音、作品、オリジナル相棒の絵も、1つのファイルにまとめて移せます。</p><details><summary>文字だけの控え</summary><p class="sub">記録だけを、文字でコピーして残す方法です。画像や音は入りません。</p><button class="btn sm" data-a="export">文字の控えをつくる</button><button class="btn sm" data-a="import">文字の控えから戻す</button></details></div>`,{keep})}
 function onboard(step=1){
   if(step===1)open(`<h1>そだててマスコット！</h1><p>配信のおしごとをするたびに、相棒が育っていくよ。<br>いっしょに過ごす子をえらんでね。</p><div class="pickm" style="width:100%">${COMPANIONS.map(c=>`<button data-a="obpick:${c.id}" aria-pressed="${S.comp===c.id}"><img alt="" src="img/full-${c.id}.webp">${c.name}<br>${c.color}</button>`).join('')}</div><button class="btn pri wide" data-a="ob2" style="position:sticky;bottom:0">この子にする</button><button class="btn wide" data-a="mvin">前の記録を、控えから戻す</button>${window.syStart?.()||''}`,{mid:1});
-  else open(`<div class="fit">${mascot({cls:'happy',equip:{}})}</div><h1>はじめまして！</h1><form data-f="ob" style="display:grid;gap:14px;width:100%;text-align:left">${F('あなたの呼び名は？','user',S.user,'maxlength="20" placeholder="あとからでも変えられます"')}${F('わたしの名前は？','mname',S.mname,`maxlength="20" placeholder="${cname()}"`)}<b>どんな子？</b><div class="opt">${Object.entries(PERSONA).map(([k,n])=>`<label><input type="radio" name="persona" value="${k}" ${S.persona===k?'checked':''}>${n}</label>`).join('')}</div><b>いまは？</b><div class="opt"><label><input type="radio" name="status" value="debut">デビュー前</label><label><input type="radio" name="status" value="active" checked>活動中</label></div><button class="btn pri wide">いっしょにはじめる</button></form>`,{mid:1});
+  else open(`<div class="fit">${mascot({cls:'happy',equip:{}})}</div><h1>はじめまして！</h1><form data-f="ob" style="display:grid;gap:14px;width:100%;text-align:left">${F('あなたの呼び名は？','user',S.user,'maxlength="20" placeholder="あとからでも変えられます"')}${F('わたしの名前は？','mname',S.mname,`maxlength="20" placeholder="${cname()}"`)}<b>どんな子？</b><div class="opt">${Object.entries(PERSONA).slice(0,3).map(([k,n])=>`<label><input type="radio" name="persona" value="${k}" ${S.persona===k?'checked':''}>${n}</label>`).join('')}</div><b>いまは？</b><div class="opt"><label><input type="radio" name="status" value="debut">デビュー前</label><label><input type="radio" name="status" value="active" checked>活動中</label></div><button class="btn pri wide">いっしょにはじめる</button></form>`,{mid:1});
   if(step===2)act($('.sheet'),'jump',1);
 }
 const NAMES={...TOOL_NAMES,stream:['streams','配信予定',()=>streamsSheet()],reminder:['reminders','リマインド',()=>duesSheet()],reflection:['reflections','ふりかえり',()=>reflectSheet()]};
 // ---- 操作
 const A={
   go(k){tab=k;pinning=false;say='';render()},close,bg(){close()},road,closet,talk,reflect:reflectSheet,live:liveSheet,settings:()=>settings(),streams:()=>streamsSheet(),dues:()=>duesSheet(),addstream:()=>streamForm(),editstream:streamForm,addrem:remForm,draw,
-  poke(_,e,el){const r=el.querySelector('.m').getBoundingClientRect();act(el,pick(['jump','hop2','spin','nod','sway','tilt']),1);burst(e.clientX||r.x+r.width/2,e.clientY||r.y+r.height/3);if(tab==='home'&&el.id==='stage')speak(pick(L().tap))},
+  poke(_,e,el){const r=el.querySelector('.m').getBoundingClientRect();act(el,pick(['jump','hop2','spin','nod','sway','tilt']),1);burst(e.clientX||r.x+r.width/2,e.clientY||r.y+r.height/3);if(tab==='home'&&el.id==='stage'){pers()==='noa'?tsubo(el):speak(pick(L().tap));window.voSay?.(say)}},
   topics(){topic=pick(TOPICS);open(top_('話題カード')+guide('困ったら、これで話してみて！')+`<div class="card" style="text-align:center"><strong id="tp" style="font-size:22px;min-height:4em;display:grid;place-content:center">${topic}</strong><button class="btn pri" data-a="topic">つぎのカード</button></div>`)},
   topic(){topic=pick(TOPICS.filter(t=>t!==topic));$('#tp').textContent=topic;act($('.sheet'),pick(['nod','tilt']))},
-  say(k){$('#tl').textContent=k==='topic'?pick(TOPICS):fill(pick(L()[k]));act($('#tk'),{praise:'jump',nervous:'nod'}[k]||pick(['sway','tilt','hop2']),k!=='topic')},
+  say(k){const t=$('#tl').textContent=k==='topic'?pick(TOPICS):fill(pick(L()[k]));if(k!=='topic')window.voSay?.(t);act($('#tk'),{praise:'jump',nervous:'nod',pat:'sway'}[k]||pick(['sway','tilt','hop2']),k!=='topic')},
   pinsel(){pinning=true;render()},pinok(){pinning=false;render()},pin(k){const i=S.tpins.indexOf(k);if(i>=0)S.tpins.splice(i,1);else if(S.tpins.length>=MAXPIN)return toast(`ピン留めは${MAXPIN}個までだよ`,'どれかをはずしてから、えらんでね','tilt');else S.tpins.push(k);save();render(1)},
   filt(k){filt=k;render(1);const c=$('.fitw .chips');c.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})},zt(k){zt=k;render(1)},
   fav(id){const on=!S.favs.includes(id);S.favs=on?[...S.favs,id]:S.favs.filter(x=>x!==id);save();for(const e of document.querySelectorAll(`[data-a="fav:${CSS.escape(id)}"]`))e.setAttribute('aria-pressed',on)},
@@ -212,7 +221,7 @@ document.addEventListener('keydown',e=>{const o=$('.ov');if(!o)return;if(e.key==
 document.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;const[k,a,b]=c.split(':'),v=e.target;
   if(k==='prep'){const s=S.streams.find(x=>x.id===a);s.checks=v.checked?[...s.checks,b]:s.checks.filter(x=>x!==b);const r=v.checked?gain({key:'prep:'+dayKey(),coins:25}):null;save();render(1);if(r)reward(r)}
   if(k==='pset'){S.prep=PREP.map(p=>p[0]).filter(p=>p===a?v.checked:S.prep.includes(p));save();render(1)}
-  if(k==='set'){S[a]=v.value.trim?.()??v.value;save();if(a==='mode'){paint();settings(1)}say='';render(1)}
+  if(k==='set'){const g=a==='persona'&&guest();if(g)g.p=v.value;else S[a]=v.value.trim?.()??v.value;save();if(a==='mode'){paint();settings(1)}say='';render(1)}
   if(k==='accent'){const m=mode();S.accent[m+S.theme[m]]=v.value;save();paint()}});
 const dkey=f=>({stream:'st-'+(f.dataset.id||'new'),rem:'rem',ref:'ref'}[f.dataset.f]||f.dataset.d);
 document.addEventListener('input',e=>{const f=e.target.form,k=f&&dkey(f);if(!k)return;const o=Object.fromEntries(new FormData(f));if(f.weekly)o.weekly=f.weekly.checked;S.draft[k]=o;save()});

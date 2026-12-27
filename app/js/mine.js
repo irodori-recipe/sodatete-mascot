@@ -11,7 +11,9 @@ async function mySet(id,m,im){ // 相棒の絵と肌の色を、ほかの相棒�
   [o.body,o.torso]=old?.skin===m.skin?[old.body,old.torso]:B.map(tint);o.skin=m.skin;if(old?.skin!==m.skin)for(const k in HANDS)if(k.endsWith('-'+id))delete HANDS[k];
   const y=472+m.eye*12;COMPANION_GEO[id]={eyes:[[476,y],[723,y]],cx:600,neck:685,skin:m.skin,dark:false,crown:472-327*247/262+(m.top??m.eye)*12,sz:m.hs||1,nk:m.hs?m.neck*12:0};
 }
-const myList=()=>`<div class="pickm">${S.mine.map(m=>`<div class="mycard"><button data-a="swap:${m.id}" aria-pressed="${S.comp===m.id}">${MYIMG[m.id]?`<img alt="" src="${MYIMG[m.id].full}">`:'<span class="ph"></span>'}${esc(m.name)}</button><button class="btn sm" data-a="myedit:${m.id}">直す</button></div>`).join('')}${S.mine.length<5?`<button class="myadd" data-a="myedit">${ic('plus')}描いた子を<br>相棒にする</button>`:''}</div>`;
+// もらった相棒は、その子のまま大切にしたいので、画像づくりの立ち絵には出さない
+const isMate=()=>S.mine.some(m=>m.id===S.comp&&m.gift===true);
+const myList=()=>`<div class="pickm">${S.mine.map(m=>`<div class="mycard"><button data-a="swap:${m.id}" aria-pressed="${S.comp===m.id}">${MYIMG[m.id]?`<img alt="" src="${MYIMG[m.id].full}">`:'<span class="ph"></span>'}${esc(m.name)}</button><button class="btn sm" data-a="myedit:${m.id}">直す</button></div>`).join('')}${S.mine.filter(m=>!m.gift).length<5?`<button class="myadd" data-a="myedit">${ic('plus')}描いた子を<br>相棒にする</button>`:''}</div><label class="btn sm">${ic('gift')}もらった相棒をむかえる<input class="vh" type="file" data-s="zip" accept=".zip,application/zip,application/x-zip-compressed"></label>`;
 // ---- 登録の画面
 let ME=null;const MYV=[['','元の姿'],['salopette','サロペット'],['christmas','サンタ'],['my-poncho','ポンチョ']],MYA=[['','なし'],['head-glasses','めがね'],['head-my-hat','ミニハット'],['head-headphone','ヘッドホン']];
 // 位置合わせで着せてみるだけの見本（無料特典のポンチョとミニハット）。持ち物や図鑑には入らない
@@ -53,3 +55,16 @@ for(let y=ny-110;y<ny-30;y+=4)for(let x=cx-70;x<=cx+70;x+=5){const i=(Math.round
 // 位置を動かしたら、その位置を使う小物を見本に出す
 const myWear=k=>{ME.a=k;document.querySelectorAll('[data-a^="mytry:"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a==='mytry:'+k))};
 const myDraw=async()=>{await mySet('my-edit',ME.m,ME.im);const e=$('.mypv');if(e)e.outerHTML=myPrev()};
+// ---- もらった相棒。ZIPの中の companion.json と透過PNGを読む。名前・絵の位置・性格がひとまとめになっている
+let mate=null;
+async function parseMate(z,e){const no=m=>{throw new PackError('相棒のデータに問題があります：'+m)};if(e.us>LIMIT.text)no('大きすぎます');
+  let j;try{j=JSON.parse(new TextDecoder().decode(await z.read(e)))}catch(x){if(x instanceof PackError)throw x;no('companion.json を読み取れませんでした')}
+  if(j?.type!=='sodatete-companion'||j.version!==1)no('このアプリでは読めない形式です。アプリを新しくしてみてください');if(!/^[a-z0-9]{4,24}$/.test(j.id))no('id が正しくありません');
+  const root=e.name.slice(0,-14),im={};for(const k of['full','front','back']){if(!j[k])continue;const f=z.entries.find(x=>x.name===(root+str(j[k],200)).normalize('NFC'));if(!f)no(`「${str(j[k],60)}」が見つかりません`);const u=await z.read(f),s=sniff(u);if(!s||s.mime==='image/jpeg')no(`「${base(f.name)}」は透過PNGかWebPにしてください`);if(!s.w)Object.assign(s,await dims(u,s.mime));checkSize(s,f.name);im[k]=await myImage(new Blob([u],{type:s.mime}))}
+  if(!im.full)no('全身の絵がありません');const m=normalize({mine:[{...j,id:'my-'+j.id,mode:im.front?3:1,back:!!im.back,gift:true,p:j.persona}]}).mine[0];
+  const vo=await window.voRead?.(z,root,j)||null;if(vo)m.vo=true;return{m,im,vo,intro:str(j.intro,120),hello:str(j.hello,60),note:str(j.note,200)}}
+async function mateSheet(t){mate=t;await mySet('my-edit',t.m,t.im);const had=S.mine.some(x=>x.id===t.m.id);
+  open(top_(had?'また来てくれたよ':'相棒がたずねてきたよ')+`<div class="fit">${mascot({cls:'happy',comp:'my-edit',equip:{}})}</div><h2 style="text-align:center">${esc(t.m.name)}</h2>${t.intro?`<p>${esc(t.intro)}</p>`:''}${t.m.p?`<p class="sub">せいかく：${PERSONA[t.m.p]}（設定で、いつでも変えられます）</p>`:''}${t.vo?'<p class="sub">AIで作った声も入っています。最初はオフです。</p>':''}<button class="btn pri wide" data-a="mateok">${had?t.vo?'絵と声を新しくする':'絵を新しくする':'おうちにむかえる'}</button><p class="sub">レベル、グロウジュエル、持っている服はそのまま引きつがれます。いまの相棒とも、図鑑でいつでも交代できます。</p>${t.note?`<p class="sub">${esc(t.note)}</p>`:''}`)}
+async function mateIn(){const{m,im,hello,vo}=mate,i=S.mine.findIndex(x=>x.id===m.id),old=S.mine[i],o=old?{...m,name:old.name,p:old.p}:m;if(!old&&mineCap([...S.mine,o]).length===S.mine.length)throw new PackError('もらった相棒は12人までです。図鑑の「直す」から、登録を取り消せます');
+  for(const k of['full','back','front'])if(im[k])await putFile(im[k],k,`${m.id}-${k}`);else dropFile(`${m.id}-${k}`);if(vo)await putFile(vo,'voice',m.id+'-voice');else dropFile(m.id+'-voice');await mySet(m.id,o,im);old?S.mine[i]=o:S.mine.push(o);S.comp=m.id;save();mate=null;render(1);if(old){close();return toast(vo?'絵と声を新しくしたよ':'絵を新しくしたよ','','nod')}
+  say=hello||'これからよろしくね！';open(`<h1>${esc(o.name)}が、<br>おうちに来たよ！</h1><div class="fit">${mascot({cls:'happy'})}</div><p style="font-weight:800">${esc(fill(say))}</p>${window.voNew?.()||''}<button class="btn pri wide" data-a="matego">よろしくね！</button>`,{mid:1,cls:'reward'});act($('.sheet'),'spin',1);burst(innerWidth/2,innerHeight*.4,16);warnMem()}

@@ -53,6 +53,7 @@ const MOVES={
   spin:[[{transform:'none'},{transform:'translateY(-10%) rotateY(180deg)',offset:.5},{transform:'rotateY(360deg)'}],800],
   sway:[[{transform:'none'},{transform:'rotate(-5deg)',offset:.2},{transform:'rotate(5deg)',offset:.5},{transform:'rotate(-4deg)',offset:.8},{transform:'none'}],1500],
   stretch:[[{transform:'none'},{transform:'scale(.94,1.08)',offset:.4},{transform:'scale(.94,1.08)',offset:.65},{transform:'none'}],1400],
+  laugh:[[...Array(17)].map((_,i)=>({transform:i%16?`translateY(${i%2?-1.6:.6}%) rotate(${i%4<2?-1.2:1.2}deg)`:'none'})),1900],
   walk:[[{transform:'none'},{transform:'translate(-9%,-3%) rotate(-3deg)',offset:.12},{transform:'translate(-18%) rotate(2deg)',offset:.25},{transform:'translate(-18%)',offset:.42},{transform:'translate(-6%,-3%) rotate(3deg)',offset:.55},{transform:'translate(14%) rotate(-2deg)',offset:.7},{transform:'translate(14%)',offset:.82},{transform:'translate(6%,-3%)',offset:.92},{transform:'none'}],4200]};
 const HEADS={tilt:[[{transform:'none'},{transform:'rotate(-8deg)',offset:.3},{transform:'rotate(-8deg)',offset:.7},{transform:'none'}],1500],nod:[[{transform:'none'},{transform:'translateY(2.2%)',offset:.25},{transform:'none',offset:.5},{transform:'translateY(2.2%)',offset:.75},{transform:'none'}],700],shake:[[{transform:'none'},{transform:'rotate(6deg)',offset:.25},{transform:'rotate(-6deg)',offset:.6},{transform:'none'}],900]};
 function act(root,name,happy){
