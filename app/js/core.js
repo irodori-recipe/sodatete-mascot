@@ -20,7 +20,7 @@ const okId=v=>/^[a-z0-9]{4,24}$/.test(v)?v:uid();
 function normalize(r){
   const f=FRESH(),s={...f}; r=obj(r);
   s.ready=!!r.ready; s.user=str(r.user,20); s.mname=str(r.mname,20);
-  s.mine=mineCap(list(r.mine).filter(m=>/^my-[a-z0-9]{4,24}$/.test(m.id))).map(m=>({...(m.gift===true&&{gift:true,p:Object.hasOwn(PERSONA,m.p)?m.p:'',...(m.vo===true&&{vo:true})}),id:m.id,name:str(m.name,20)||'オリジナル',mode:m.mode===3?3:1,back:!!m.back,neck:rng(m.neck,-30,30),s:rng(m.s,.4,2,1),dx:rng(m.dx,-30,30),dy:rng(m.dy,-30,30),eye:rng(m.eye,-20,20),top:rng(m.top,-30,30,rng(m.eye,-20,20)),...(m.hs&&{hs:rng(m.hs,.6,1.6,1)}),skin:/^#[0-9a-f]{6}$/i.test(m.skin)?m.skin:'#ffebde'}));
+  s.mine=mineCap(list(r.mine).filter(m=>/^my-[a-z0-9]{4,24}$/.test(m.id))).map(m=>({...(m.gift===true&&{gift:true,p:Object.hasOwn(PERSONA,m.p)?m.p:'',...(m.vo===true&&{vo:true})}),id:m.id,name:str(m.name,20)||'オリジナル',mode:m.mode===3?3:1,back:!!m.back,neck:rng(m.neck,-30,30),s:rng(m.s,.4,2,1),dx:rng(m.dx,-30,30),dy:rng(m.dy,-30,30),eye:rng(m.eye,-20,20),top:rng(m.top,-30,30,rng(m.eye,-20,20)),...(m.hs&&{hs:rng(m.hs,.6,1.6,1)}),...(+m.ex&&{ex:rng(m.ex,-10,10)}),...(m.ew&&+m.ew!==1&&{ew:rng(m.ew,.5,1.4,1)}),skin:/^#[0-9a-f]{6}$/i.test(m.skin)?m.skin:'#ffebde'}));
   if(COMPANIONS.some(c=>c.id===r.comp)||s.mine.some(m=>m.id===r.comp)) s.comp=r.comp;
   if(Object.hasOwn(PERSONA,r.persona)) s.persona=r.persona;
   s.status=r.status==='debut'?'debut':'active'; s.xp=num(r.xp); s.coins=num(r.coins); s.kake=num(r.kake); s.rsoff=['bd','pt','time','com','view','like','comn','folt'].filter(k=>Array.isArray(r.rsoff)&&r.rsoff.includes(k));

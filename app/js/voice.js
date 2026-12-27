@@ -17,13 +17,17 @@
     if(ready.b!==b){ready={b,...await head(b)};buf.clear()}const k=k0||voKey(ready.h,t),r=ready.h.i[k];if(!r)return false;
     if(!buf.has(k))buf.set(k,await c.decodeAudioData(await b.slice(ready.at+r[0],ready.at+r[0]+r[1]).arrayBuffer()));if(n!==turn)return false;
     const s=src=c.createBufferSource();s.buffer=buf.get(k);s.connect(gain);s.onended=()=>{if(src===s)src=null};s.start();window.voLast=k;return true};
-  // さわった時、話しかけた時だけ（ノアの「こほん」は、つついたあとの続き）。配信モード中は鳴らさない
-  window.voSay=t=>{const m=me();if(!S.vo||!m||live||document.hidden)return;ac();getFile(m.id+'-voice').then(b=>b&&!live&&play(b,t)).catch(e=>console.warn(e))};
+  // auto＝ホームの吹き出しで、ひとりでに話した時。配信モード中は鳴らさない
+  window.voSay=(t,auto)=>{const m=me();if(!S.vo||!m||live||document.hidden||auto&&(!S.voi||!heard()))return;ac();getFile(m.id+'-voice').then(b=>b&&!live&&(!auto||AC.state==='running'&&onHome())&&play(b,t)).catch(e=>console.warn(e))};
+  window.voBusy=()=>!!src;
+  // ブラウザは、画面を一度さわるまで音を出せない。さわったら、ひとりごとの声も出せるようにしておく（あとからまとめて鳴らさない）
+  const heard=()=>AC||navigator.userActivation?.hasBeenActive,onHome=()=>tab==='home'&&!$('.ov')&&$('#studio').hidden;
+  document.addEventListener('click',()=>{if(S.vo&&S.voi&&!live&&me()&&AC?.state!=='running')ac()});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)voStop()});
-  const AIV='この声は、AIで作った声です。';
-  window.voNew=()=>me()?`<div class="card" id="voc"><button class="btn" data-a="vohello">${ic('play')}声をきいてみる</button><label class="chk"><input type="checkbox" data-vo="on" ${S.vo?'checked':''}> 声を出す</label><p class="sub">さわった時と、おはなしの時に話します。${AIV}配信モードをひらいている間は鳴りません。</p></div>`:'';
-  window.voCard=()=>me()?`<div class="card" id="voc"><h2>相棒の声</h2><label class="chk"><input type="checkbox" data-vo="on" ${S.vo?'checked':''}> 声を出す</label><label class="rg"><span>声の大きさ</span><input type="range" data-vo="vol" min="0" max="100" value="${S.vol.vo}"></label><button class="btn sm" data-a="vohello">${ic('play')}声をきいてみる</button><p class="sub">さわった時と、おはなしの時に話します。${AIV}配信モードをひらいている間は鳴りません。それ以外の画面では鳴るので、配信中はオフがおすすめです。呼び名は読みません。</p></div>`:'';
-  document.addEventListener('change',e=>{if(e.target.dataset.vo==='on'){S.vo=e.target.checked;save();if(!S.vo)voStop()}});
+  const AIV='この声は、AIで作った声です。',VOI=()=>`<label class="chk"><input type="checkbox" data-vo="idle" ${S.voi?'checked':''}> ひとりごとも声に出す</label>`;
+  window.voNew=()=>me()?`<div class="card" id="voc"><button class="btn" data-a="vohello">${ic('play')}声をきいてみる</button><label class="chk"><input type="checkbox" data-vo="on" ${S.vo?'checked':''}> 声を出す</label>${VOI()}<p class="sub">さわった時、おはなしの時と、ホームで話しかけてくる時に話します。${AIV}配信モードをひらいている間は鳴りません。</p></div>`:'';
+  window.voCard=()=>me()?`<div class="card" id="voc"><h2>相棒の声</h2><label class="chk"><input type="checkbox" data-vo="on" ${S.vo?'checked':''}> 声を出す</label>${VOI()}<label class="rg"><span>声の大きさ</span><input type="range" data-vo="vol" min="0" max="100" value="${S.vol.vo}"></label><button class="btn sm" data-a="vohello">${ic('play')}声をきいてみる</button><p class="sub">さわった時、おはなしの時と、ホームで話しかけてくる時に話します。${AIV}配信モードをひらいている間は鳴りません。それ以外の画面では鳴るので、配信中はオフがおすすめです。呼び名や、予定・ニュースの話は読みません。</p></div>`:'';
+  document.addEventListener('change',e=>{if(e.target.dataset.vo==='on'){S.vo=e.target.checked;save();if(!S.vo)voStop()}if(e.target.dataset.vo==='idle'){S.voi=e.target.checked;save()}});
   document.addEventListener('input',e=>{if(e.target.dataset.vo==='vol'){S.vol.vo=+e.target.value;if(gain)gain.gain.value=(S.vol.vo/100)**1.6;save()}});
   Object.assign(A,{async vohello(){const m=me();if(!m)return;if(live)return toast('配信モード中は、声を出さないよ','','nod');ac();try{const b=await getFile(m.id+'-voice');if(!b)throw new PackError('声のデータが見つかりません。相棒のZIPを、もう一度読みこんでください');await play(b,'','hello')||await play(b,'','tap_0')}catch(e){oops(e,'声を出せませんでした')}}});
 })();

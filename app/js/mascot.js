@@ -15,18 +15,20 @@ function itemBox(i,g,q,geo,comp=''){
   if(i.pos==='hand')return handBox(i,g,q,geo);
   const b=itemBase(i,g,comp);if(g.crown===undefined)return b;let[x,y,w,r]=b;
   if(HEADPOS.includes(i.pos)&&i.pos!=='eyes'){const c=g.eyes[0][1]-327*(g.eyes[1][0]-g.eyes[0][0])/262;x=g.cx+(x-g.cx)*g.sz;y=g.crown+(y-c)*g.sz;w*=g.sz}
+  if(i.pos==='eyes'){x=g.cx+g.ex+(x-g.cx)*g.ew;w*=g.ew}
   return[x,q?y:y-g.nk,w,r]}
+// まるメガネは、レンズのまんなかが絵の中心より少し右にあるので、その分だけ左に置く
 function itemBase(i,g,comp){
   const [e1,e2]=g.eyes,d=e2[0]-e1[0],k=d/262,ey=e1[1],c=g.cx,n=g.neck;
   // お正月の特典。鏡もちは頭のてっぺんに置き、ひつじ帽は頭の幅に合わせて深くかぶる
   if(i.id==='head-gift-c016-newyear-kagami')return[c,ey-(TOPS[comp]||327)*k+58*k-114*k,225*k,0];
   if(i.id==='head-gift-c016-newyear-hitsuji')return[c,ey-232*k,785*k,0];
-  const P={side:[c+185*k,ey-215*k,270*k,18],mini:/^iromaru/.test(comp)?[c+185*k,ey-215*k,270*k,18]:[c+220*k,ey-284*k,270*k,22],eyes:[c,ey+4,d*2.56,0],top:[c,ey-285*k,250*k,0],hat:[c-10,ey-235*k,560*k,-4],phones:/^dog-(b.o|c)/.test(comp)?[c,ey-60*k,910*k,0]:/^sheep/.test(comp)?[c,ey-72*k,860*k,0]:/^ham/.test(comp)?[c,ey-72*k,835*k,0]:[c,ey-72*k,785*k,0],pin:i.ratio>1.3?[c-180*k,ey-190*k,250*k,-10]:[c-195*k,ey-190*k,165*k,-14],
+  const P={side:[c+185*k,ey-215*k,270*k,18],mini:/^iromaru/.test(comp)?[c+185*k,ey-215*k,270*k,18]:[c+220*k,ey-284*k,270*k,22],eyes:[c-d*.025,ey+4,d*2.56,0],top:[c,ey-285*k,250*k,0],hat:[c-10,ey-235*k,560*k,-4],phones:/^dog-(b.o|c)/.test(comp)?[c,ey-60*k,910*k,0]:/^sheep/.test(comp)?[c,ey-72*k,860*k,0]:/^ham/.test(comp)?[c,ey-72*k,835*k,0]:[c,ey-72*k,785*k,0],pin:i.ratio>1.3?[c-180*k,ey-190*k,250*k,-10]:[c-195*k,ey-190*k,165*k,-14],
     neck:[c,n+28,262,0],tie:[c,n+42,170,0],muffler:[c+6,n+90,300,0],pass:[c,n+150,170,0]}[i.pos];
   return P;
 }
 const HEADPOS=['side','mini','eyes','top','hat','phones','pin'];
-function itemImg(i,g,q,geo,comp){const[x,y,w,r]=itemBox(i,g,q,geo,comp);return `<img alt=""${i.id==='head-gift-c016-newyear-kagami'?' class="tall"':''} src="${itemSrc(i)}" style="left:${pc(x)};top:${pc(y)};width:${pc(w)};transform:translate(-50%,-50%) rotate(${r}deg)${i.id==='head-glasses'?';clip-path:inset(0 9%)':''}">`}
+function itemImg(i,g,q,geo,comp){const[x,y,w,r]=itemBox(i,g,q,geo,comp);return `<img alt=""${i.id==='head-gift-c016-newyear-kagami'?' class="tall"':''} src="${itemSrc(i)}" style="left:${pc(x)};top:${pc(y)};width:${pc(w)};transform:translate(-50%,-50%) rotate(${r}deg)${i.id==='head-glasses'?';clip-path:inset(0 7.1% 0 9%)':''}">`}
 const itemSrc=i=>i.src||`img/item-${i.id}.webp`;
 // 服から出ている手を、相棒の肌の色に合わせる
 const TINT=new Map();
