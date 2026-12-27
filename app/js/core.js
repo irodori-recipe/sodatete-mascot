@@ -21,7 +21,7 @@ function normalize(r){
   s.mine=list(r.mine).filter(m=>/^my-[a-z0-9]{4,24}$/.test(m.id)).slice(0,5).map(m=>({id:m.id,name:str(m.name,20)||'オリジナル',mode:m.mode===3?3:1,back:!!m.back,neck:rng(m.neck,-30,30),s:rng(m.s,.4,2,1),dx:rng(m.dx,-30,30),dy:rng(m.dy,-30,30),eye:rng(m.eye,-20,20),skin:/^#[0-9a-f]{6}$/i.test(m.skin)?m.skin:'#ffebde'}));
   if(COMPANIONS.some(c=>c.id===r.comp)||s.mine.some(m=>m.id===r.comp)) s.comp=r.comp;
   if(Object.hasOwn(PERSONA,r.persona)) s.persona=r.persona;
-  s.status=r.status==='debut'?'debut':'active'; s.xp=num(r.xp); s.coins=num(r.coins); s.kake=num(r.kake); s.rsoff=['bd','pt','time','com','view'].filter(k=>Array.isArray(r.rsoff)&&r.rsoff.includes(k));
+  s.status=r.status==='debut'?'debut':'active'; s.xp=num(r.xp); s.coins=num(r.coins); s.kake=num(r.kake); s.rsoff=['bd','pt','time','com','view','like','comn','folt'].filter(k=>Array.isArray(r.rsoff)&&r.rsoff.includes(k));
   // お気に入り。素材と、服・小物の番号をいっしょに入れておく
   s.favs=[...new Set(Array.isArray(r.favs)?r.favs.filter(x=>typeof x==='string'&&/^[\w-]{1,120}$/.test(x)):[])].slice(-3000);
   s.ledger=Object.fromEntries(Object.entries(obj(r.ledger)).map(([k,v])=>[k,num(v)]));

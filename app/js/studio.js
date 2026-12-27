@@ -217,13 +217,13 @@ const layRow=l=>`<div class="lr ${l.id===sel?'on':''}"><button class="ln" data-a
 // ふちとかげ。背景には出さない
 const EDC=['#ffffff','#ff8fb5','#ffffff'],unit=()=>Math.min(W.w,W.h);
 // 素材のうしろに見えている色から、同じ色みの暗い色をつくる。うしろが透明なら、もとの色のまま
-function shadeFrom(l){
-  const n=48,k=n/Math.max(W.w,W.h),c=document.createElement('canvas');c.width=Math.ceil(W.w*k);c.height=Math.ceil(W.h*k);const t=c.getContext('2d',{willReadFrequently:true});t.scale(k,k);paintBg(t,W);for(const x of W.layers){if(x.id===l.id)break;paintLayer(t,x)}
+function shadeFrom(l,W_=W){
+  const n=48,k=n/Math.max(W_.w,W_.h),c=document.createElement('canvas');c.width=Math.ceil(W_.w*k);c.height=Math.ceil(W_.h*k);const t=c.getContext('2d',{willReadFrequently:true});t.scale(k,k);paintBg(t,W_);for(const x of W_.layers){if(x.id===l.id)break;paintLayer(t,x)}
   const b=boxOf(l),x0=Math.max(0,Math.floor((l.x-b.w/2)*k)),y0=Math.max(0,Math.floor((l.y-b.h/2)*k)),x1=Math.min(c.width,Math.ceil((l.x+b.w/2)*k)),y1=Math.min(c.height,Math.ceil((l.y+b.h/2)*k));if(x1<=x0||y1<=y0)return'';
   const d=t.getImageData(x0,y0,x1-x0,y1-y0).data,m=[0,0,0];let q=0,al=0;for(let i=0;i<d.length;i+=4){const v=d[i+3]/255,u=v*(.15+(Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]))/255);al+=v;q+=u;for(let j=0;j<3;j++)m[j]+=d[i+j]*u}
   if(al<d.length/4*.3)return'';const[R,G,B]=m.map(v=>v/q/255),warm=v=>v>38&&v<72?Math.max(30,v-14):v,hi=Math.max(R,G,B),lo=Math.min(R,G,B),D=hi-lo,L=(hi+lo)/2,S=D?D/(1-Math.abs(2*L-1)):0,h=D?(hi===R?((G-B)/D+6)%6:hi===G?(B-R)/D+2:(R-G)/D+4)*60:0,hu=warm(h),sat=D<.03?S*.5:Math.min(.6,Math.max(.32,S*.8)),li=Math.min(.3,Math.max(.1,L*.42)),a=sat*Math.min(li,1-li),f=n=>{const z=(n+hu/30)%12;return Math.round((li-a*Math.max(-1,Math.min(z-3,9-z,1)))*255).toString(16).padStart(2,'0')};
   return'#'+f(0)+f(8)+f(4)}
-function pFx(l){if(l.role==='BG')return'';const D=l.ds,L=l.ed||[],u=unit();
+function pFx(l,u=unit()){if(l.role==='BG')return'';const D=l.ds,L=l.ed||[];
   return`<div class="fx"><div class="fxh"><b>ふち（3重まで）</b>${L.length<3?`<button class="btn sm" data-a="sedge">${ic('plus')}${L.length?'ふちを重ねる':'ふちをつける'}</button>`:''}</div>${L.map((e,i)=>`<div class="fxr">${CP(L.length>1?i+1+'本目'+(i?i===L.length-1?'（外側）':'':'（内側）'):'色','ed'+i+'c',e.c)}<button class="rnd" data-a="sedgex:${i}" aria-label="${i+1}本目のふちをはずす">${ic('x')}</button>${RG('太さ','ed'+i+'w',1,Math.round(u*.05),e.w,.5)}</div>`).join('')}
   <div class="fxh"><b>かげ</b><button class="btn sm" data-a="sshade" aria-pressed="${!!D}">${D?ic('x')+'はずす':ic('plus')+'かげをつける'}</button></div>${D?`<div class="row">${CP('色','dsc',D.c)}<button class="btn sm grow" data-a="sshadec">背景になじむ色にする</button></div>${RG('かげのこさ','dsop',.05,1,D.op,.05)}${RG('ぼかし','dsb',0,Math.round(u*.08),D.b,.5)}${RG('はなれ具合','dsd',0,Math.round(u*.08),D.d,.5)}${RG('向き','dsa',0,360,D.a,5)}`:''}</div>`}
 function pEdit(){const l=lay();if(!l)return(W.fmt==='thumb'&&W.layers.length?`<button class="btn wide" data-a="xlay">${ic('eye')}Xでも見える配置にする</button>`:'')+'<p class="sub">画面の素材をタップすると、大きさや向きを変えられます。背景と前景は最初から固定してあります。「重なり」から選んでください。</p>';

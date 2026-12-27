@@ -67,7 +67,7 @@ if(typeof window!=='undefined'&&typeof A!=='undefined'){
       ocDone();toast('読み取れたよ！','数字を見くらべてね','jump')}catch(x){if(box.isConnected){ocBtn({img:id});box.insertAdjacentHTML('beforeend',`<p class="sub" role="alert">${esc(ocErr(x))}</p>`)}}},
     ocday(){ocDone()},ocbadge(){bgOpen({ym:ocO.ym,star:ocO.star,bd:ocO.bd})},async ocmonth(){const o=ocO;await A.resgo();ocToRs(o)}
   });
-  window.ocToRs=o=>{if(!rs)return;rs.mode='num';if(o.ym)rs.ym=o.ym;if(o.rank&&rkL().includes(o.rank))rs.rank=o.rank;for(const k of['bd','pt','com','view'])if(k in o)rs[k]=String(o[k]);if(o.time)rs.time=o.time;if(o.star)o.star.forEach((n,i)=>rs['s'+(i+1)]=String(n));vRes();toast('読み取った数字を入れたよ',o.rank?'画像と見くらべて確かめてね':'ランクは読めなかったので、えらんでね','nod')};
+  window.ocToRs=o=>{if(!rs)return;rs.mode='num';if(o.ym)rs.ym=o.ym;if(o.rank&&rkL().includes(o.rank))rs.rank=o.rank;for(const k of['bd','pt','com','view','like','comn','folt'])if(k in o)rs[k]=String(o[k]);if(o.time)rs.time=o.time;if(o.star)o.star.forEach((n,i)=>rs['s'+(i+1)]=String(n));vRes();toast('読み取った数字を入れたよ',o.rank?'画像と見くらべて確かめてね':'ランクは読めなかったので、えらんでね','nod')};
   document.addEventListener('change',async e=>{if(!e.target.dataset?.rsocr)return;const f=e.target.files[0],l=e.target.closest('label');e.target.value='';if(!f)return;const t=l.querySelector('span'),o0=t.textContent;l.classList.add('busy');try{const o=await ocRead(f,s=>t.textContent=s);if(!Object.keys(o).some(k=>['pt','bd','com','view','time','rank'].includes(k)))throw new PackError('数字を見つけられませんでした。「ライバーレポート」の画面を、そのまま入れてください');ocToRs(o)}catch(x){toast('読み取れなかったよ',ocErr(x),'tilt')}finally{l.classList.remove('busy');if(t.isConnected)t.textContent=o0}});
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{ocParse,gaugeFind,gaugeScore,bandFind});
