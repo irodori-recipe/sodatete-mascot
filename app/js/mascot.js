@@ -32,6 +32,7 @@ const itemSrc=i=>i.src||`img/item-${i.id}.webp`;
 const TINT=new Map();
 function handSrc(geo,comp){const k=geo+'-'+comp;if(HANDS[k])return HANDS[k];const b=TINT.get(geo);if(!b)return'';
   const c=document.createElement('canvas');c.width=b.width;c.height=b.height;const x=c.getContext('2d');x.drawImage(b,0,0);x.globalCompositeOperation='multiply';x.fillStyle=COMPANION_GEO[comp].skin;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='destination-in';x.drawImage(b,0,0);return HANDS[k]=c.toDataURL()}
+// まぶたは、目を消してほっぺの色をつないだ絵（lid-）。下の丸は、絵が届く前のかわり。黒猫は、目の絵が少し低い所にある
 function mascot({comp=S.comp,equip=S.equip,cls=''}={}){
   if(!COMPANION_GEO[comp])return `<div class="m ${cls}"></div>`; // オリジナル相棒の絵を読みこみ中
   const my=MYIMG[comp],cimg=k=>my?my[k]:`img/${k}-${comp}.webp`;
@@ -41,7 +42,7 @@ function mascot({comp=S.comp,equip=S.equip,cls=''}={}){
     body=`${my?.back?`<img alt="" src="${my.back}" style="${myBox(my,1)}">`:''}<img alt="" src="${cimg(q.full?'torso':g.under||'body')}" style="left:${pc(g.cx*.2)};top:0;width:80%;height:100%${q.full?`;clip-path:polygon(0% 0%,100% 0%,${/^(cat|dog)/.test(comp)?`100% 84%,${pc(g.cx+(/^dog-(b.o|c)/.test(comp)?178:168))} 84%,${pc(g.cx+(/^dog-(b.o|c)/.test(comp)?178:168))} 79%`:'100% 79%'},0% 79%)`:''}"><img alt="" src="${of.src||`img/worn-${of.geo}.webp`}" style="${st}">${q.skin?`<img alt="" src="${handSrc(of.geo,comp)}" style="${st}">`:''}`}
   else if(my)body=`<img alt="" src="${my.full}" style="${myBox(my)}">`;
   else body=`<img alt="" src="${cimg('body')}" style="left:0;top:0;width:100%;height:100%">`;
-  const line=g.dark?'#f6e9ea':'#3a2518',eye=(up)=>g.eyes.map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="29" ry="47" fill="${g.skin}"/><path d="M${x-27} ${y+(up?12:0)}Q${x} ${y+(up?-32:26)} ${x+27} ${y+(up?12:0)}" fill="none" stroke="${line}" stroke-width="10" stroke-linecap="round"/>`).join('');
+  const line=g.dark?'#f6e9ea':'#3a2518',R=v=>Math.round(v*8/15)*15/8,eye=(up)=>g.eyes.map(([x,y],i)=>[x,y+(comp==='cat-black'?20:0),i,y]).map(([x,y,i,y0])=>`<ellipse cx="${x}" cy="${y0}" rx="29" ry="47" fill="${g.skin}"/>${my?'':`<svg x="${R(x-42)}" y="${R(y0-70)}" width="${R(x+42)-R(x-42)}" height="${R(y0+70)-R(y0-70)}" viewBox="${i} 0 1 1" preserveAspectRatio="none"><image href="img/lid-${comp}.webp" width="2" height="1" preserveAspectRatio="none"/></svg>`}<path d="M${x-27} ${y+(up?12:0)}Q${x} ${y+(up?-32:26)} ${x+27} ${y+(up?12:0)}" fill="none" stroke="${line}" stroke-width="10" stroke-linecap="round"/>`).join('');
   const o=`transform-origin:${pc(g.cx)} ${pc(g.neck-30)}`;
   return `<div class="m ${cls}${my&&!q?' whole':''}"><div class="mv"><div class="mi" style="left:${pc(600-g.cx)}"><div class="mb">${body}${ac&&!HEADPOS.includes(ac.pos)&&ac.pos!=='hand'?itemImg(ac,g,q,of?.geo,comp):''}<div class="mh" style="${o}">${my?(q?`<img alt="" src="${my.front||my.full}" style="${myBox(my,1,!my.front)}">`:''):`<img alt="" src="${cimg('head')}" style="left:0;top:0;width:100%;height:100%"><svg viewBox="0 0 1200 1200" aria-hidden="true"><g class="blink">${eye(false)}</g><g class="smile">${eye(true)}</g></svg>`}${hd?itemImg(hd,g,q,of?.geo,comp):''}${ac&&HEADPOS.includes(ac.pos)?itemImg(ac,g,q,of?.geo,comp):''}</div>${ac&&ac.pos==='hand'?itemImg(ac,g,q,of?.geo,comp):''}</div></div></div></div>`;
 }
