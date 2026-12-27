@@ -27,8 +27,7 @@ html,body{overscroll-behavior:none}#studio:has(.ed){overflow:hidden}.cvw{touch-a
 .ed:has(#wzs) .cvw{flex:none;min-height:0;padding:8px}#wp{height:min(36vh,calc(100vw - 32px))}#wzs{flex:1 1 0;min-height:0}
 /* スタジオでは、絵が見えるように通知を下へ */
 #app:has(#studio:not([hidden])) #toast,body:has(#studio:not([hidden])) #toast{top:auto;bottom:88px;pointer-events:none}
-.wpb{position:relative;container-type:inline-size;overflow:hidden;border-radius:4%}#wp{display:block}.wpb i,.wpb b{position:absolute;display:grid;place-content:center;font-style:normal;font-weight:700;color:#fff;font-size:4cqw}.wpb.off i,.wpb.off b{display:none}
-.wpb i{left:0;right:0;height:24%;background:#0009;align-content:end;padding-bottom:1cqw}.wpb i:nth-of-type(1){top:0}.wpb i:nth-of-type(2){bottom:0;align-content:center}.wpb b{top:4.6%;height:10.8%;border-radius:2.7cqw;font-size:6.6cqw;background:#fff;color:#3b86e0}.wpb b:nth-of-type(1){left:4.6%;width:19%;background:#ec5a6d;color:#fff}.wpb b:nth-of-type(2){left:25.700%;width:38.1%}.wpb b:nth-of-type(3){left:84.7%;width:10.6%}
+.wpb,.gvw{position:relative}.gvw{display:grid;place-content:center}#wp{display:block}.cvw #gv{position:absolute;inset:0;width:100%;height:100%;background:none;box-shadow:none;pointer-events:none}.cvw .gd .ic,.cvw .gd[aria-pressed=true] .ic{width:28px;height:28px;fill:none}
 .wpb,#wp{width:min(36vh,calc(100vw - 32px))}
 .gf{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,130px));justify-content:center;gap:8px}.it img{object-fit:contain}
 
