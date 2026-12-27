@@ -4,6 +4,8 @@ const pc=v=>(v/12).toFixed(3)+'%';
 const HAND_DEF=[.046,.442],HAND_AT={christmas:[.048,.5],salopette:[.1,.468],radio:[.07,.53],stadium:[.033,.484],stage:[.056,.421],summer:[.065,.414],idol:[.056,.392],magical:[.047,.388],knight:[.049,.465]};
 // 手に持つ物：[幅, かたむき, 絵のまんなかから見た持ち手の位置（幅を1としたとき）]
 const GRIP={mic:[165,38,.26,.36],penlight:[78,-14,0,1.2],bouquet:[180,-8,0,.56],gold:[205,-6,0,.36],dango:[145,24,.36,.56],magnifier:[165,8,.32,.55],'gift-c016-newyear-sensu':[225,-10,0,.17]};
+// 手足まで描いてある服（pure）は、下の体を首もとだけにする。えりの横やわきのすき間に、体の色が出ないように。ねこと犬は、しっぽも残す
+const neckOnly=(g,comp)=>{const l=pc(g.cx-75),r=pc(g.cx+75),y=pc(g.neck+60),t=pc(g.cx+(/^dog-(b.o|c)/.test(comp)?178:168));return`;clip-path:polygon(${l} 0%,${r} 0%,${r} ${y}${/^(cat|dog)/.test(comp)?`,${t} ${y},${t} 0%,100% 0%,100% 84%,${t} 84%,${t} ${y}`:''},${l} ${y})`};
 const wornBox=(g,q)=>{const top=g.neck-(q.full?45:40),h=(q.full?1130:1098)-top,w=Math.min(h*q.ratio*(q.full?.95:1.18),590);return{top,h,w}};
 function handBox(i,g,q,geo){
   let x,y;if(q?.full){const b=wornBox(g,q),[fx,fy]=HAND_AT[geo]||HAND_DEF;x=g.cx-b.w/2+fx*b.w;y=b.top+fy*b.h}else{const k=Math.min((1138-g.neck)*1.278,590)/590;x=g.cx-232*k;y=g.neck+178*k}
@@ -43,7 +45,7 @@ function mascot({comp=S.comp,equip=S.equip,cls=''}={}){
   const g=COMPANION_GEO[comp],of=equip.outfit&&item(equip.outfit),hd=equip.head&&item(equip.head),ac=equip.acc&&item(equip.acc),q=of&&OUTFIT_GEO[of.geo];
   let body;
   if(q){const{top,h:H,w}=wornBox(g,q),st=`left:${pc(g.cx-w/2)};top:${pc(top)};width:${pc(w)};height:${pc(H)}`;
-    body=`${my?.back?`<img alt="" src="${my.back}" style="${myBox(my,1)}">`:''}<img alt="" src="${cimg(q.full?'torso':g.under||'body')}" style="left:${pc(g.cx*.2)};top:0;width:80%;height:100%${q.full?`;clip-path:polygon(0% 0%,100% 0%,${/^(cat|dog)/.test(comp)?`100% 84%,${pc(g.cx+(/^dog-(b.o|c)/.test(comp)?178:168))} 84%,${pc(g.cx+(/^dog-(b.o|c)/.test(comp)?178:168))} 79%`:'100% 79%'},0% 79%)`:''}"><img alt="" src="${of.src||`img/worn-${of.geo}.webp`}" style="${st}">${q.skin?`<img alt="" src="${handSrc(of.geo,comp)}" style="${st}">`:''}`}
+    body=`${my?.back?`<img alt="" src="${my.back}" style="${myBox(my,1)}">`:''}<img alt="" src="${cimg(q.full?'torso':g.under||'body')}" style="left:${pc(g.cx*.2)};top:0;width:80%;height:100%${of.pure&&q.full?neckOnly(g,comp):q.full?`;clip-path:polygon(0% 0%,100% 0%,${/^(cat|dog)/.test(comp)?`100% 84%,${pc(g.cx+(/^dog-(b.o|c)/.test(comp)?178:168))} 84%,${pc(g.cx+(/^dog-(b.o|c)/.test(comp)?178:168))} 79%`:'100% 79%'},0% 79%)`:''}"><img alt="" src="${of.src||`img/worn-${of.geo}.webp`}" style="${st}">${q.skin?`<img alt="" src="${handSrc(of.geo,comp)}" style="${st}">`:''}`}
   else if(my)body=`<img alt="" src="${my.full}" style="${myBox(my)}">`;
   else body=`<img alt="" src="${cimg('body')}" style="left:0;top:0;width:100%;height:100%">`;
   const line=g.dark?'#f6e9ea':'#3a2518',R=v=>Math.round(v*8/15)*15/8,eye=(up)=>g.eyes.map(([x,y],i)=>[x,y+(comp==='cat-black'?20:0),i,y]).map(([x,y,i,y0])=>`<ellipse cx="${x}" cy="${y0}" rx="29" ry="47" fill="${g.skin}"/>${my?'':`<svg x="${R(x-42)}" y="${R(y0-70)}" width="${R(x+42)-R(x-42)}" height="${R(y0+70)-R(y0-70)}" viewBox="${i} 0 1 1" preserveAspectRatio="none"><image href="img/lid-${comp}.webp" width="2" height="1" preserveAspectRatio="none"/></svg>`}<path d="M${x-27} ${y+(up?12:0)}Q${x} ${y+(up?-32:26)} ${x+27} ${y+(up?12:0)}" fill="none" stroke="${line}" stroke-width="10" stroke-linecap="round"/>`).join('');

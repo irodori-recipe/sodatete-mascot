@@ -11,7 +11,7 @@ async function parseAddon(z,e){
     const at=pos==='set'&&i.slot==='head'&&Array.isArray(i.at)&&i.at.length===3&&i.at.every(v=>Number.isFinite(v)&&Math.abs(v)<=1200)&&i.at[2]>=20?i.at.map(Number):null;if(pos==='set'&&!at)no(`「${i.id}」の at がわかりません`);
     const f=z.entries.find(x=>x.name===(root+str(i.image,200)).normalize('NFC'));if(!f)no(`「${str(i.image,60)}」が見つかりません`);files.push(f.name);
     const u=await z.read(f),s=sniff(u);if(!s||s.mime==='image/jpeg')no(`「${base(f.name)}」は透過PNGかWebPにしてください`);if(!s.w)Object.assign(s,await dims(u,s.mime));checkSize(s,f.name);
-    items.push({id:`${i.slot}-${j.id}-${i.id}`,slot:i.slot,name:str(i.name,30)||'特典アイテム',tag:Object.hasOwn(TAGS,i.tag)?i.tag:'any',pos,...(at&&{at}),...await fitGift(new Blob([u],{type:s.mime}),i.slot==='outfit',i.green==='pure',at?720:360)})}
+    items.push({id:`${i.slot}-${j.id}-${i.id}`,slot:i.slot,name:str(i.name,30)||'特典アイテム',tag:Object.hasOwn(TAGS,i.tag)?i.tag:'any',pos,...(at&&{at}),...(i.slot==='outfit'&&i.green==='pure'&&{pure:true}),...await fitGift(new Blob([u],{type:s.mime}),i.slot==='outfit',i.green==='pure',at?720:360)})}
   return{id:j.id,name:str(j.name,40)||'購入特典',...(/^[a-z0-9]{4,24}$/.test(j.mate)&&{mate:'my-'+j.mate}),items,files};
 }
 // 余白を切りつめ、緑の手を「塗り替え用の手」に分ける
@@ -27,7 +27,7 @@ async function fitGift(blob,outfit,pure,max=360){ // pure＝服の柄に黄緑�
 }
 async function useAddon(p){ // 図鑑とクローゼットに足す。同じ特典を読み直したら入れ替える
   const its=[];for(const i of p.items){const geo=i.id.slice(7);if(i.hand){TINT.set(geo,await createImageBitmap(i.hand));for(const k in HANDS)if(k.startsWith(geo+'-'))delete HANDS[k]}if(i.slot==='outfit')OUTFIT_GEO[geo]={full:true,ratio:i.ratio,skin:!!i.hand,cut:true};
-    its.push({id:i.id,geo,slot:i.slot,name:i.name,tag:i.tag,pos:i.pos,at:i.at,ratio:i.ratio,how:'gift',pack:p.id,src:URL.createObjectURL(i.blob)})}
+    its.push({id:i.id,geo,slot:i.slot,name:i.name,tag:i.tag,pos:i.pos,at:i.at,pure:i.pure,ratio:i.ratio,how:'gift',pack:p.id,src:URL.createObjectURL(i.blob)})}
   for(let n=ITEMS.length;n--;)if(ITEMS[n].pack===p.id)ITEMS.splice(n,1);ITEMS.push(...its);const n=PACKS.findIndex(x=>x.id===p.id),v={id:p.id,name:p.name,mate:p.mate,items:its};n<0?PACKS.push(v):PACKS[n]=v;return its;
 }
 // 保存した特典を読み出す。Safariは、開いた直後に読めないことがあるので、少し待って読み直す。それでも読めない絵があれば、ほかの絵だけ使う
