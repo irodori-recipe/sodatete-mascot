@@ -47,3 +47,5 @@
 /* プレイリスト */
 .chips button .ic{width:17px;height:17px;vertical-align:-3px;margin-right:4px}.plb{text-align:left}.plb .btn{white-space:nowrap;padding-inline:6px}.ple{display:grid;gap:7px}.plr{display:flex;align-items:center;gap:7px;padding:5px 7px 5px 5px;border:2px solid var(--line);border-radius:14px;background:var(--card)}.plr img,.plr .lbn{flex:none;width:42px;height:42px;border-radius:10px;object-fit:cover}.plr b{flex:1;min-width:0;font-weight:800;line-height:1.35;overflow-wrap:anywhere}.plr .rnd{width:44px;height:44px}.plr .rnd[disabled]{opacity:.3}
 @media(max-width:359px){.plr{flex-wrap:wrap}.plr b{flex:1 0 calc(100% - 60px)}.plr .rnd:first-of-type{margin-left:auto}}
+.ytj{flex:none;width:96px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--soft)}.ytj img{display:block;width:100%;height:100%;object-fit:contain}
+.note.yt{flex-wrap:wrap;padding:10px}.note.yt>div{flex:1 1 calc(100% - 120px);min-width:0}.note.yt>div:first-child{flex-basis:100%}.note.yt>.btn{flex:1;margin:0}

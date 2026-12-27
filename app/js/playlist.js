@@ -11,6 +11,7 @@ function plEdit(keep){const L=S.bgm.filter(x=>x.file),on=PL.ids.map(i=>L.find(x=
   ${off.length?`<h2>押して入れる</h2><div class="ple">${off.map(x=>`<button class="lbt" data-a="plin:${x.id}">${plImg(x)}<b>${esc(x.title)}</b>${ic('plus')}</button>`).join('')}</div>`:''}
   ${PL.id?`<button class="btn wide bad" data-a="ask:pl:${PL.id}">このリストを消す</button>`:''}<p class="sub">リストからはずしたり、リストを消したりしても、曲そのものは消えません。YouTubeなどのリンクだけの曲は、アプリの中で流せないため入れられません。</p>`,{keep});jacketFill()}
 Object.assign(A,{
+  ytj(){S.ytj=!S.ytj;save();bgmSheet(1)},
   shuf(){S.shuf=!S.shuf;if(S.shuf&&S.rep==='one'){S.rep='all';BG.a.loop=false}BQ.sig='';save();plShow()},
   // 流れている曲は止めずに、つぎの曲からえらんだリストにする
   plsel(id=''){S.plon=S.pls.some(p=>p.id===id)?id:'';if(!BG.on&&BG.id&&!bgList().some(x=>x.id===BG.id))bgStop();save();plShow()},
