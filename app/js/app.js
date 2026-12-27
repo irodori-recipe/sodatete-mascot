@@ -131,7 +131,7 @@ const bubIn=t=>{const u=window.newsSaid?.(t)?.u;return u?`<a class="nsa" href="$
 let tsN=0,tsT=0,tsAt=0,tsOut=false;
 function tsubo(el){const now=Date.now();if(now-tsAt>4000&&!tsOut)tsN=0;tsAt=now;
   const m=el.querySelector('.m'),laugh=()=>{act(el,'laugh',1);clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('happy'),3200)};
-  if(!tsOut){tsN=!tsN&&Math.random()<.06?8:tsN+1;const s=TSUBO.filter(x=>x[0]<=tsN).at(-1);if(!s)return speak(pick(L().tap));if(s[0]===tsN)speak(s[1]);if(tsN<8)return act(el,s[2]);tsOut=true}
+  if(!tsOut){tsN=!tsN&&Math.random()<.06?8:tsN+1;const s=TSUBO.filter(x=>x[0]<=tsN).at(-1);if(!s)return speak(fill(pick(L().tap)));if(s[0]===tsN)speak(s[1]);if(tsN<8)return act(el,s[2]);tsOut=true}
   laugh();clearTimeout(tsT);tsT=setTimeout(()=>{tsOut=false;tsN=0;if(tab==='home'&&pers()==='noa'&&!$('.ov')){speak(TSUBO_END);window.voSay?.(TSUBO_END);act($('#stage'),'nod')}},3800)}
 function speak(t){say=t;const b=$('#bub');if(b){b.innerHTML=bubIn(t);b.style.animation='none';b.offsetWidth;b.style.animation=''}}
 // ---- 入力欄。途中の内容は下書きに残す
@@ -189,7 +189,7 @@ const NAMES={...TOOL_NAMES,stream:['streams','配信予定',()=>streamsSheet()],
 // ---- 操作
 const A={
   go(k){tab=k;pinning=false;say='';render()},close,bg(){close()},road,closet,talk,reflect:reflectSheet,live:liveSheet,settings:()=>settings(),streams:()=>streamsSheet(),dues:()=>duesSheet(),addstream:()=>streamForm(),editstream:streamForm,addrem:remForm,draw,
-  poke(_,e,el){const r=el.querySelector('.m').getBoundingClientRect();act(el,pick(['jump','hop2','spin','nod','sway','tilt']),1);burst(e.clientX||r.x+r.width/2,e.clientY||r.y+r.height/3);if(tab==='home'&&el.id==='stage'){pers()==='noa'?tsubo(el):speak(pick(L().tap));window.voSay?.(say)}},
+  poke(_,e,el){const r=el.querySelector('.m').getBoundingClientRect();act(el,pick(['jump','hop2','spin','nod','sway','tilt']),1);burst(e.clientX||r.x+r.width/2,e.clientY||r.y+r.height/3);if(tab==='home'&&el.id==='stage'){pers()==='noa'?tsubo(el):speak(fill(pick(L().tap)));window.voSay?.(say)}},
   topics(){topic=pick(TOPICS);open(top_('話題カード')+guide('困ったら、これで話してみて！')+`<div class="card" style="text-align:center"><strong id="tp" style="font-size:22px;min-height:4em;display:grid;place-content:center">${topic}</strong><button class="btn pri" data-a="topic">つぎのカード</button></div>`)},
   topic(){topic=pick(TOPICS.filter(t=>t!==topic));$('#tp').textContent=topic;act($('.sheet'),pick(['nod','tilt']))},
   say(k){const t=$('#tl').textContent=k==='topic'?pick(TOPICS):fill(pick(L()[k]));if(k!=='topic')window.voSay?.(t);act($('#tk'),{praise:'jump',nervous:'nod',pat:'sway'}[k]||pick(['sway','tilt','hop2']),k!=='topic')},
