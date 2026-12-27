@@ -64,7 +64,7 @@ Object.assign(A,{
   nsave(i){const n=NEWS.items[i];if(S.memos.some(m=>m.url===n[2]))return toast('もうメモにあるよ','','nod');S.memos.push({id:uid(),text:n[0],q:'',genre:n[3][0]||'',src:n[1],url:n[2],pin:false,done:false});reward(capXP('memo',2,10),'話題メモに入れたよ！');newsSheet('news',1)},
   nask(i){const q=$('[data-f=t-memo] [name=q]');q.value=ASKS[i][1];q.dispatchEvent(new Event('input',{bubbles:true}));act($('.sheet'),'nod')},
   // オリジナル相棒
-  myedit(id){myEdit(id)},mymode(n){ME.m.mode=+n;mySheet(1);myDraw()},myview(k){ME.v=k;mySheet(1)},myskin(c){ME.m.skin='#'+c;myDraw().then(()=>mySheet(1))},async myauto(){await myFit();await myDraw();mySheet(1)},
+  myedit(id){myEdit(id)},mymode(n){ME.m.mode=+n;mySheet(1);myDraw()},myview(k){ME.v=k;mySheet(1)},mytry(k){ME.a=k||'';mySheet(1)},myskin(c){ME.m.skin='#'+c;myDraw().then(()=>mySheet(1))},async myauto(){await myFit();await myDraw();mySheet(1)},
   async myguide(k){try{const f=k==='png'?'oekaki-guide.png':'mannequin.psd',b=await(await fetch('img/'+f)).blob();if(await saveBlob(new Blob([b],{type:k==='png'?'image/png':'image/vnd.adobe.photoshop'}),k==='png'?'相棒ガイド_1200x1200.png':'人型マネキン_6レイヤー.psd'))toast('保存できたよ','描けたら、ここに連れてきてね！','jump')}catch(e){oops(e,'保存できませんでした')}},
   async mysave(_,e,el){const m=ME.m,im=ME.im;m.name=m.name.trim();if(!need1(m.name))return $('[data-my=name]').focus();if(!im.full)return;if(m.mode===3&&!im.front)return toast('「頭・前面」の画像を入れてね','背面は空のままで大丈夫','tilt');if(m.mode===3&&[im.front,im.back].some(b=>b?.dim&&im.full.dim&&b.dim!==im.full.dim))return toast('画像の大きさがそろっていないよ',`全身は${im.full.dim}です。同じ大きさで書き出してね`,'shake');
     el.disabled=true;try{const id=ME.id||'my-'+uid();for(const k of['full','back','front'])if(im[k])await putFile(im[k],k,`${id}-${k}`);else dropFile(`${id}-${k}`);const o={...m,id,name:m.name.slice(0,20),back:!!im.back},i=S.mine.findIndex(x=>x.id===id),nw=i<0;nw?S.mine.push(o):S.mine[i]=o;await mySet(id,o,im);S.comp=id;save();ME=null;close();render(1);if(nw){reward(gain({key:'mine',xp:10}),`${o.name}、これからよろしくね！`)}else toast('なおしたよ','','nod');warnMem()}catch(x){el.disabled=false;oops(x,'保存できませんでした')}},
@@ -85,7 +85,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
   if(d.v){S.vol[d.v]=+t.value;if(d.v==='bgm')bgVol();else if(seGain)seGain.gain.value=(S.vol.se/100)**1.6;save()}
   if(d.q){({bgm(){bgQ.q=t.value;$('#rows').innerHTML=bgRows()},album(){AL.q=t.value;$('#rows').innerHTML=alRows()},songs(){SQ=t.value;$('#rows').innerHTML=sgRows()}})[d.q]()}
   if(d.rf){RF[d.rf]=d.rf==='s'?t.value/100:+t.value;rfDraw()}
-  if(d.my&&ME){const k=d.my;if(k==='name'){ME.m.name=t.value;return}ME.m[k]=k==='s'?t.value/100:k==='skin'?t.value:+t.value;const o=t.nextElementSibling;if(o)o.textContent=k==='s'?t.value+'%':(+t.value>0?'+':'')+t.value;myDraw()}
+  if(d.my&&ME){const k=d.my;if(k==='name'){ME.m.name=t.value;return}if(k==='eye')myWear('head-glasses');else if((k==='top'||k==='hs')&&!/hat|headphone/.test(ME.a))myWear('head-my-hat');ME.m[k]=k==='s'||k==='hs'?t.value/100:k==='skin'?t.value:+t.value;const o=t.nextElementSibling;if(o)o.textContent=k==='s'||k==='hs'?t.value+'%':(+t.value>0?'+':'')+t.value;myDraw()}
   if(d.x?.startsWith('dbm:')||d.x?.startsWith('evt:'))setX(...d.x.split(':'),...(d.x.startsWith('dbm:')?[0]:[]),t)});
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
   if(d.ev){EV[d.ev]=d.ev==='past'?t.checked:t.value;EV.n=12;$('#rows').innerHTML=evRows();return}

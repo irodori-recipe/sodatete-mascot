@@ -10,8 +10,13 @@ function handBox(i,g,q,geo){
   const G=GRIP[i.id.slice(4)];if(!G)return[x+45,y-10,210,-6];const[w,r,ox,oy]=G,a=r*Math.PI/180;return[x-(ox*Math.cos(a)-oy*Math.sin(a))*w,y-(ox*Math.sin(a)+oy*Math.cos(a))*w,w,r]}
 // 目の高さから頭のてっぺんまで（kを1としたとき）。書いていない相棒は327
 const TOPS={'cat-black':312,'dog-black':304,'hamster-white':318,'rabbit-gray':318,'jolly-green':340,'sheep-gray':367,'sheep-pink':424,'sheep-white':398,'iromaru-rainbow':307};
+// オリジナル相棒は、頭のてっぺん（crown）と頭の幅（sz）に合わせて帽子やヘッドホンを動かす。nkは、服を着たときに頭がずれる分
 function itemBox(i,g,q,geo,comp=''){
   if(i.pos==='hand')return handBox(i,g,q,geo);
+  const b=itemBase(i,g,comp);if(g.crown===undefined)return b;let[x,y,w,r]=b;
+  if(HEADPOS.includes(i.pos)&&i.pos!=='eyes'){const c=g.eyes[0][1]-327*(g.eyes[1][0]-g.eyes[0][0])/262;x=g.cx+(x-g.cx)*g.sz;y=g.crown+(y-c)*g.sz;w*=g.sz}
+  return[x,q?y:y-g.nk,w,r]}
+function itemBase(i,g,comp){
   const [e1,e2]=g.eyes,d=e2[0]-e1[0],k=d/262,ey=e1[1],c=g.cx,n=g.neck;
   // お正月の特典。鏡もちは頭のてっぺんに置き、ひつじ帽は頭の幅に合わせて深くかぶる
   if(i.id==='head-gift-c016-newyear-kagami')return[c,ey-(TOPS[comp]||327)*k+58*k-114*k,225*k,0];
