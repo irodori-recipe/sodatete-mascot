@@ -13,7 +13,7 @@ Object.assign(A,{
   seclr(i){dropFile(S.se[i]?.file);S.se[i]=null;save();seSheet()},
   // BGM
   bgm(){bgmSheet()},bgadd(){bgF=null;bgForm()},bgtog(){BG.on?bgPause():bgPlay()},bgtrk(id){BG.id===id&&BG.on?bgPause():bgPlay(id)},lbopen(){lbO=!lbO;$('#lbp').innerHTML=lbPick();$('#lbp .btn').focus({preventScroll:true});if(lbO)jacketFill()},lbtrk(id){if(BG.id!==id||!BG.on)bgPlay(id)},bgnext(){bgNext(1)},bgstop(){bgStop()},
-  bgrep(k){S.rep=k;BG.a.loop=k==='one';save();bgmSheet(1)},bgk(k){bgQ.k=k;bgmSheet(1)},bgfav(id){const x=byId('bgm',id);x.fav=!x.fav;save();$('#rows').innerHTML=bgRows()},
+  bgrep(k){S.rep=k;BG.a.loop=k==='one';save();bgmSheet(1)},bgk(k){bgQ.k=k;bgmSheet(1)},bgfav(id){const x=byId('bgm',id);x.fav=!x.fav;save();$('#rows').innerHTML=bgRows();jacketFill()},bgkind(id){const x=byId('bgm',id);x.kind=x.kind==='kara'?'bgm':'kara';save();$('#rows').innerHTML=bgRows();jacketFill();toast(x.kind==='kara'?'カラオケに変えたよ':'BGMに変えたよ',x.title,'sway')},
   // イベント
   events(){eventsSheet()},evcat(){EV.n=12;if(!EV.r)EV.r=S.reports.at(-1)?.rank||'';evCat()},evk(k){EV.k=k;EV.n=12;evCat(1)},evmore(){EV.n+=20;$('#rows').innerHTML=evRows()},evnew(){evForm()},evedit(id){evForm(id)},evopen(id){evOpen(id)},
   evadd(i){const e=EVENTS[i];if(evHas(e))return;const x={id:uid(),name:e[0],kind:e[1],from:e[2],to:e[3],rank:e[4],src:EVENT_SRC[e[5]][1],goal:'',memo:'',group:'',done:false,days:evPlan(e[2],e[3])};S.events.push(x);const r=gain({key:'ev:'+e[2]+e[0],xp:15});save();render(1);evOpen(x.id);reward(r,'計画表ができたよ！')},

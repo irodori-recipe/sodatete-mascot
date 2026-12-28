@@ -17,3 +17,5 @@ test('BGMの分け方と検索で、ほんとうに曲がしぼられる',()=>{c
   bgm=[{id:'a',title:'Asa',artist:'',kind:'bgm',fav:true},{id:'b',title:'Yoru',artist:'Kumo',kind:'kara',fav:false},{id:'c',title:'Hiru',artist:'',kind:'bgm',fav:false}],
   run=(k,q,pl)=>new Function('plOf','bgList','S','bgQ','return '+body)(()=>pl,()=>bgm.slice(1),{bgm},{k,q}).map(x=>x.id).join('');
   assert.equal(run('all',''),'abc');assert.equal(run('bgm',''),'ac');assert.equal(run('kara',''),'b');assert.equal(run('fav',''),'a');assert.equal(run('all','kumo'),'b');assert.equal(run('bgm','hi'),'c');assert.equal(run('kara','asa',true),'bc')});
+test('曲の種類は、押すたびにBGMとカラオケが入れかわる',()=>{const body=J('tools2.js').match(/bgkind\(id\)\{(.*?)\},/)[1],x={id:'a',title:'Asa',kind:'bgm'},n=[];
+  const f=new Function('id','byId','save','$','bgRows','jacketFill','toast',body),go=()=>f('a',()=>x,()=>n.push('save'),()=>({}),()=>'',()=>{},t=>n.push(t));go();assert.equal(x.kind,'kara');go();assert.equal(x.kind,'bgm');assert.deepEqual(n,['save','カラオケに変えたよ','save','BGMに変えたよ'])});
