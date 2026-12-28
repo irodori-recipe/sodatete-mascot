@@ -9,26 +9,31 @@ Object.assign(P,{brush:'<path d="M14.500 5.500 18.500 9.500 8.500 19.500 3.500 2
   const kind=()=>set.mode==='pen'?set.pen:set.er,pct=()=>set.w[kind()]??(PENS[kind()]||ERS[kind()])[1],wide=()=>Math.min(W.w,W.h)*pct()/100,isEr=s=>s.k==='er'||s.k==='erf';
   const rnd=s=>()=>{s=s+0x6d2b79f5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   // ---- 線の描き方。同じ線は、いつ・どの大きさで描いても同じ形になる
-  function path(c,p){c.beginPath();c.moveTo(p[0],p[1]);if(p.length<4)return c.lineTo(p[0]+.01,p[1]);for(let i=3;i<p.length-3;i+=3)c.quadraticCurveTo(p[i],p[i+1],(p[i]+p[i+3])/2,(p[i+1]+p[i+4])/2);const n=p.length;c.lineTo(p[n-3],p[n-2])}
-  const line=(c,s,w,col,a=1)=>{c.save();c.globalAlpha*=a;c.strokeStyle=col;c.lineWidth=w;path(c,s.p);c.stroke();c.restore()};
+  function trace(c,p){c.moveTo(p[0],p[1]);if(p.length<4)return c.lineTo(p[0]+.01,p[1]);for(let i=3;i<p.length-3;i+=3)c.quadraticCurveTo(p[i],p[i+1],(p[i]+p[i+3])/2,(p[i+1]+p[i+4])/2);const n=p.length;c.lineTo(p[n-3],p[n-2])}
+  const line=(c,s,w,col,a=1)=>join(c,[s],()=>w,()=>col,a);
+  // 太さと色が同じ線は、1つの形としてまとめてぬる。重なった所が、こくなったり切れたりしない
+  function join(c,L,w,col,a=1){c.save();c.globalAlpha*=a;for(let i=0;i<L.length;){const W_=w(L[i]),C=col(L[i]);c.beginPath();do trace(c,L[i++].p);while(i<L.length&&w(L[i])===W_&&col(L[i])===C);c.lineWidth=W_;c.strokeStyle=C;c.stroke()}c.restore()}
   // なめらかな曲線の上を、step ごとに進んだ点
   function walk(p,step,f){let x=p[0],y=p[1],pr=p[2],left=0,len=0;f(x,y,pr,0,x,y);const go=(X,Y,R)=>{const d=Math.hypot(X-x,Y-y);if(!d)return;let t=step-left;while(t<=d){const k=t/d;f(x+(X-x)*k,y+(Y-y)*k,pr+(R-pr)*k,len+t);t+=step}left=d-(t-step);len+=d;x=X;y=Y;pr=R};
     let ax=x,ay=y,ar=pr;for(let i=3;i<p.length;i+=3){const last=i+3>=p.length,mx=last?p[i]:(p[i]+p[i+3])/2,my=last?p[i+1]:(p[i+1]+p[i+4])/2,mr=last?p[i+2]:(p[i+2]+p[i+5])/2;for(let q=1;q<=6;q++){const t=q/6,u=1-t;go(u*u*ax+2*u*t*p[i]+t*t*mx,u*u*ay+2*u*t*p[i+1]+t*t*my,ar+(mr-ar)*t)}ax=mx;ay=my;ar=mr}return len}
   const grain=new Map();
   function chalk(c,col,w){if(!grain.has(col)){const n=128,k=document.createElement('canvas');k.width=k.height=n;const x=k.getContext('2d'),r=rnd(7);x.fillStyle=col;for(let y=0;y<n;y+=2)for(let i=0;i<n;i+=2){const v=r();x.globalAlpha=v<.2?.06:v<.42?.5:.95;x.fillRect(i,y,2,2)}if(grain.size>12)grain.clear();grain.set(col,k)}
     const p=c.createPattern(grain.get(col),'repeat');p.setTransform(new DOMMatrix().scale(Math.max(.2,w*.022)));return p}
-  // 2回に分けて描くもの（フチと光）は、つづけて描いた線のフチや光を先にまとめて描く。文字の線が重なっても、フチで切れない
-  const TWO={edge:[(c,s)=>line(c,s,s.w*1.9,s.c.toLowerCase()==='#ffffff'?'#3a2a33':'#ffffff'),(c,s)=>line(c,s,s.w,s.c)],
-    neon:[(c,s)=>{for(const[k,a]of[[4.2,.07],[3.3,.1],[2.5,.15],[1.8,.28]])line(c,s,s.w*k,s.c,a)},(c,s)=>{line(c,s,s.w*1.15,s.c);line(c,s,s.w*.55,'#ffffff')}]};
+  // つづけて描いた線を、まとめて1つの絵にするもの。外がわから順に、ぜんぶの線を描いていく。文字の線が重なっても、つながって見える
+  const GLOW=[...Array(12)].map((_,i)=>[4.2-i*.26,.018+i*.0085]);let bow;
+  // にじの色は、線ごとではなく場所で決める。だから、重なった所の色がそろう
+  const rain=(c,s)=>{if(!bow){bow=document.createElement('canvas');bow.width=360;bow.height=4;const x=bow.getContext('2d');for(let h=0;h<360;h++){x.fillStyle=`hsl(${h},88%,68%)`;x.fillRect(h,0,1,4)}}const p=c.createPattern(bow,'repeat');p.setTransform(new DOMMatrix().rotate(28).scale(s.w*18/360).translate(s.s%360,0));return p};
+  const RUN={edge:(c,L)=>{join(c,L,s=>s.w*1.9,s=>s.c.toLowerCase()==='#ffffff'?'#3a2a33':'#ffffff');join(c,L,s=>s.w,s=>s.c)},
+    neon:(c,L)=>{for(const[k,a]of GLOW)join(c,L,s=>s.w*k,s=>s.c,a);join(c,L,s=>s.w*1.15,s=>s.c);join(c,L,s=>s.w*.55,()=>'#ffffff')},
+    rainbow:(c,L)=>{const p=rain(c,L[0]);join(c,L,s=>s.w,()=>p)}};
   const ONE={pen:(c,s)=>line(c,s,s.w,s.c),
     marker:(c,s)=>{c.save();c.lineCap='square';line(c,s,s.w,s.c,.5);c.restore()},
     crayon:(c,s)=>{const r=rnd(s.s);c.save();for(let k=0;k<3;k++){const q=s.p.slice();for(let i=0;i<q.length;i+=3){q[i]+=(r()-.5)*s.w*.24;q[i+1]+=(r()-.5)*s.w*.24}line(c,{p:q},s.w*(.92-k*.2),chalk(c,s.c,s.w),k?.6:.85)}c.restore()},
     fude:(c,s)=>{c.save();c.fillStyle=s.c;const st=Math.max(s.w*.05,.4),L=walk(s.p,1e9,()=>{});if(!L){c.beginPath();c.arc(s.p[0],s.p[1],s.w*.4,0,7);c.fill()}else{const t=Math.min(s.w*2.2,L*.4);c.beginPath();walk(s.p,st,(x,y,pr,d)=>{const k=Math.min(1,.3+.7*d/t,s.on?1:.08+.92*(L-d)/t),R=Math.max(.05,s.w*.62*pr*k);c.moveTo(x+R,y);c.arc(x,y,R,0,7)});c.fill()}c.restore()},
     kira:(c,s)=>{const r=rnd(s.s);c.save();walk(s.p,s.w*.42,(x,y)=>{const a=r()*6.28,d=s.w*.62*r(),X=x+Math.cos(a)*d,Y=y+Math.sin(a)*d,b=r(),z=s.w*(.24+.72*r()*r()),t=(r()-.5)*.5;c.fillStyle=b<.3?'#ffffff':s.c;c.globalAlpha=b<.3?.95:.75+.25*r();c.beginPath();if(b>.82)c.arc(X,Y,z*.28,0,7);else for(let i=0;i<4;i++){const e=t+i*Math.PI/2;c[i?'lineTo':'moveTo'](X+Math.cos(e)*z,Y+Math.sin(e)*z);const f=e+Math.PI/4;c.lineTo(X+Math.cos(f)*z*.26,Y+Math.sin(f)*z*.26)}c.closePath();c.fill()});c.restore()},
-    rainbow:(c,s)=>{let x=s.p[0],y=s.p[1];c.save();c.lineWidth=s.w;const h=s.s%360,seg=(X,Y,d)=>{c.strokeStyle=`hsl(${(h+d/s.w*16)%360},88%,68%)`;c.beginPath();c.moveTo(x,y);c.lineTo(X+.01,Y);c.stroke();x=X;y=Y};walk(s.p,Math.max(s.w*.18,.5),(X,Y,_,d)=>seg(X,Y,d));if(s.p.length>3){const n=s.p.length;seg(s.p[n-3],s.p[n-2],walk(s.p,1e9,()=>{}))}c.restore()},
     er:(c,s)=>{c.save();c.globalCompositeOperation='destination-out';line(c,s,s.w,'#000');c.restore()},
     erf:(c,s)=>{c.save();c.globalCompositeOperation='destination-out';for(const[k,a]of[[1,.1],[.86,.14],[.72,.2],[.58,.3],[.44,.6],[.3,1]])line(c,s,s.w*k,'#000',a);c.restore()}};
-  function strokes(c,L){c.lineCap=c.lineJoin='round';for(let i=0;i<L.length;){const t=TWO[L[i].k];if(!t){ONE[L[i].k]?.(c,L[i]);i++;continue}let j=i;while(j<L.length&&L[j].k===L[i].k)j++;for(const f of t)for(let n=i;n<j;n++)f(c,L[n]);i=j}}
+  function strokes(c,L){c.lineCap=c.lineJoin='round';for(let i=0;i<L.length;){const t=RUN[L[i].k];if(!t){ONE[L[i].k]?.(c,L[i]);i++;continue}let j=i;while(j<L.length&&L[j].k===L[i].k)j++;t(c,L.slice(i,j));i=j}}
   // 描いたもの（draw）は、線の座標のうち v=[中心x,中心y,はば,高さ] の範囲が、l.w×l.h の大きさで置かれる。画像の消した跡（er）は、画像のはばを1000とした座標
   const into=(x,l)=>{if(l.flip)x.scale(-1,1);if(l.kind==='draw'){const k=l.w/l.v[2];x.scale(k,k);x.translate(-l.v[0],-l.v[1])}else x.scale(l.w/1000,l.w/1000)};
   let scr;
@@ -36,8 +41,8 @@ Object.assign(P,{brush:'<path d="M14.500 5.500 18.500 9.500 8.500 19.500 3.500 2
     const on=live&&live.id===l.id&&(cv.id==='cv'||cv===mskC),add=on?[live.s]:[];
     if(l.kind==='image'){const b=ready.get(l.a);x.save();if(l.flip)x.scale(-1,1);if(b)x.drawImage(b,-l.w/2,-l.h/2,l.w,l.h);x.restore();into(x,l);strokes(x,[...l.er||[],...add])}
     else{let L=l.D;if(cv.id==='cv'&&pane==='pen'&&L.length>4){ // 描いている間は、もう描いた線を絵にしておく
-        let n=L.length;const k=L[n-1].k;if(TWO[k])while(n&&L[n-1].k===k)n--;const key=[m.a,m.b,m.c,m.d,m.e,m.f,cv.width,l.v,l.w,l.flip].join(),ids=L.slice(0,n).map(s=>s.i);let e=cache.get(l.id);
-        if(!e||e.key!==key||e.ids.length>n||e.ids.some((v,i)=>v!==ids[i])||n>e.ids.length&&e.ids.length&&TWO[L[e.ids.length-1].k]&&L[e.ids.length].k===L[e.ids.length-1].k){const q=e?.c||document.createElement('canvas');q.width=cv.width;q.height=cv.height;e={key,ids:[],c:q};cache.set(l.id,e);while(cache.size>2)cache.delete(cache.keys().next().value)}
+        let n=L.length;const k=L[n-1].k;if(RUN[k])while(n&&L[n-1].k===k)n--;const key=[m.a,m.b,m.c,m.d,m.e,m.f,cv.width,l.v,l.w,l.flip].join(),ids=L.slice(0,n).map(s=>s.i);let e=cache.get(l.id);
+        if(!e||e.key!==key||e.ids.length>n||e.ids.some((v,i)=>v!==ids[i])||n>e.ids.length&&e.ids.length&&RUN[L[e.ids.length-1].k]&&L[e.ids.length].k===L[e.ids.length-1].k){const q=e?.c||document.createElement('canvas');q.width=cv.width;q.height=cv.height;e={key,ids:[],c:q};cache.set(l.id,e);while(cache.size>2)cache.delete(cache.keys().next().value)}
         if(n>e.ids.length){const t=e.c.getContext('2d');t.setTransform(m);into(t,l);strokes(t,L.slice(e.ids.length,n));e.ids=ids}
         x.setTransform(1,0,0,1,0,0);x.drawImage(e.c,0,0);x.setTransform(m);L=L.slice(n)}
       into(x,l);strokes(x,[...L,...add])}
