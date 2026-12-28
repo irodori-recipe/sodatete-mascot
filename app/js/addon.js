@@ -25,9 +25,12 @@ async function fitGift(blob,outfit,pure,max=360){ // pure＝服の柄に黄緑�
     if(n>w*h*.002){x.putImageData(m,0,0);hand=await png();x.putImageData(im,0,0)}}
   return{ratio:w/h,blob:await png(),hand};
 }
+// ジャンルを書かずに配った特典を、ここで分ける。これからの特典は、addon.json の tag に cute・cool・any を書く
+const GTAG={cute:/^(outfit-gift-(fr-002-poncho-.+|c016-newyear-shishimai|xmas-candy-coat)|head-gift-(fr-002-hat|c016-newyear-(hitsuji|ume)|xmas-candy-ribbon|xmas-noel-pin))$/,cool:/^(outfit-gift-c016-newyear-haori|acc-gift-c016-newyear-sensu)$/};
+const giftTag=i=>i.tag&&i.tag!=='any'?i.tag:Object.keys(GTAG).find(k=>GTAG[k].test(i.id))||'any';
 async function useAddon(p){ // 図鑑とクローゼットに足す。同じ特典を読み直したら入れ替える
   const its=[];for(const i of p.items){const geo=i.id.slice(7);if(i.hand){TINT.set(geo,await createImageBitmap(i.hand));for(const k in HANDS)if(k.startsWith(geo+'-'))delete HANDS[k]}if(i.slot==='outfit')OUTFIT_GEO[geo]={full:true,ratio:i.ratio,skin:!!i.hand,cut:true};
-    its.push({id:i.id,geo,slot:i.slot,name:i.name,tag:i.tag,pos:i.pos,at:i.at,pure:i.pure,ratio:i.ratio,how:'gift',pack:p.id,src:URL.createObjectURL(i.blob)})}
+    its.push({id:i.id,geo,slot:i.slot,name:i.name,tag:giftTag(i),pos:i.pos,at:i.at,pure:i.pure,ratio:i.ratio,how:'gift',pack:p.id,src:URL.createObjectURL(i.blob)})}
   for(let n=ITEMS.length;n--;)if(ITEMS[n].pack===p.id)ITEMS.splice(n,1);ITEMS.push(...its);const n=PACKS.findIndex(x=>x.id===p.id),v={id:p.id,name:p.name,mate:p.mate,items:its};n<0?PACKS.push(v):PACKS[n]=v;return its;
 }
 // 保存した特典を読み出す。Safariは、開いた直後に読めないことがあるので、少し待って読み直す。それでも読めない絵があれば、ほかの絵だけ使う
