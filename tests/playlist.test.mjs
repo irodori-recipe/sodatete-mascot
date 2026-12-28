@@ -13,3 +13,7 @@ test('使っていない人の記録は、前の版と同じに数える',()=>{c
 test('YouTubeのリンクから動画の番号をとり出す。サムネは、使う人がオンにしたときだけ',async()=>{const s=src,yt=/yt=(u=>\/.*?\/i\.test\(u\))/.exec(s)[1],f=new Function(`const yt=${yt};${/const ytId=.*$/m.exec(s)[0]}return ytId`)();
   for(const u of['https://www.youtube.com/watch?v=abcdefghi-_','https://m.youtube.com/watch?list=x&v=abcdefghi-_&t=3','https://youtu.be/abcdefghi-_?si=1','https://youtube.com/shorts/abcdefghi-_','https://www.youtube.com/live/abcdefghi-_?a','https://music.youtube.com/watch?v=abcdefghi-_'])assert.equal(f(u),'abcdefghi-_',u);
   for(const u of['https://www.youtube.com/@name','https://youtube.com/playlist?list=PLabcdefghijk','https://example.com/watch?v=abcdefghi-_','https://youtu.be/short',''])assert.equal(f(u),'',u);assert.match(s,/v=S\.ytj&&!x\.file/)});
+test('BGMの分け方と検索で、ほんとうに曲がしぼられる',()=>{const body=src.match(/const bgRows=\(\)=>(\(plOf\(\)\?bgList\(\):S\.bgm\)\.filter\(.*?\))\.map\(/)[1],
+  bgm=[{id:'a',title:'Asa',artist:'',kind:'bgm',fav:true},{id:'b',title:'Yoru',artist:'Kumo',kind:'kara',fav:false},{id:'c',title:'Hiru',artist:'',kind:'bgm',fav:false}],
+  run=(k,q,pl)=>new Function('plOf','bgList','S','bgQ','return '+body)(()=>pl,()=>bgm.slice(1),{bgm},{k,q}).map(x=>x.id).join('');
+  assert.equal(run('all',''),'abc');assert.equal(run('bgm',''),'ac');assert.equal(run('kara',''),'b');assert.equal(run('fav',''),'a');assert.equal(run('all','kumo'),'b');assert.equal(run('bgm','hi'),'c');assert.equal(run('kara','asa',true),'bc')});
