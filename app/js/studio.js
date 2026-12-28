@@ -42,6 +42,7 @@ let mskC;
 function paintMask(c,l,cut){const b=ready.get(l.mask),o=mskC??=document.createElement('canvas');o.width=c.canvas.width;o.height=c.canvas.height;const x=o.getContext('2d');x.imageSmoothingQuality='high';x.setTransform(c.getTransform());paintLayer(x,{...l,mask:'',op:1},cut);x.globalCompositeOperation='destination-in';x.drawImage(b,0,0,...l.mk);c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=l.op;c.drawImage(o,0,0);c.restore()}
 // 素材・図形・文字の中身だけを、いまの原点に描く
 function paintBody(c,l){
+  if(l.kind==='draw'||l.kind==='image'&&(l.er?.length||penLive(l)))return penBody(c,l);
   if(l.kind==='image'){const b=ready.get(l.a);if(l.flip)c.scale(-1,1);if(b)c.drawImage(b,-l.w/2,-l.h/2,l.w,l.h)}
   else if(l.kind==='shape'){if(l.flip)c.scale(-1,1);shapePath(c,l);c.fillStyle=l.fill2?two(c,l,-l.h/2,l.h/2,0):l.fill;c.fill();if(l.sw){c.lineJoin='round';c.strokeStyle=l.stroke;c.lineWidth=l.sw;c.stroke()}}
   else{const{L,w}=textBox(l);c.font=ff(l);c.textBaseline='middle';c.lineJoin='round';c.textAlign=l.align;const x=l.align==='left'?-w/2+l.sw:l.align==='right'?w/2-l.sw:0;
@@ -83,7 +84,7 @@ function paintLayer(c,l,cut=1){
   const D=l.ds,fx=l.ed?.length&&(l.kind!=='image'||ready.has(l.a));
   // かげ（ds：{c:色,op:こさ,b:ぼかし,d:きょり,a:向き}）。向きは、素材をかたむけても変わらない
   if(D){const t=D.a*Math.PI/180;c.shadowColor=D.c+Math.round(D.op*255).toString(16).padStart(2,'0');c.shadowBlur=D.b*s;c.shadowOffsetX=Math.cos(t)*D.d*s;c.shadowOffsetY=Math.sin(t)*D.d*s}
-  const body=()=>{if(fx||D&&l.kind!=='image'){const e=edged(fx?l:{...l,ed:[]},s);c.drawImage(e.c,-e.w/2,-e.h/2,e.w,e.h)}else paintBody(c,l)};
+  const lv=penLive(l),body=()=>{if((fx||D&&l.kind!=='image')&&lv!=='er'&&!(l.kind==='draw'&&!l.D.length)){const e=edged(fx?l:{...l,ed:[]},s);c.drawImage(e.c,-e.w/2,-e.h/2,e.w,e.h);if(lv)penBody(c,{...l,D:[]})}else paintBody(c,l)};
   body();
   join?.(); // かげがつなぎ目ににじんで線に見えないように、境目の帯だけ、かげなしで重ねる
   c.restore()}
@@ -129,16 +130,19 @@ let gvW=null;
 function gvDraw(w=gvW){gvW=w;const c=$('#gv');if(!c)return;const im=c.previousElementSibling,z=im.hidden?0:im.clientWidth;c.hidden=!(guideOn&&w&&z&&hasGuide(w.fmt));if(c.hidden)return;const d=Math.min(devicePixelRatio||1,2);c.width=Math.round(z*d);c.height=Math.round(im.clientHeight*d);const x=c.getContext('2d');x.scale(c.width/w.w,c.height/w.h);paintGuide(x,w,z/w.w)}
 let raf,snap=null;
 function draw2(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
-  const cv=$('#cv');if(!cv||!W)return;const box=cv.parentElement.getBoundingClientRect(),k=Math.min((box.width-16)/W.w,(box.height-16)/W.h),d=Math.min(devicePixelRatio||1,2);
+  const cv=$('#cv');if(!cv||!W)return;const box=cv.parentElement.getBoundingClientRect(),k=Math.min((box.width-16)/W.w,(box.height-16)/W.h),d0=Math.min(devicePixelRatio||1,2),d=d0*Math.max(1,Math.min(penZ(),2600/(Math.max(W.w,W.h)*k*d0)));
   cv.style.width=W.w*k+'px';cv.style.height=W.h*k+'px';const pw=Math.round(W.w*k*d),ph=Math.round(W.h*k*d);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
   const c=cv.getContext('2d'),s=pw/W.w;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,pw,ph);c.scale(s,s);paintWork(c,W);
   const line=(f,col='#fff')=>{for(const[w,q]of[[4,'#0008'],[2,col]]){c.strokeStyle=q;c.lineWidth=w/k;c.beginPath();f();c.stroke()}};
   if(guideOn)paintGuide(c,W,k);
   if(snap)line(()=>{if(snap.x){c.moveTo(W.w/2,0);c.lineTo(W.w/2,W.h)}if(snap.y){c.moveTo(0,W.h/2);c.lineTo(W.w,W.h/2)}},'#ff6b8f');
-  const l=lay();if(l&&!l.hide){const b=boxOf(l);c.save();c.translate(l.x,l.y);c.rotate(l.r*Math.PI/180);line(()=>c.rect(-b.w/2,-b.h/2,b.w,b.h),'#ff6b8f');c.restore()}
+  line.c=c;if(pane==='pen')penMark(line);
+  const l=lay();if(l&&!l.hide&&(pane!=='pen'||penFrame())){const b=boxOf(l);c.save();c.translate(l.x,l.y);c.rotate(l.r*Math.PI/180);line(()=>c.rect(-b.w/2,-b.h/2,b.w,b.h),'#ff6b8f');c.restore()}
 })}
 // ---- 保存と元に戻す
-function push(){hist.push(clone({layers:W.layers,bg:W.bg,ring:W.ring,frame:W.frame}));if(hist.length>40)hist.shift();fut=[]}
+// ペンの線は書きかえないので、写しをつくらずに同じものを指す
+const shot=()=>({...clone({bg:W.bg,ring:W.ring,frame:W.frame}),layers:W.layers.map(({D,er,...l})=>({...clone(l),...(D&&{D:[...D]}),...(er&&{er:[...er]})}))});
+function push(){hist.push(shot());if(hist.length>40)hist.shift();fut=[]}
 function dirty(){saveState='…';bar();clearTimeout(saveT);saveT=setTimeout(store,500)}
 async function store(){clearTimeout(saveT);if(!W)return;const w=W;w.at=Date.now();try{const k=360/Math.max(w.w,w.h);const old=w.thumb;w.thumb=await bake(w,Math.round(w.w*k),Math.round(w.h*k),'image/webp');if(tu.has(old))URL.revokeObjectURL(tu.get(old));await DB.put('works',{...clone({...w,thumb:0}),thumb:w.thumb});if(!works.includes(w))works.unshift(w);saveState=DB.mem?'閉じると消えます':'保存ずみ'}catch(e){saveState='保存できていません';oops(e,'保存できませんでした')}bar()}
 function change(f){push();f();draw2();dirty();panel()}
@@ -183,14 +187,14 @@ function vStudio(){view='home';W=null;const own=packs.length;
   <div class="card"><h2>素材を入れる</h2><p class="sub">彩レシピの素材は、買ったZIPを選ぶだけ。色や種類を自動で仕分けます。ほかのお店の素材や、自分の立ち絵も使えます。</p>${file('zip',ic('box')+'素材ZIPを読みこむ','btn wide')}${file('img',ic('img')+'立ち絵・画像を追加','btn wide')}</div>
   <h2>つくった作品</h2>${works.length?`<div class="works">${works.map(w=>`<div class="work"><button data-a="sedit:${w.id}" aria-label="${esc(w.name)}をひらく">${thumb(w)}</button><strong>${esc(w.name)}</strong><button class="btn sm" data-a="smenu:${w.id}">操作</button></div>`).join('')}</div>`:'<p class="sub">作品はここに並びます。</p>'}
   <div class="card"><h2>素材のあつかい</h2><p class="sub">画像を重ねて合成するだけのツールです。AI学習やAI生成はしません。画像はこの端末のブラウザの中に保存され、彩レシピには送られません。${window.syOn?'「別の端末と情報をそろえる」をオンにしたときだけ、自分のGoogleドライブにも保存されます。':''}素材を使える範囲は、それぞれの利用規約を確認してください。</p></div></div>`;st.scrollTop=0;setTimeout(()=>act(st.querySelector('.guide'),'nod'),250)}
-function vEditor(){view='edit';
+function vEditor(){view='edit';penReset();
   st.innerHTML=`<div class="ed"><div class="top"><button class="rnd" data-a="sback" aria-label="作品一覧へもどる">${ic('back')}</button><button class="ename" data-a="srename:${W.id}"><strong>${esc(W.name)}</strong><small id="sst">${saveState}</small></button><button class="rnd" id="ud" data-a="sundo" aria-label="元に戻す">${ic('undo')}</button><button class="rnd" id="rd" data-a="sredo" aria-label="やり直す">${ic('redo')}</button><button class="btn pri sm" data-a="sexport">保存</button></div>
   <div class="cvw"><canvas id="cv" tabindex="0" aria-label="${esc(W.name)}の編集画面"></canvas>${guideB(W.fmt)}</div>
-  <div class="etabs">${[['add','素材','img'],['text','文字','type'],['color','いろ','pal'],['layers','重なり','lay'],['edit','調整','tune']].map(([k,n,i])=>`<button data-a="span:${k}">${ic(i)}${n}</button>`).join('')}</div><div id="pn"></div></div>`;
+  <div class="etabs">${[['add','素材','img'],['text','文字','type'],['pen','ペン','brush'],['color','いろ','pal'],['layers','重なり','lay'],['edit','調整','tune']].map(([k,n,i])=>`<button data-a="span:${k}">${ic(i)}${n}</button>`).join('')}</div><div id="pn"></div></div>`;
   bindCanvas($('#cv'));panel();bar();need(W).then(draw2).catch(e=>oops(e,'読めない素材があります'));draw2()}
 const RG=(l,k,min,max,v,step=1)=>`<label class="rg"><span>${l}</span><input type="range" data-e="${k}" min="${min}" max="${max}" step="${step}" value="${v}"></label>`;
 const CP=(l,k,v)=>`<label class="cp">${l}<input type="color" data-e="${k}" value="${v}"></label>`;
-function panel(){const p=$('#pn');if(!p)return;const y=p.dataset.k===pane?p.scrollTop:0;p.dataset.k=pane;document.querySelectorAll('.etabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a==='span:'+pane));p.innerHTML={add:pAdd,text:pText,color:pColor,layers:pLayers,edit:pEdit}[pane]();p.scrollTop=y}
+function panel(){const p=$('#pn');if(!p)return;if(pane!=='pen'&&penZ()>1)penReset();const y=p.dataset.k===pane?p.scrollTop:0;p.dataset.k=pane;document.querySelectorAll('.etabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a==='span:'+pane));p.innerHTML={add:pAdd,text:pText,pen:pPen,color:pColor,layers:pLayers,edit:pEdit}[pane]();p.scrollTop=y}
 const card=(a,act)=>`<div class="fw"><button class="as" data-a="${act}:${a.id}"><img alt="" loading="lazy" src="${url(a)}">${esc(WORDS[a.word]||a.name)}${a.slot?`<small>${{A:'小・',B:'大・'}[a.slot[0]]||''}${a.slot[1]}段目</small>`:''}</button>${favB(a.id,WORDS[a.word]||a.name)}</div>`;
 // お気に入りだけを見るときは、種類も色も分けずにならべる
 function favs_(act){const O=Object.keys(ROLES),L=[...assets.values()].filter(a=>S.favs.includes(a.id)).sort((a,b)=>O.indexOf(a.role)-O.indexOf(b.role));return L.length?`<div class="ag">${L.map(a=>card(a,act)).join('')}</div>`:'<p class="sub">素材の右上のハートを押すと、ここに集まります。</p>'}
@@ -213,7 +217,7 @@ function pLayers(){if(!W.layers.length)return'<p class="sub">まだ何も置い�
   const ring=W.fmt==='ring',Z=zOrder(W).reverse(),row=Z.map(layRow);if(ring&&W.ring.on)row.splice(Z.filter(l=>zoneOf(l)===2).length,0,`<div class="lr rg"><i class="swc" style="background:linear-gradient(135deg,${esc(W.ring.a)},${esc(W.ring.b)})"></i><b>リング</b></div>`);
   return row.join('')+`<p class="sub">${ring?'上にあるものほど手前です。矢印でリングより上へ動かすと、リングの手前に出ます。':'上にあるものほど手前です。'}固定したものは画面でつかめないので、下の素材を動かせます。</p>`}
 const lname=l=>{const a=assets.get(l.a);return a&&!a.product?a.name:l.name};
-const layRow=l=>`<div class="lr ${l.id===sel?'on':''}"><button class="ln" data-a="ssel:${l.id}">${l.kind==='text'?ic('type'):l.kind==='shape'?`<i class="swc" style="background:${esc(l.fill)}"></i>`:assets.has(l.a)?`<img alt="" src="${url(assets.get(l.a))}">`:ic('x')}<span>${esc(l.kind==='text'?l.text.slice(0,16)||'文字':l.kind==='shape'?SHAPES[l.shape]:assets.has(l.a)?lname(l):'見つからない素材')}${W.fmt==='ring'&&!['BG','RING'].includes(l.role)?`<small>${{on:'リングの上',pop:'上のほうだけリングの上',in:'リングの内側'}[stackOf(l)]}</small>`:''}</span></button>${[...(W.fmt==='ring'&&l.role==='RING'?[]:[['sord:'+l.id+':1','up','前へ'],['sord:'+l.id+':-1','down','後ろへ']]),['slock:'+l.id,l.lock?'lock':'open',l.lock?'固定をはずす':'固定する'],['sshow:'+l.id,l.hide?'hide':'eye',l.hide?'表示する':'かくす']].map(([a,i,t])=>`<button data-a="${a}" aria-label="${t}" ${i==='lock'||i==='hide'?'class="act"':''}>${ic(i)}</button>`).join('')}</div>`;
+const layRow=l=>`<div class="lr ${l.id===sel?'on':''}"><button class="ln" data-a="ssel:${l.id}">${l.kind==='text'?ic('type'):l.kind==='draw'?ic('brush'):l.kind==='shape'?`<i class="swc" style="background:${esc(l.fill)}"></i>`:assets.has(l.a)?`<img alt="" src="${url(assets.get(l.a))}">`:ic('x')}<span>${esc(l.kind==='text'?l.text.slice(0,16)||'文字':l.kind==='shape'?SHAPES[l.shape]:l.kind==='draw'?l.name:assets.has(l.a)?lname(l):'見つからない素材')}${W.fmt==='ring'&&!['BG','RING'].includes(l.role)?`<small>${{on:'リングの上',pop:'上のほうだけリングの上',in:'リングの内側'}[stackOf(l)]}</small>`:''}</span></button>${[...(W.fmt==='ring'&&l.role==='RING'?[]:[['sord:'+l.id+':1','up','前へ'],['sord:'+l.id+':-1','down','後ろへ']]),['slock:'+l.id,l.lock?'lock':'open',l.lock?'固定をはずす':'固定する'],['sshow:'+l.id,l.hide?'hide':'eye',l.hide?'表示する':'かくす']].map(([a,i,t])=>`<button data-a="${a}" aria-label="${t}" ${i==='lock'||i==='hide'?'class="act"':''}>${ic(i)}</button>`).join('')}</div>`;
 // ふちとかげ。背景には出さない
 const EDC=['#ffffff','#ff8fb5','#ffffff'],unit=()=>Math.min(W.w,W.h);
 // 素材のうしろに見えている色から、同じ色みの暗い色をつくる。うしろが透明なら、もとの色のまま
@@ -228,25 +232,25 @@ function pFx(l,u=unit()){if(l.role==='BG')return'';const D=l.ds,L=l.ed||[];
   <div class="fxh"><b>かげ</b><button class="btn sm" data-a="sshade" aria-pressed="${!!D}">${D?ic('x')+'はずす':ic('plus')+'かげをつける'}</button></div>${D?`<div class="row">${CP('色','dsc',D.c)}<button class="btn sm grow" data-a="sshadec">背景になじむ色にする</button></div>${RG('かげのこさ','dsop',.05,1,D.op,.05)}${RG('ぼかし','dsb',0,Math.round(u*.08),D.b,.5)}${RG('はなれ具合','dsd',0,Math.round(u*.08),D.d,.5)}${RG('向き','dsa',0,360,D.a,5)}`:''}</div>`}
 function pEdit(){const l=lay();if(!l)return(W.fmt==='thumb'&&W.layers.length?`<button class="btn wide" data-a="xlay">${ic('eye')}Xでも見える配置にする</button>`:'')+'<p class="sub">画面の素材をタップすると、大きさや向きを変えられます。背景と前景は最初から固定してあります。「重なり」から選んでください。</p>';
   const a=assets.get(l.a),sib=new Set(siblings(a).map(x=>x.color)),k=l.kind==='text'?0:l.w/W.w*100;
-  return`<strong>${esc(l.kind==='text'?l.text.slice(0,20):l.kind==='shape'?SHAPES[l.shape]:lname(l))}${l.lock?'（固定中）':''}</strong>${sib.size>1?dots(sib,a.color,'srecol1'):''}${l.kind==='shape'?`<div class="row">${CP('色','fill',l.fill)}${l.fill2?CP('下の色','fill2',l.fill2):''}${CP('フチ','stroke',l.stroke)}</div>${RG('よこ','bw',2,120,k,.5)}${RG('たて','bh',1,120,l.h/W.h*100,.5)}${RG('フチの太さ','sw',0,60,l.sw)}${['box','bubble'].includes(l.shape)?RG('角のまるみ','rad',0,1,l.rad,.05):''}`:l.kind==='image'?RG('大きさ','scale',5,300,k,.5):RG('大きさ','size',12,400,l.size)}${RG('かたむき','r',-180,180,l.r)}${RG('こさ','op',.05,1,l.op,.05)}${pFx(l)}
+  return`<strong>${esc(l.kind==='text'?l.text.slice(0,20):l.kind==='shape'?SHAPES[l.shape]:lname(l))}${l.lock?'（固定中）':''}</strong>${sib.size>1?dots(sib,a.color,'srecol1'):''}${l.kind==='shape'?`<div class="row">${CP('色','fill',l.fill)}${l.fill2?CP('下の色','fill2',l.fill2):''}${CP('フチ','stroke',l.stroke)}</div>${RG('よこ','bw',2,120,k,.5)}${RG('たて','bh',1,120,l.h/W.h*100,.5)}${RG('フチの太さ','sw',0,60,l.sw)}${['box','bubble'].includes(l.shape)?RG('角のまるみ','rad',0,1,l.rad,.05):''}`:['image','draw'].includes(l.kind)?RG('大きさ','scale',5,300,k,.5):RG('大きさ','size',12,400,l.size)}${RG('かたむき','r',-180,180,l.r)}${RG('こさ','op',.05,1,l.op,.05)}${pFx(l)}
   ${(l.kind==='image'||W.fmt==='ring')&&!['BG','FG','RING'].includes(l.role)&&frontOf(W)?`<b>${W.fmt==='ring'?'リング':'フレーム'}との重ね方</b><div class="chips">${RW_STACK.filter(([k])=>k!=='pop'||l.kind==='image').map(([k,t])=>`<button data-a="sstack:${k}" aria-pressed="${stackOf(l)===k}">${t}</button>`).join('')}</div>${stackOf(l)==='pop'?RG('とびだす所','pop',.05,.99,l.pop,.01):''}`:''}
   <div class="row">${l.kind!=='text'?'<button class="btn sm grow" data-a="sflip">左右反転</button>':''}<button class="btn sm grow" data-a="scenter">まんなかへ</button>${l.kind==='image'?'<button class="btn sm grow" data-a="sfit">画面に合わせる</button>':''}<button class="btn sm grow" data-a="sdup">ふやす</button><button class="btn sm grow" data-a="slock:${l.id}">${l.lock?'固定をはずす':'固定する'}</button><button class="btn sm bad grow" data-a="sdel">消す</button></div>`}
 // ---- 指での操作。1本で移動、2本で大きさと向き。絵のまわりの余白から始めても動かせる
 function bindCanvas(cv){const bx=cv.parentElement;
   const pts=new Map();let g=null,tap=false;const at=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W.w,y:(e.clientY-r.top)/r.height*W.h}};
-  const hit=p=>{for(const l of zOrder(W).reverse()){if(l.lock||l.hide)continue;const b=boxOf(l),t=-l.r*Math.PI/180,dx=p.x-l.x,dy=p.y-l.y;let x=dx*Math.cos(t)-dy*Math.sin(t),y=dx*Math.sin(t)+dy*Math.cos(t);if(Math.abs(x)>b.w/2||Math.abs(y)>b.h/2)continue;if(l.kind!=='image')return l;
+  const hit=p=>{for(const l of zOrder(W).reverse()){if(l.lock||l.hide)continue;const b=boxOf(l),t=-l.r*Math.PI/180,dx=p.x-l.x,dy=p.y-l.y;let x=dx*Math.cos(t)-dy*Math.sin(t),y=dx*Math.sin(t)+dy*Math.cos(t);if(Math.abs(x)>b.w/2||Math.abs(y)>b.h/2)continue;if(l.kind==='draw'){if(penHit(l,p))return l;continue}if(l.kind!=='image')return l;if(l.er?.length&&!penHit(l,p))continue;
     const m=ready.get(l.a);if(!m)continue;if(l.flip)x=-x;const c=mctx.canvas;c.width=c.height=9;const s=m.width/l.w,q=24*s;mctx.drawImage(m,(x+l.w/2)*s-q,(y+l.h/2)*s-q,q*2,q*2,0,0,9,9);if(mctx.getImageData(0,0,9,9).data.some((v,i)=>i%4===3&&v>20))return l}return null};
   const start=()=>{const l=lay(),v=[...pts.values()];g=l&&!l.lock?{o:clone(l),v,moved:false}:null};
-  bx.onpointerdown=e=>{if(e.target.closest('button'))return;bx.setPointerCapture(e.pointerId);const p=at(e);pts.set(e.pointerId,p);if(pts.size===1){const l=hit(p);tap=!l;if(!l){g=null;return}const n=l.id;if(n!==sel){sel=n;if(['edit','text'].includes(pane)||n&&pane!=='layers')pane=n?(l.kind==='text'?'text':'edit'):pane;panel()}}else tap=false;start();draw2()};
-  bx.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,at(e));if(!g)return;const l=lay(),v=[...pts.values()],o=g.o;if(!l)return;
+  bx.onpointerdown=e=>{if(e.target.closest('button'))return;if(pane==='pen')return penEv('down',e,at,bx);bx.setPointerCapture(e.pointerId);const p=at(e);pts.set(e.pointerId,p);if(pts.size===1){const l=hit(p);tap=!l;if(!l){g=null;return}const n=l.id;if(n!==sel){sel=n;if(['edit','text'].includes(pane)||n&&pane!=='layers')pane=n?(l.kind==='text'?'text':'edit'):pane;panel()}}else tap=false;start();draw2()};
+  bx.onpointermove=e=>{if(pane==='pen')return penEv('move',e,at,bx);if(!pts.has(e.pointerId))return;pts.set(e.pointerId,at(e));if(!g)return;const l=lay(),v=[...pts.values()],o=g.o;if(!l)return;
     if(!g.moved){if(Math.hypot(v[0].x-g.v[0].x,v[0].y-g.v[0].y)<W.w*.006&&v.length<2)return;push();g.moved=true}
     if(v.length>1&&g.v.length>1){const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),an=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x),k=Math.max(.05,d(v[0],v[1])/Math.max(1,d(g.v[0],g.v[1])));
       if(l.kind==='text')l.size=Math.max(12,Math.min(600,o.size*k));else{const q=Math.max(16/Math.min(o.w,o.h),Math.min(k,W.w*6/o.w));l.w=o.w*q;l.h=o.h*q}
       l.r=((o.r+(an(v[0],v[1])-an(g.v[0],g.v[1]))*180/Math.PI+540)%360)-180;if(Math.abs(l.r)<3)l.r=0;l.x=o.x+(v[0].x+v[1].x-g.v[0].x-g.v[1].x)/2;l.y=o.y+(v[0].y+v[1].y-g.v[0].y-g.v[1].y)/2}
     else{l.x=o.x+v[0].x-g.v[0].x;l.y=o.y+v[0].y-g.v[0].y;const t=W.w*.012;snap={x:Math.abs(l.x-W.w/2)<t,y:Math.abs(l.y-W.h/2)<t};if(snap.x)l.x=W.w/2;if(snap.y)l.y=W.h/2}
     l.x=Math.max(-W.w,Math.min(W.w*2,l.x));l.y=Math.max(-W.h,Math.min(W.h*2,l.y));draw2()};
-  bx.onpointerup=bx.onpointercancel=e=>{if(!pts.delete(e.pointerId))return;const m=g?.moved;snap=null;if(tap&&!pts.size&&sel){sel='';panel()}if(pts.size)start();else g=null;draw2();if(m){dirty();panel()}};
-  cv.onwheel=e=>{const l=lay();if(!l||l.lock)return;e.preventDefault();const k=e.deltaY<0?1.05:.95;push();if(l.kind==='text')l.size=Math.max(12,Math.min(600,l.size*k));else{l.w*=k;l.h*=k}draw2();dirty()};
+  bx.onpointerup=bx.onpointercancel=e=>{if(pane==='pen')return penEv(e.type==='pointercancel'?'cancel':'up',e,at,bx);if(!pts.delete(e.pointerId))return;const m=g?.moved;snap=null;if(tap&&!pts.size&&sel){sel='';panel()}if(pts.size)start();else g=null;draw2();if(m){dirty();panel()}};
+  cv.onwheel=e=>{if(pane==='pen')return penWheel(e);const l=lay();if(!l||l.lock)return;e.preventDefault();const k=e.deltaY<0?1.05:.95;push();if(l.kind==='text')l.size=Math.max(12,Math.min(600,l.size*k));else{l.w*=k;l.h*=k}draw2();dirty()};
   cv.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){e.preventDefault();return e.shiftKey||/y/i.test(e.key)?A.sredo():A.sundo()}const l=lay(),s=e.shiftKey?20:4,d={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(!l||l.lock)return;if(d){e.preventDefault();push();l.x+=d[0];l.y+=d[1];draw2();dirty()}if(e.key==='Delete')A.sdel()};
 }
 new ResizeObserver(()=>{draw2();gvDraw()}).observe(st);
@@ -374,7 +378,7 @@ Object.assign(A,{
   sshadec(){const c=shadeFrom(lay());if(!c)return toast('うしろが透明みたい','「色」から選んでね','tilt');change(()=>lay().ds.c=c)},
   sflip(){change(()=>{const l=lay();l.flip=!l.flip})},scenter(){change(()=>{const l=lay();l.x=W.w/2;l.y=W.h/2})},sfit(){change(()=>{const l=lay(),k=Math.min(W.w/l.w,W.h/l.h);Object.assign(l,{w:l.w*k,h:l.h*k,x:W.w/2,y:W.h/2,r:0})})},
   sdup(){change(()=>{const l={...clone(lay()),id:uid(),lock:false};l.x+=W.w*.04;l.y+=W.h*.04;W.layers.splice(W.layers.findIndex(x=>x.id===sel)+1,0,l);sel=l.id})},sdel(){if(lay())change(()=>{W.layers=W.layers.filter(l=>l.id!==sel);sel='';pane='layers'})},
-  sundo(){if(!hist.length)return;fut.push(clone({layers:W.layers,bg:W.bg,ring:W.ring,frame:W.frame}));Object.assign(W,hist.pop());if(!lay())sel='';need(W).then(draw2);panel();dirty()},sredo(){if(!fut.length)return;hist.push(clone({layers:W.layers,bg:W.bg,ring:W.ring,frame:W.frame}));Object.assign(W,fut.pop());if(!lay())sel='';need(W).then(draw2);panel();dirty()},
+  sundo(){if(!hist.length)return;fut.push(shot());Object.assign(W,hist.pop());if(!lay())sel='';need(W).then(draw2);panel();dirty()},sredo(){if(!fut.length)return;hist.push(shot());Object.assign(W,fut.pop());if(!lay())sel='';need(W).then(draw2);panel();dirty()},
   sguide(_,e,el){guideOn=!guideOn;el.setAttribute('aria-pressed',guideOn);el.innerHTML=ic(guideOn?'eye':'hide');draw2();gvDraw()},
   sbg(t){change(()=>W.bg={a:'#ffe3ea',b:'#d9e6ff',...W.bg,t})},
   srecol(c){let r;change(()=>r=recolor(W,c));need(W).then(draw2);if(r.miss)toast('一部はそのままだよ',`${COLORS[c][0]}がない素材は変えていません`,'tilt')},srecol1(c){change(()=>recolor(W,c,sel));need(W).then(draw2)},

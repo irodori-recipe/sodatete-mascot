@@ -189,7 +189,7 @@ const NAMES={...TOOL_NAMES,stream:['streams','配信予定',()=>streamsSheet()],
 // ---- 操作
 const A={
   go(k){tab=k;pinning=false;say='';render()},close,bg(){close()},road,closet,talk,reflect:reflectSheet,live:liveSheet,settings:()=>settings(),streams:()=>streamsSheet(),dues:()=>duesSheet(),addstream:()=>streamForm(),editstream:streamForm,addrem:remForm,draw,
-  poke(_,e,el){const r=el.querySelector('.m').getBoundingClientRect();act(el,pick(['jump','hop2','spin','nod','sway','tilt']),1);burst(e.clientX||r.x+r.width/2,e.clientY||r.y+r.height/3);if(tab==='home'&&el.id==='stage'){pers()==='noa'?tsubo(el):speak(fill(pick(L().tap)));window.voSay?.(say)}},
+  poke(_,e,el){const r=el.querySelector('.m').getBoundingClientRect();act(el,pick(['jump','hop2','spin','nod','sway','tilt']),1);burst(e.clientX||r.x+r.width/2,e.clientY||r.y+r.height/3);if(tab==='home'&&el.id==='stage'){poked=Date.now();pers()==='noa'?tsubo(el):speak(fill(pick(L().tap)));window.voSay?.(say)}},
   topics(){topic=pick(TOPICS);open(top_('話題カード')+guide('困ったら、これで話してみて！')+`<div class="card" style="text-align:center"><strong id="tp" style="font-size:22px;min-height:4em;display:grid;place-content:center">${topic}</strong><button class="btn pri" data-a="topic">つぎのカード</button></div>`)},
   topic(){topic=pick(TOPICS.filter(t=>t!==topic));$('#tp').textContent=topic;act($('.sheet'),pick(['nod','tilt']))},
   say(k){const t=$('#tl').textContent=k==='topic'?pick(TOPICS):fill(pick(L()[k]));if(k!=='topic')window.voSay?.(t);act($('#tk'),{praise:'jump',nervous:'nod',pat:'sway'}[k]||pick(['sway','tilt','hop2']),k!=='topic')},
@@ -237,11 +237,11 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=Obj
   if(f.dataset.f==='imp'){let o;try{o=JSON.parse(v.t)}catch{}if(!o||o.v!==1||typeof o.xp!=='number')return toast('読みこめませんでした','控えの文字が途中で切れていないか確認してください','shake');S=normalize(o);save();paint();close();render();loadMine();toast('おかえり！','控えから戻したよ')}
 });
 // ---- ひとりでに動く。ホームでは20秒ごとに話しかける
-let beat=0;
+let beat=0,poked=0;
 setInterval(()=>{if(document.hidden||!S.ready)return;beat++;
   for(const d of dueList())if(!seenDue.has(d.id+d.at)){seenDue.add(d.id+d.at);if(tab==='home'&&!$('.ov')&&$('#studio').hidden){render(1);speak(d.line)}else toast(d.name,d.line,'hop2');act($('#stage'),'hop2',1);return}
   if($('.ov')||!$('#studio').hidden)return;const s=$('#stage')||$('#fit')||$('.guide');act(s,pick(['sway','tilt','walk','stretch','nod','hop2','jump'].filter(m=>s?.id==='stage'||m!=='walk')));
-  if(tab==='home'&&beat%4===0&&!window.voBusy?.()&&!(Date.now()-window.newsSaid?.(say)?.at<6e4)){speak(chat());window.voSay?.(say,1)}
+  if(tab==='home'&&beat%4===0&&Date.now()-poked>8000&&!window.voBusy?.()&&!(Date.now()-window.newsSaid?.(say)?.at<6e4)){speak(chat());window.voSay?.(say,1)}
 },5000);
 let day=dayKey();
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!S.ready)return;if(day!==dayKey()){day=dayKey();grantItems();const r=daily();if(!$('.ov'))render(1);reward(r,'また会えたね！')}else if(!$('.ov'))render(1)});
