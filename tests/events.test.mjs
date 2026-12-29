@@ -7,3 +7,4 @@ for(const[name,L,S,R]of[['IRIAM',w.EVENTS,w.EVENT_SRC,ranks('RANKS')],['Palmu',w
     for(const x of rank?rank.split(','):[]){const[a,b=a]=x.split('～');assert.ok(R.indexOf(a)>=0&&R.indexOf(a)<=R.indexOf(b),n+' '+x)}
     assert.ok(!seen.has(n+from),'同じものが2回: '+n);seen.add(n+from)}
 });
+test('計画の配信アプリの目印は、読みこみ直しても残る',()=>{assert.ok(tool.includes("...(x.app==='palmu'?{app:'palmu'}:{})"))});
