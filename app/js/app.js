@@ -33,6 +33,7 @@ function paint(){
 }
 // ---- お部屋
 function room(lv){
+  if(roomOn())return roomWood(lv);
   const nt=['evening','late'].includes(slot()),d=mode()==='dark'||nt,k='stroke="#5b4030" stroke-width="3" stroke-linejoin="round"',has=n=>lv>=n;
   const stars=n=>Array.from({length:n},(_,i)=>`<circle cx="${(i%2?207:153)+(i*17)%40}" cy="${(i%4>1?150:105)+(i*23)%31}" r="${i%3?1.6:2.6}" fill="#ffe9a3"/>`).join('');
   return `<svg viewBox="0 0 400 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
