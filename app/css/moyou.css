@@ -13,3 +13,13 @@
 @media(max-height:680px){.rmv{height:34dvh}}
 .rmn{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 .rmpl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.rmpl li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;font-size:14px}.rmpl li+li{border-top:1px solid var(--line);padding-top:8px}.rmpl :is(b,span){word-break:keep-all;overflow-wrap:anywhere}
+/* 深夜、ベッドで寝る */
+.abed{position:absolute;bottom:0;left:50%;width:max(100cqw,83.334cqh);aspect-ratio:400/480;transform:translateX(-50%);pointer-events:none}
+.abed>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.home .room .abed .stage{left:9%;top:38.5%;bottom:auto;width:49%;transform:rotate(-68deg);transform-origin:50% 42%;pointer-events:auto}
+.abed i{position:absolute;left:45%;top:47%;font-style:normal;font-weight:800;font-size:clamp(24px,8cqw,48px);line-height:1;color:#6f80bd;text-shadow:2px 0 #fffaf0,-2px 0 #fffaf0,0 2px #fffaf0,0 -2px #fffaf0,1.5px 1.5px #fffaf0,-1.5px 1.5px #fffaf0,1.5px -1.5px #fffaf0,-1.5px -1.5px #fffaf0;opacity:0;animation:rmzz 4.8s infinite}
+.abed i:nth-of-type(2){animation-delay:1.6s}.abed i:nth-of-type(3){animation-delay:3.2s}
+@keyframes rmzz{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(190%,-190%) scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.abed i,.abed .q{animation:none}.abed i{opacity:1}.abed i:nth-of-type(2){transform:translate(90%,-80%) scale(1.15)}.abed i:nth-of-type(3){display:none}}
+.abed .q{transform-box:fill-box;transform-origin:50% 100%;animation:breath 3.2s ease-in-out infinite reverse}.room:has(.abed) .bub:after{left:32%}
+@media(min-width:700px) and (min-height:561px){@container(min-aspect-ratio:5/6){.abed{width:83.4cqh}}}

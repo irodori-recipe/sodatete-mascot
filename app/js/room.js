@@ -15,6 +15,10 @@ const RMFREE=[{id:'wall-cafe',slot:'wall',name:'カフェの壁'},{id:'wall-colo
 // ベッド。ソファの場所に、ソファのかわりに置ける。木のベッドははじめから、テーマのベッドはソファといっしょにもらえる
 const RMBED=[{id:'wood-bed',slot:'sofa',name:'木のベッド'},{id:'sweets-bed',slot:'sofa',pack:'sweets',name:'いちごクリームのベッド'},{id:'studio-bed',slot:'sofa',pack:'studio',name:'黒いレザーのベッド'}];
 const isBed=id=>/-bed$/.test(id);
+// 深夜（23時〜4時）に、2Dのお部屋にベッドがある時は、相棒がベッドで寝る。お部屋と同じ 400×480 のわくに、相棒 → ふとん → 手前の家具 の順に重ねる
+const abed=()=>roomOn()&&slot()==='late'&&isBed(rmNow().sofa||'');
+const roomBed=m=>{const D=rmNow(),b=D.sofa.slice(0,-4),dk=mode()==='dark',L=`viewBox="0 0 400 480" aria-hidden="true"${dk?' style="filter:brightness(.86)"':''}`;
+  return`<div class="abed">${m}<svg ${L}><image class="q" href="img/room/${b}-quilt.webp" x="138" y="226" width="194" height="126"/>${roomWood(level(),D,0,1)}</svg><i>z</i><i>z</i><i>z</i></div>`};
 const RMDEF={wall:'wall-cafe',floor:'floor-cafe'};
 // 壁：うすい太めのしま＋腰壁。[地, しま, 腰壁, 腰壁の線, 見切り, 見切りの線, 上からたれるクリーム]
 const RMWALL={'wall-cafe':['#faf3e2','#f7eed9','#d3dac0','#b7c19e','#f1e3c4','#b7c19e'],'sweets-wall':['#fdf0ee','#fbe8e6','#f3d5cf','#e8bfb8','#fffaf2','',1],'studio-wall':['#dfe1e5','#d9dbe0','#aeb3bd','#969ca8','#4a4e58','#969ca8']};
@@ -32,7 +36,7 @@ function rmFloor(id,n,F,Y,joints){const f=RMFLOOR[id];if(!f)return`<path d="M-90
   return o+`<path d="M-900 345H1300V356H-900Z" fill="${f[1]}"/><path d="M-900 345H1300M-900 356H1300" stroke="${f[2]}" stroke-opacity=".55" stroke-width="2"/>`}
 // put は [番号, レベル, x, y, 幅, 高さ, 影]。テーマの家具は、同じ場所に、比をくずさず置く
 function rmBox(id,[k,,x,y,w,h]){if(isBed(id)){x-=8;w+=16;y=y+h-w/RMP.bed;h=w/RMP.bed}const r=isBed(id)?RMP.bed:RMW[id]?.[0]||RMR[id]||RMP[k],W=Math.min(w,h*r),H=W/r;return[x+(w-W)/2,k==='mobile'?y:['window','frame','trophy'].includes(k)?y+(h-H)/2:y+h-H,W,H]}
-function roomWood(lv,D=rmNow(),tap){
+function roomWood(lv,D=rmNow(),tap,front){
   const nt=['evening','late'].includes(slot()),dk=mode()==='dark',has=n=>lv>=n,on=(k,n)=>D[k]?D[k]!=='off':has(n),N=++rmN,own=k=>D[k]&&D[k]!=='off'?D[k]:'',wall=own('wall')||RMDEF.wall,cool=wall==='studio-wall',F=dk?['#7a573d','#6b4a33','#8a6446']:['#dcba90','#cfa97c','#e8cda8'];
   const P=[[165,127,1.5],[181,142,1.1],[172,153,2],[190,126,1.8],[211,130,1.2],[209,152,1.7],[236,155,1.3],[166,170,1.3],[184,174,2],[173,190,1.6],[191,193,1.1],[212,171,2],[231,168,1.3],[222,185,1.6],[238,192,1.1],[208,195,1.3]];
   const stars=n=>P.slice(0,n).map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffe9a3"/>`).join(''),cloud=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="#fff"><circle cx="-9" cy="0" r="6"/><circle cx="0" cy="-4" r="8"/><circle cx="9" cy="0" r="6"/><rect x="-15" y="-1" width="30" height="7" rx="3.5"/></g>`,twk=(x,y,k)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2Z" fill="#fffbe0"/>`;
@@ -41,6 +45,7 @@ function roomWood(lv,D=rmNow(),tap){
   const put=t=>{const[k,n,x,y,w,h,s]=t,id=own(k);if(!on(k,n))return'';const[X,Yy,W,H]=id?rmBox(id,t):[x,y,w,h],art=id.startsWith('art-'),mono=art&&FURN.find(f=>f.id===id)?.pack==='studio',st=id.startsWith('studio')?'#26222a':'#5c2a12',q=v=>Math.round(v*10)/10;
     return(tap?`<g data-a="rm:${k}" style="cursor:pointer">`:'')+(s?`<ellipse cx="${x+w/2}" cy="${y+h-3}" rx="${s/2}" ry="${s>200?8:5}" fill="#3a2010" opacity=".18"/>`:'')+(k==='mobile'?`<path d="M${x+12} -40V${y+4}M${x+w-12} -40V${y+4}" stroke="${st}" stroke-width="1.6"/>`:'')
     +(art?`<rect x="${x+1}" y="${y+1}" width="${w-2}" height="${h-2}" rx="4" fill="${mono?'#c3c6cd':'#d99a55'}" stroke="${mono?'#26222a':'#5c2a12'}" stroke-width="2"/><image href="img/room/${id}.webp" x="${x+6}" y="${y+6}" width="${w-12}" height="${h-12}" preserveAspectRatio="xMidYMid slice"/><rect x="${x+6}" y="${y+6}" width="${w-12}" height="${h-12}" rx="1.5" fill="none" stroke="${mono?'#26222a':'#5c2a12'}" stroke-width="1.4"/>`:`<image href="${id?`img/room/${id}.webp`:woodSrc(k)}" x="${q(X)}" y="${q(Yy)}" width="${q(W)}" height="${q(H)}"/>`)+(tap?'</g>':'')};
+  if(front)return WOOD.slice(10).map(put).join('');
   // 窓の外。ガラスの場所は窓ごとにちがう。夜は、絵を青く暗くする
   const wt=WOOD[0],wid=own('window'),[wx,wy,ww,wh]=wid?rmBox(wid,wt):[140,106,120,114],g=RMW[wid]||[0,.117,.096,.883,.886],gx=wx+g[1]*ww-1,gy=wy+g[2]*wh-1,gw=(g[3]-g[1])*ww+2,gh=(g[4]-g[2])*wh+2,out=own('out');
   const glass=`<clipPath id="rmc${N}"><path d="${g[5]?`M${gx} ${gy+gh}V${gy+gw*.42}A${gw/2} ${gw*.42} 0 0 1 ${gx+gw} ${gy+gw*.42}V${gy+gh}Z`:`M${gx} ${gy}h${gw}v${gh}h${-gw}Z`}"/></clipPath><g clip-path="url(#rmc${N})">${out?`<image href="img/room/${out}.webp" x="${gx}" y="${gy}" width="${gw}" height="${gh}" preserveAspectRatio="xMidYMid slice"/>${nt?`<path d="M${gx} ${gy}h${gw}v${gh}h${-gw}Z" fill="#16204f" opacity=".58"/>`:''}`:`<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="${nt?'#28356b':'#a9dcf5'}"/>${sky}`}</g>`;

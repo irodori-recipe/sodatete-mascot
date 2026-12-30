@@ -16,6 +16,7 @@ function chat(){ // 予定に合わせて話す。なければ時間帯か、い
   if(w&&r<.6) return fill(pick(L().after),{t:w.title});
   if(r>.86){const t=newsTalk();if(t)return t}
   if(n&&r<.4) return fill(pick(L().next),{t:n.title,r:left(n.at)});
+  if(!window.room3Home?.()&&abed())return r<.65?pick(['すー……すー……','むにゃ……','すやぁ……']):fill(L().late.at(-1)); // ベッドで寝ている時は、寝息か、おやすみのことば
   return fill(pick(r<.7?L()[slot()]:L().any));
 }
 // ---- 色
@@ -75,7 +76,7 @@ function vHome(){
   return `<div class="home"><div class="room${h3?' r3h':''}">${h3?'<div id="r3slot"></div>':room(level())}${window.homeTop?.()||''}${h3?window.room3Top():''}<div class="bub" id="bub"${h3==='visit'?' hidden':''}>${bubIn(say)}</div>
    <div class="scs l"><button class="sc" data-a="dues">${ic('bell')}おしらせ${d.length?`<span class="badge">${d.length}</span>`:''}</button><button class="sc" data-a="cal">${ic('cal')}予定</button>${window.room3Btn?.()||''}</div>
    <div class="scs r"><button class="sc" data-a="talk">${ic('chat')}おはなし</button><button class="sc" data-a="closet">${ic('cap')}ガチャ</button>${h3?window.room3Big():window.rmBtn?.()||''}</div>
-   ${h3?'':`<button class="stage" data-a="poke" id="stage" aria-label="${esc(nm())}をなでる"><span class="shadow"></span>${mascot({cls:slot()==='late'?'sleepy':''})}</button>`}</div>
+   ${h3?'':abed()?roomBed(`<button class="stage lie" data-a="poke" id="stage" aria-label="${esc(nm())}をなでる">${mascot({cls:'sleepy'})}</button>`):`<button class="stage" data-a="poke" id="stage" aria-label="${esc(nm())}をなでる"><span class="shadow"></span>${mascot({cls:slot()==='late'?'sleepy':''})}</button>`}</div>
    <div class="dock">${window.mvNote?.()||''}${window.syNote?.()||''}${window.homeNow?.()||''}${card}${window.homeTopic?.()||''}<div class="two"><button class="btn pri" data-a="live">${ic('mic')}配信モード</button><button class="btn" data-a="reflect">${ic('pen')}ふりかえり</button></div>${homeWide()}</div></div>`;
 }
 const TILE=(a,i,n,b)=>`<button class="tile" data-a="${a}">${ic(i)}${n}${b?`<span class="badge">${b}</span>`:''}</button>`;
@@ -191,7 +192,7 @@ const NAMES={...TOOL_NAMES,stream:['streams','配信予定',()=>streamsSheet()],
 // ---- 操作
 const A={
   go(k){tab=k;pinning=false;say='';render()},close,bg(){close()},road,closet,talk,reflect:reflectSheet,live:liveSheet,settings:()=>settings(),streams:()=>streamsSheet(),dues:()=>duesSheet(),addstream:()=>streamForm(),editstream:streamForm,addrem:remForm,draw,
-  poke(_,e,el){const r=el.querySelector('.m').getBoundingClientRect();act(el,pick(['jump','hop2','spin','nod','sway','tilt']),1);burst(e.clientX||r.x+r.width/2,e.clientY||r.y+r.height/3);if(tab==='home'&&el.id==='stage'){poked=Date.now();pers()==='noa'?tsubo(el):speak(fill(pick(L().tap)));window.voSay?.(say)}},
+  poke(_,e,el){const r=el.querySelector('.m').getBoundingClientRect();act(el,pick(el.matches('.lie')?['nod','sway']:['jump','hop2','spin','nod','sway','tilt']),1);burst(e.clientX||r.x+r.width/2,e.clientY||r.y+r.height/3);if(tab==='home'&&el.id==='stage'){poked=Date.now();pers()==='noa'?tsubo(el):speak(fill(pick(L().tap)));window.voSay?.(say)}},
   topics(){topic=pick(TOPICS);open(top_('話題カード')+guide('困ったら、これで話してみて！')+`<div class="card" style="text-align:center"><strong id="tp" style="font-size:22px;min-height:4em;display:grid;place-content:center">${topic}</strong><button class="btn pri" data-a="topic">つぎのカード</button></div>`)},
   topic(){topic=pick(TOPICS.filter(t=>t!==topic));$('#tp').textContent=topic;act($('.sheet'),pick(['nod','tilt']))},
   say(k){const t=$('#tl').textContent=k==='topic'?pick(TOPICS):fill(pick(L()[k]));if(k!=='topic')window.voSay?.(t);act($('#tk'),{praise:'jump',nervous:'nod',pat:'sway'}[k]||pick(['sway','tilt','hop2']),k!=='topic')},
