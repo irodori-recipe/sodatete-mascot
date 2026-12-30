@@ -82,3 +82,11 @@
 #room3 .r3w{grid-row:1/-1;place-self:center;font-weight:700}
 @media(max-height:680px){.scs:has([data-a=room3]){gap:7px}}
 #room3 canvas{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),#0000);mask-image:linear-gradient(#000 calc(100% - 36px),#0000)}
+/* 3Dのホーム：いつものホームの部屋の所に、3Dのお部屋を入れる。文字とボタンは、いつものホームのものを使う */
+#r3slot{position:absolute;inset:0}
+#room3.r3s{z-index:0;grid-template-rows:minmax(0,1fr)}
+#room3.r3s header,#room3.r3s footer,#room3.r3s .st>button,#room3.r3s #r3-hint{display:none}
+#room3.r3s canvas{-webkit-mask-image:none;mask-image:none;touch-action:pan-y!important}
+.r3h .bub{max-width:300px}@media(max-width:699px){.r3h .bub:not([hidden]){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;font-size:14px;padding:8px 14px}}
+/* スマホの3Dのホームは、ボタンを下に横一列。お部屋にかぶせない */
+@media(max-width:699px){.r3h .scs{display:flex;gap:5px;bottom:30px}.r3h .scs .sc{width:calc((100cqw - 45px)/6);max-width:66px;height:60px;border-radius:17px;font-size:12px;letter-spacing:-.02em}#room3.r3s .st{margin-bottom:80px}}

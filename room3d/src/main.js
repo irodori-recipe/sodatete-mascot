@@ -10,6 +10,7 @@ import {arrange} from './arrange.js';
 import {HTML} from './html.js';
 import {NAME,WALL} from './plan.js';
 import {morning} from './sun.js';
+// host = {name, mini:ホームの中に小さく入れるか, load, save, close, quiet():絵をかくのを休むか, poke():なでた時}
 export function open(root,host){
 const NM=host.name||'めめ';
 root.innerHTML=HTML(NM);
@@ -17,13 +18,13 @@ const $=q=>root.querySelector(q.replace('#','#r3-')),$$=q=>[...root.querySelecto
 const stop=new AbortController,on=(k,f)=>window.addEventListener(k,f,{signal:stop.signal});let dead=false;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,Z=SIZE.home;
 let S;
-try{S=stage(cv)}catch(e){console.warn(e);$('#msg').textContent='この端末では、3Dを表示できませんでした。';$('#home').onclick=()=>host.close();return{close(){root.replaceChildren()}}}
+try{S=stage(cv)}catch(e){console.warn(e);$('#msg').textContent='この端末では、3Dを表示できませんでした。';$('#home').onclick=()=>host.close();return{ok:false,mini(){},close(){root.replaceChildren()}}}
 const M=meme({line:1}),rm=room(true,['home']),FT=foot(),c=new OrbitControls(S.c,cv),st={time:(h=>h<5||h>=19?'night':h<10?'morn':h<16?'day':'eve')(new Date().getHours()),cam:'all'};
 M.line.forEach(l=>{l.visible=false});
 S.s.add(M.g,rm.g,FT);
 Object.assign(c,{enablePan:false,enableDamping:true,minDistance:4,maxDistance:60,minPolarAngle:.5,maxPolarAngle:1.52,minAzimuthAngle:-.05,maxAzimuthAngle:Math.PI/2+.05,rotateSpeed:.7});
 const opt={size:Z,night:0,auto:!calm,say(text,act,ph){say.textContent=NM+'：'+text;$$('[data-act]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act===act));if(ph==='do'&&st.cam==='near'&&!held&&!gaze)go=goal(side(act))}};
-let turned=false,sv=0,W=0,H=0,till=0,last=0,fr=0,go=null,held=false,sun=0;
+let small=!!host.mini,turned=false,sv=0,W=0,H=0,till=0,last=0,fr=0,go=null,held=false,sun=0;
 const ar=arrange(rm,Z,host),L=life(M,rm,FT,opt,ar),lamp=rm.it.lamp.userData.light,dawn=morning(rm);
 const wake=()=>{till=performance.now()+3000},mix=(a,b,k)=>a+(b-a)*k;
 // 影は、動いた分だけ作り直す。ランプの影は重いので、めめが落ち着いた時だけ
@@ -60,7 +61,7 @@ let sway=0;
 function tick(t){
   if(dead)return;
   requestAnimationFrame(tick);
-  if(document.hidden||S.r.getContext().isContextLost())return;
+  if(document.hidden||S.r.getContext().isContextLost()||fr&&host.quiet?.())return;
   if(t-last<(go||t<till?14:31))return;
   const dt=Math.min(.06,(t-last)/1000);
   last=t;
@@ -94,7 +95,7 @@ function tap(x,y){
   mb.min.set(p.x-.36,p.y,p.z-.36);mb.max.set(p.x+.36,p.y+1.3,p.z+.36);
   let best=q(mb),who='meme';
   const h=ar.pick(mouse.x,mouse.y,S.c);if(h&&h.k!=='rug'&&h.d<best){best=h.d;who=h.k}
-  if(who==='meme'&&best<1e9)return L.poke();
+  if(who==='meme'&&best<1e9){host.poke?.();return L.poke()}
   if(who!=='meme'){const a=L.OWN[who];if(ar.has(L.NEED[a]??who))return L.go(a);const p=ar.P[who];return L.go('rest',new Vector3(p[0]+Math.sin(p[3])*.9,0,p[2]+Math.cos(p[3])*.9))}
   if(!ray.ray.intersectPlane(floor,hit)||Math.abs(hit.x)>Z.W/2||Math.abs(hit.z)>Z.D/2)return;
   L.go('rest',hit.clone().setY(0));
@@ -175,11 +176,14 @@ on('keydown',e=>{if(!edit)return;const k=e.key,z=(e.ctrlKey||e.metaKey)&&k.toLow
   if(z){e.preventDefault();return hist(e.shiftKey?ar.redo:ar.undo)}if(k==='Escape'){e.preventDefault();return sel?choose(null):mode(false)}if(!sel||e.target.closest?.('button'))return;
   const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[k];if(d){e.preventDefault();if(ar.nudge(sel,...d)){seen=sel;after()}}else if(k==='r')turnIt();else if(k==='Delete')stowIt()});
 draw();
-on('keydown',e=>{if(e.key==='Escape'&&!edit&&!gaze&&!e.defaultPrevented)host.close()});
+on('keydown',e=>{if(e.key==='Escape'&&!small&&!edit&&!gaze&&!e.defaultPrevented)host.close()});
 $('#home').onclick=()=>host.close();
 say.textContent=NM+'：'+L.A.rest.say();marks();light();
 requestAnimationFrame(tick);
 // 閉じる時は、絵をかく道具をぜんぶ返す（ほかの配信アプリのじゃまをしないように）
 const close=()=>{if(dead)return;dead=true;stop.abort();clearTimeout(note);clearTimeout(bye);clearTimeout(hintT);c.dispose();cv.removeEventListener('webglcontextlost',lost);S.s.traverse(o=>{o.geometry?.dispose();o.shadow?.dispose?.()});S.s.environment?.dispose();S.r.dispose();S.r.forceContextLoss();root.replaceChildren();root.className='';delete root.dataset.ready};
-return{close,L,ar,cam:now,at(k){const v=L.bx[k].getCenter(new Vector3).project(S.c),r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},get edit(){return edit},get gaze(){return gaze}}
+// 小さく（ホームの中）と、画面いっぱいの切りかえ。同じお部屋を使いつづける
+const mini=on=>{small=on;if(edit)mode(false);if(gaze)watch(false);body.classList.toggle('r3s',on);c.enableZoom=!on;st.cam='all';marks();turned=false;W=0;wake()};
+mini(small);
+return{ok:true,mini,close,L,ar,cam:now,at(k){const v=L.bx[k].getCenter(new Vector3).project(S.c),r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},me(){const v=M.g.position.clone();v.y+=.7;v.project(S.c);const r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},get edit(){return edit},get gaze(){return gaze}}
 }

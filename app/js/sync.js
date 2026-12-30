@@ -104,7 +104,7 @@ async function apply(f,{base=M.base&&M.base.at>f.createdTime?{id:M.base.id,creat
   location.reload();await new Promise(()=>{})}
 
 // ---- いつそろえるか
-const idle=()=>!S.ready||(tab==='home'&&!$('.ov')&&$('#studio').hidden&&$('#room3').hidden&&!BG.on),later=()=>{clearTimeout(timer);timer=setTimeout(()=>sync(),3500);if(st==='ok'&&dirty())set('wait')};
+const idle=()=>!S.ready||(tab==='home'&&!$('.ov')&&$('#studio').hidden&&!window.room3Full&&!BG.on),later=()=>{clearTimeout(timer);timer=setTimeout(()=>sync(),3500);if(st==='ok'&&dirty())set('wait')};
 function tell(t){msg=t;const e=$('#sys');if(e)e.textContent=t}
 function set(s,m=''){st=s;msg=m;draw()}
 function draw(){const e=$('#sync');if(e)e.innerHTML=body();const c=$('#syc');if(c)c.innerHTML=card();if(S.ready&&tab==='home'&&!$('.ov')&&$('#studio').hidden){if(shown!==noteIn())render(1)}}

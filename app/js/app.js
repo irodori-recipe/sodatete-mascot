@@ -60,7 +60,7 @@ function nav(){const N=S.owned.filter(i=>!S.seen.includes(i)&&i!=='outfit-salope
   $('#nav').innerHTML=[['home','ホーム','home'],['tools','ツール','grid'],['dress','着せ替え','shirt'],['zukan','図鑑','book']].map(([k,n,i])=>`<button data-a="go:${k}" ${tab===k?'aria-current="page"':''} style="position:relative">${ic(i)}${n}${k==='dress'&&N?`<span class="badge">${N}</span>`:''}</button>`).join('');}
 const guide=(t,mv='tilt')=>`<div class="guide" data-mv="${mv}"><button class="g" data-a="poke" aria-label="${esc(nm())}をなでる">${mascot()}</button><p>${esc(t)}</p></div>`;
 function views(){return{home:vHome,tools:vTools,dress:vDress,zukan:vZukan}[tab]()}
-function render(keep){hud();nav();const v=$('#view'),y=v.scrollTop;v.innerHTML=views();v.scrollTop=keep?y:0;const g=v.querySelector('.guide');if(g&&!keep)setTimeout(()=>act(g,g.dataset.mv),250)}
+function render(keep){hud();nav();const v=$('#view'),y=v.scrollTop;window.room3Park?.();v.innerHTML=views();window.room3Place?.();v.scrollTop=keep?y:0;const g=v.querySelector('.guide');if(g&&!keep)setTimeout(()=>act(g,g.dataset.mv),250)}
 // 読みこみ途中はアイコンがまだないので、ある物だけ出す（home.js が最後にもう一度描く）
 // 広い画面だけに出す、このあとの予定と、よく使う道具（css/wide.css で切りかえ）
 function homeWide(){const all=TOOLS.flatMap(g=>g[1]),pins=(S.tpins.length?S.tpins:['cal','studio','se','lots','gifts','rank']).map(k=>all.find(t=>t[0]===k)).filter(t=>t&&P[t[1]]),n=nextStream(),L=upcoming().filter(s=>s!==n&&s.id!==n?.id).slice(0,2);
@@ -71,10 +71,11 @@ function vHome(){
   const card=w?`<div class="note"><div><small>配信おつかれさま！</small><strong>${esc(w.title)}</strong></div><button class="btn pri sm" data-a="finish:${w.id}">配信したよ</button><button class="btn sm" data-a="skip:${w.id}">お休みした</button></div>`
    :n?`<button class="note${thumbOf(n)?' hasth':''}" data-a="streams">${thumbOf(n)||ic('cal')}<div><small>つぎの配信まで あと${left(n.at)}</small><strong>${esc(n.title)}</strong><small>${fmt(n.at)}</small></div>${ic('next')}</button>`
    :`<button class="note" data-a="addstream">${ic('cal')}<div><strong>つぎの配信を登録しよう</strong><small>準備のタイミングを<span class="nb">${esc(nm())}が</span>お知らせするよ</small></div>${ic('plus')}</button>`;
-  return `<div class="home"><div class="room">${room(level())}${window.homeTop?.()||''}<div class="bub" id="bub">${bubIn(say)}</div>
+  const h3=window.room3Home?.();
+  return `<div class="home"><div class="room${h3?' r3h':''}">${h3?'<div id="r3slot"></div>':room(level())}${window.homeTop?.()||''}<div class="bub" id="bub"${h3==='visit'?' hidden':''}>${bubIn(say)}</div>
    <div class="scs l"><button class="sc" data-a="dues">${ic('bell')}おしらせ${d.length?`<span class="badge">${d.length}</span>`:''}</button><button class="sc" data-a="cal">${ic('cal')}予定</button>${window.room3Btn?.()||''}</div>
-   <div class="scs r"><button class="sc" data-a="talk">${ic('chat')}おはなし</button><button class="sc" data-a="closet">${ic('cap')}ガチャ</button></div>
-   <button class="stage" data-a="poke" id="stage" aria-label="${esc(nm())}をなでる"><span class="shadow"></span>${mascot({cls:slot()==='late'?'sleepy':''})}</button></div>
+   <div class="scs r"><button class="sc" data-a="talk">${ic('chat')}おはなし</button><button class="sc" data-a="closet">${ic('cap')}ガチャ</button>${h3?window.room3Big():''}</div>
+   ${h3?'':`<button class="stage" data-a="poke" id="stage" aria-label="${esc(nm())}をなでる"><span class="shadow"></span>${mascot({cls:slot()==='late'?'sleepy':''})}</button>`}</div>
    <div class="dock">${window.mvNote?.()||''}${window.syNote?.()||''}${window.homeNow?.()||''}${card}${window.homeTopic?.()||''}<div class="two"><button class="btn pri" data-a="live">${ic('mic')}配信モード</button><button class="btn" data-a="reflect">${ic('pen')}ふりかえり</button></div>${homeWide()}</div></div>`;
 }
 const TILE=(a,i,n,b)=>`<button class="tile" data-a="${a}">${ic(i)}${n}${b?`<span class="badge">${b}</span>`:''}</button>`;
@@ -240,8 +241,8 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=Obj
 // ---- ひとりでに動く。ホームでは20秒ごとに話しかける
 let beat=0,poked=0;
 setInterval(()=>{if(document.hidden||!S.ready)return;beat++;
-  for(const d of dueList())if(!seenDue.has(d.id+d.at)){seenDue.add(d.id+d.at);if(tab==='home'&&!$('.ov')&&$('#studio').hidden&&$('#room3').hidden){render(1);speak(d.line)}else toast(d.name,d.line,'hop2');act($('#stage'),'hop2',1);return}
-  if($('.ov')||!$('#studio').hidden||!$('#room3').hidden)return;const s=$('#stage')||$('#fit')||$('.guide');act(s,pick(['sway','tilt','walk','stretch','nod','hop2','jump'].filter(m=>s?.id==='stage'||m!=='walk')));
+  for(const d of dueList())if(!seenDue.has(d.id+d.at)){seenDue.add(d.id+d.at);if(tab==='home'&&!$('.ov')&&$('#studio').hidden&&!window.room3Full){render(1);speak(d.line)}else toast(d.name,d.line,'hop2');act($('#stage'),'hop2',1);return}
+  if($('.ov')||!$('#studio').hidden||window.room3Full)return;const s=$('#stage')||$('#fit')||$('.guide');act(s,pick(['sway','tilt','walk','stretch','nod','hop2','jump'].filter(m=>s?.id==='stage'||m!=='walk')));
   if(tab==='home'&&beat%4===0&&Date.now()-poked>8000&&!window.voBusy?.()&&!(Date.now()-window.newsSaid?.(say)?.at<6e4)){speak(chat());window.voSay?.(say,1)}
 },5000);
 let day=dayKey();
