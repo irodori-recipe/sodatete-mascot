@@ -8,7 +8,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 // 描いた子は5人まで。もらった相棒は、べつに12人まで
 const mineCap=a=>{let n=0,g=0;return a.filter(m=>m.gift===true?g++<12:n++<5)};
-const FRESH=()=>({v:1,ready:false,user:'',comp:'jolly-green',mname:'',persona:'genki',status:'active',xp:0,coins:0,kake:0,rsoff:[],favs:[],ledger:{},owned:['outfit-salopette'],seen:[],equip:{outfit:'outfit-salopette',head:'',acc:''},streams:[],reminders:[],reflections:[],prep:PREP.map(p=>p[0]),mode:'auto',theme:{light:'00',dark:'00'},accent:{},draft:{},mine:[],...TOOL_FRESH()});
+const FRESH=()=>({v:1,ready:false,user:'',comp:'jolly-green',mname:'',persona:'genki',status:'active',xp:0,coins:0,kake:0,rsoff:[],favs:[],ledger:{},furn:[],deco:{},owned:['outfit-salopette'],seen:[],equip:{outfit:'outfit-salopette',head:'',acc:''},streams:[],reminders:[],reflections:[],prep:PREP.map(p=>p[0]),mode:'auto',theme:{light:'00',dark:'00'},accent:{},draft:{},mine:[],...TOOL_FRESH()});
 const str=(v,n=200)=>typeof v==='string'?v.slice(0,n):'';
 const okDT=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v)&&!isNaN(new Date(v));
 const num=v=>Number.isFinite(+v)&&+v>=0?Math.floor(+v):0;
@@ -43,6 +43,9 @@ function normalize(r){
   for(const [k,v] of Object.entries(obj(r.accent))) if(/^#[0-9a-f]{6}$/i.test(v)) s.accent[k]=v;
   for(const [k,v] of Object.entries(obj(r.draft))) s.draft[k]=Object.fromEntries(Object.entries(obj(v)).map(([a,b])=>[a,typeof b==='boolean'?b:str(b,1000)]));
   toolNormalize(s,r); s.room3=room3Norm(r.room3);
+  // お部屋の家具（番号）と、模様がえ {置く場所: 家具の番号}
+  const fid_=v=>typeof v==='string'&&/^[a-z0-9]{2,20}-[a-z0-9]{2,20}$/.test(v);s.furn=[...new Set(Array.isArray(r.furn)?r.furn.filter(fid_):[])].slice(0,500);
+  s.deco=Object.fromEntries(Object.entries(obj(r.deco)).filter(([k,v])=>/^[a-z]{2,12}$/.test(k)&&(v==='off'||fid_(v))).slice(0,40));
   return s;
 }
 let S,saveOK=true;
@@ -72,15 +75,17 @@ function gain({key,xp=0,coins=0}){
 }
 const merge=(...r)=>({xp:r.reduce((a,b)=>a+b.xp,0),coins:r.reduce((a,b)=>a+b.coins,0),up:r.flatMap(x=>x.up),items:r.flatMap(x=>x.items||[])});
 function daily(){return merge(gain({key:'first',coins:100}),gain({key:'login:'+dayKey(),coins:25}))}
-function drawCloset(pack){
-  const pool=ITEMS.filter(i=>i.how==='gacha'&&i.pack===pack);
-  if(S.coins<100||pool.every(i=>S.owned.includes(i.id))) return null;
+function drawCloset(pack){return drawFrom(ITEMS.filter(i=>i.how==='gacha'&&i.pack===pack),S.owned)}
+const drawFurn=pack=>drawFrom(FURN.filter(i=>i.pack===pack),S.furn);
+function drawFrom(pool,own){
+  if(S.coins<100||pool.every(i=>own.includes(i.id))) return null;
   const R=RARITY.filter(r=>pool.some(i=>i.r===r[0])); let n=Math.random()*R.reduce((a,r)=>a+r[1],0);
-  const t=R.find(r=>(n-=r[1])<0)||R[0],i=pick(pool.filter(i=>i.r===t[0])),dup=S.owned.includes(i.id);
-  S.coins-=100; if(dup)S.kake+=t[2]; else S.owned.push(i.id); save(); return {i,dup,n:t[2]};
+  const t=R.find(r=>(n-=r[1])<0)||R[0],i=pick(pool.filter(i=>i.r===t[0])),dup=own.includes(i.id);
+  S.coins-=100; if(dup)S.kake+=t[2]; else own.push(i.id); save(); return {i,dup,n:t[2]};
 }
 const rarity=i=>RARITY.find(r=>r[0]===i.r);
 function tradeCloset(id){const i=item(id),c=i?.how==='gacha'&&rarity(i)[3];if(!c||S.owned.includes(id)||S.kake<c)return null;S.kake-=c;S.owned.push(id);save();return i}
+function tradeFurn(id){const i=FURN.find(f=>f.id===id),c=i&&rarity(i)[3];if(!c||S.furn.includes(id)||S.kake<c)return null;S.kake-=c;S.furn.push(id);save();return i}
 // ---- 予定とおしらせ
 const upcoming=()=>S.streams.filter(s=>!s.done).sort((a,b)=>a.at.localeCompare(b.at));
 const nextStream=()=>upcoming().find(s=>new Date(s.at)>new Date());

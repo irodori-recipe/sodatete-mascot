@@ -37,12 +37,12 @@ const vp=path.join(dist,'privacy','index.html');let vh=await readFile(vp,'utf8')
 
 // オフライン用の一覧。ニュースとイベントはいつも新しいものを取りに行くので、版の計算に入れない
 const walk=async d=>(await Promise.all((await readdir(d,{withFileTypes:true})).map(e=>e.isDirectory()?walk(path.join(d,e.name)):path.join(d,e.name)))).flat();
-// img/free（無料デザイン）と vendor（スクショの読み取り）、room3d（3Dのお部屋）は重いので、はじめに全部は入れず、使ったときに端末へ残す
+// img/free（無料デザイン）と vendor（スクショの読み取り）、room3d（3Dのお部屋）、ガチャの家具は重いので、はじめに全部は入れず、使ったときに端末へ残す
 const LIVE=['data/news.js','data/events.js'],SKIP=['sw.js','icons/ogp.png','img/mannequin.psd'];
 const files=(await walk(dist)).map(f=>path.relative(dist,f).split(path.sep).join('/')).sort(),h=createHash('sha256');
 for(const f of files)if(!LIVE.includes(f)&&f!=='sw.js')h.update(f).update(await readFile(path.join(dist,f)));
 h.update(await readFile(path.join(root,'pwa','sw.js')));
-const ver=h.digest('hex').slice(0,12),list=files.filter(f=>!SKIP.includes(f)&&!f.startsWith('img/free/')&&!f.startsWith('vendor/')&&!f.startsWith('room3d/')&&!f.startsWith('guide/')&&!f.startsWith('privacy/')).map(f=>f==='index.html'?'./':f);
+const ver=h.digest('hex').slice(0,12),list=files.filter(f=>!SKIP.includes(f)&&!f.startsWith('img/free/')&&!f.startsWith('vendor/')&&!f.startsWith('room3d/')&&!/^img\/room\/(?!wood-|floor-wood)/.test(f)&&!f.startsWith('guide/')&&!f.startsWith('privacy/')).map(f=>f==='index.html'?'./':f);
 let sw=await readFile(path.join(dist,'sw.js'),'utf8');sw=sw.replace('__VERSION__',ver).replace("'__FILES__'",JSON.stringify(list));await writeFile(path.join(dist,'sw.js'),sw);
 await writeFile(path.join(dist,'.nojekyll'),'');
 let n=0;for(const f of files)n+=(await stat(path.join(dist,f))).size;
