@@ -46,7 +46,7 @@ async function put(name,blob,appProperties){const meta={name,parents:['appDataFo
 // ---- 記録のしるし。毎日のコインや季節の服のように、ひらくだけで変わるものは「進んだ」と数えない
 const stable=o=>Array.isArray(o)?'['+o.map(stable).join()+']':o&&typeof o==='object'?'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+stable(o[k])).join()+'}':JSON.stringify(o)??'null';
 function sign(s){const c=normalize(JSON.parse(JSON.stringify(s))),L=c.ledger;for(const k in L)if(k==='first'||k.startsWith('login:')){c.coins-=k==='first'?100:25;delete L[k]}
-  c.owned=c.owned.filter(id=>!['level','season'].includes(item(id)?.how)).sort();delete c.seen;delete c.draft;if(!c.kake)delete c.kake;if(!c.rsoff.length)delete c.rsoff;if(!c.favs.length)delete c.favs;for(const x of c.bgm)if(!x.img)delete x.img;if(!c.pls.length)delete c.pls;if(!c.plon)delete c.plon;if(!c.shuf)delete c.shuf;if(!c.ytj)delete c.ytj;if(!c.vo)delete c.vo;if(c.voi)delete c.voi;if(c.vol.vo===80)delete c.vol.vo;if(!c.drvf)delete c.drvf;if(!c.rank2)delete c.rank2;const u=new TextEncoder().encode(stable(c));return crc32(u).toString(36)+'-'+u.length}
+  c.owned=c.owned.filter(id=>!['level','season'].includes(item(id)?.how)).sort();delete c.seen;delete c.draft;if(!c.kake)delete c.kake;if(!c.rsoff.length)delete c.rsoff;if(!c.favs.length)delete c.favs;if(!c.room3)delete c.room3;for(const x of c.bgm)if(!x.img)delete x.img;if(!c.pls.length)delete c.pls;if(!c.plon)delete c.plon;if(!c.shuf)delete c.shuf;if(!c.ytj)delete c.ytj;if(!c.vo)delete c.vo;if(c.voi)delete c.voi;if(c.vol.vo===80)delete c.vol.vo;if(!c.drvf)delete c.drvf;if(!c.rank2)delete c.rank2;const u=new TextEncoder().encode(stable(c));return crc32(u).toString(36)+'-'+u.length}
 const dirty=()=>M.sig!==sign(S)||Object.keys(M.ch).length>0;
 
 // ---- 画像などの一覧。前の一覧を覚えておき、変わったものだけ調べ直す
@@ -104,7 +104,7 @@ async function apply(f,{base=M.base&&M.base.at>f.createdTime?{id:M.base.id,creat
   location.reload();await new Promise(()=>{})}
 
 // ---- いつそろえるか
-const idle=()=>!S.ready||(tab==='home'&&!$('.ov')&&$('#studio').hidden&&!BG.on),later=()=>{clearTimeout(timer);timer=setTimeout(()=>sync(),3500);if(st==='ok'&&dirty())set('wait')};
+const idle=()=>!S.ready||(tab==='home'&&!$('.ov')&&$('#studio').hidden&&$('#room3').hidden&&!BG.on),later=()=>{clearTimeout(timer);timer=setTimeout(()=>sync(),3500);if(st==='ok'&&dirty())set('wait')};
 function tell(t){msg=t;const e=$('#sys');if(e)e.textContent=t}
 function set(s,m=''){st=s;msg=m;draw()}
 function draw(){const e=$('#sync');if(e)e.innerHTML=body();const c=$('#syc');if(c)c.innerHTML=card();if(S.ready&&tab==='home'&&!$('.ov')&&$('#studio').hidden){if(shown!==noteIn())render(1)}}

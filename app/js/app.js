@@ -72,7 +72,7 @@ function vHome(){
    :n?`<button class="note${thumbOf(n)?' hasth':''}" data-a="streams">${thumbOf(n)||ic('cal')}<div><small>つぎの配信まで あと${left(n.at)}</small><strong>${esc(n.title)}</strong><small>${fmt(n.at)}</small></div>${ic('next')}</button>`
    :`<button class="note" data-a="addstream">${ic('cal')}<div><strong>つぎの配信を登録しよう</strong><small>準備のタイミングを<span class="nb">${esc(nm())}が</span>お知らせするよ</small></div>${ic('plus')}</button>`;
   return `<div class="home"><div class="room">${room(level())}${window.homeTop?.()||''}<div class="bub" id="bub">${bubIn(say)}</div>
-   <div class="scs l"><button class="sc" data-a="dues">${ic('bell')}おしらせ${d.length?`<span class="badge">${d.length}</span>`:''}</button><button class="sc" data-a="cal">${ic('cal')}予定</button></div>
+   <div class="scs l"><button class="sc" data-a="dues">${ic('bell')}おしらせ${d.length?`<span class="badge">${d.length}</span>`:''}</button><button class="sc" data-a="cal">${ic('cal')}予定</button>${window.room3Btn?.()||''}</div>
    <div class="scs r"><button class="sc" data-a="talk">${ic('chat')}おはなし</button><button class="sc" data-a="closet">${ic('cap')}ガチャ</button></div>
    <button class="stage" data-a="poke" id="stage" aria-label="${esc(nm())}をなでる"><span class="shadow"></span>${mascot({cls:slot()==='late'?'sleepy':''})}</button></div>
    <div class="dock">${window.mvNote?.()||''}${window.syNote?.()||''}${window.homeNow?.()||''}${card}${window.homeTopic?.()||''}<div class="two"><button class="btn pri" data-a="live">${ic('mic')}配信モード</button><button class="btn" data-a="reflect">${ic('pen')}ふりかえり</button></div>${homeWide()}</div></div>`;
@@ -240,8 +240,8 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=Obj
 // ---- ひとりでに動く。ホームでは20秒ごとに話しかける
 let beat=0,poked=0;
 setInterval(()=>{if(document.hidden||!S.ready)return;beat++;
-  for(const d of dueList())if(!seenDue.has(d.id+d.at)){seenDue.add(d.id+d.at);if(tab==='home'&&!$('.ov')&&$('#studio').hidden){render(1);speak(d.line)}else toast(d.name,d.line,'hop2');act($('#stage'),'hop2',1);return}
-  if($('.ov')||!$('#studio').hidden)return;const s=$('#stage')||$('#fit')||$('.guide');act(s,pick(['sway','tilt','walk','stretch','nod','hop2','jump'].filter(m=>s?.id==='stage'||m!=='walk')));
+  for(const d of dueList())if(!seenDue.has(d.id+d.at)){seenDue.add(d.id+d.at);if(tab==='home'&&!$('.ov')&&$('#studio').hidden&&$('#room3').hidden){render(1);speak(d.line)}else toast(d.name,d.line,'hop2');act($('#stage'),'hop2',1);return}
+  if($('.ov')||!$('#studio').hidden||!$('#room3').hidden)return;const s=$('#stage')||$('#fit')||$('.guide');act(s,pick(['sway','tilt','walk','stretch','nod','hop2','jump'].filter(m=>s?.id==='stage'||m!=='walk')));
   if(tab==='home'&&beat%4===0&&Date.now()-poked>8000&&!window.voBusy?.()&&!(Date.now()-window.newsSaid?.(say)?.at<6e4)){speak(chat());window.voSay?.(say,1)}
 },5000);
 let day=dayKey();

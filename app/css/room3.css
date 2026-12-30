@@ -1,0 +1,84 @@
+/* 3Dのお部屋。#room3 の中だけに効く */
+#room3{position:absolute;inset:0;z-index:16;color-scheme:light}#room3[hidden]{display:none}#room3 *{box-sizing:border-box;min-width:0}
+#room3{color:#4a2f1b;font-size:16px;line-height:1.5;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(#fbf1e0 0 50%,#efd2a4 100%)}
+#room3 header{padding:18px 20px 0;text-align:center}
+#room3 h1{font-size:26px;line-height:1.1;margin:0}
+#room3 header p{margin:6px 0 0;font-size:14px}
+#room3 .st{position:relative}
+#room3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px}
+#room3 canvas:active{cursor:grabbing}
+#room3 #r3-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;pointer-events:none}
+#room3 #r3-msg[hidden]{display:none}
+#room3 footer{padding:10px 12px 18px;display:grid;gap:10px;justify-items:center}
+#room3 .g{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+#room3 .w{gap:8px 18px}
+#room3 .g span{font-size:14px;margin-right:4px}
+#room3 button{font:inherit;font-weight:700;color:#4a2f1b;background:#fffaf1;border:2px solid #b98352;border-radius:22px;min-height:44px;min-width:58px;padding:0 12px;cursor:pointer}
+#room3 button[aria-pressed=true]{background:#5b3a20;border-color:#5b3a20;color:#fff}
+#room3 button:focus-visible{outline:3px solid #4b8a2a;outline-offset:2px}
+@media(max-width:400px){#room3 button{padding:0 9px;min-width:54px;font-size:15px}
+}
+@media(max-height:560px){#room3 header p{display:none}
+#room3 header{padding-top:8px}
+#room3 footer{grid-auto-flow:column;padding-bottom:10px}
+}
+#room3.eve{background:linear-gradient(#f6d3b4 0 50%,#e3a477 100%)}
+#room3.night{color:#fff3df;background:linear-gradient(#23273a 0 50%,#171a28 100%)}
+#room3.night button{color:#fff3df;background:#363c56;border-color:#8f8a9c}
+#room3.night button[aria-pressed=true]{background:#ffd89a;border-color:#ffd89a;color:#3a2410}
+#room3.night button:focus-visible{outline-color:#9fdc76}
+@media(min-width:760px){#room3 footer{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:center}
+}
+#room3 .tip{margin:0;font-size:14px}
+#room3 .acts{gap:6px}
+#room3 .acts button{min-width:0;padding:0 11px;font-size:14px}
+#room3 footer{gap:8px;padding:6px 10px 14px}
+#room3 #r3-say{font-weight:700;font-size:15px}
+#room3 #r3-auto{border-style:dashed}
+@media(min-width:760px){#room3 .tip{width:100%;text-align:center}
+}
+@media(max-width:400px){#room3 .w .g button{min-width:48px;padding:0 9px}
+#room3 .w{gap:6px 12px;flex-wrap:nowrap}
+#room3 .acts button{padding:0 9px}
+}
+#room3 [hidden]{display:none!important}
+#room3 .tools,#room3 #r3-bag,#room3.edit .acts,#room3.edit .w{display:none}
+#room3.edit .tools{display:flex}
+#room3.edit #r3-bag{display:flex;flex-wrap:nowrap;justify-content:safe center;max-width:100%;height:46px;overflow-x:auto;gap:6px}
+#room3 #r3-bag>*{flex:none}
+#room3.edit .tools{flex-wrap:nowrap;gap:5px}
+#room3.edit .tip{min-height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#room3 button:disabled{opacity:.45;cursor:default}
+#room3 #r3-edit,#room3 #r3-done{background:#4b7d2c;border-color:#4b7d2c;color:#fff}
+#room3.night #r3-edit,#room3.night #r3-done{background:#4b7d2c;border-color:#7fb35c;color:#fff}
+#room3 #r3-pop{display:none}
+#room3.edit #r3-pop{display:flex;height:46px;align-items:center;gap:6px}
+#room3 #r3-pop b{margin-right:6px;font-size:16px}
+@media(max-width:380px){#room3.edit .tools button{padding:0 7px;font-size:14px;min-width:0}
+}
+#room3 #r3-edit{position:absolute;right:12px;top:10px;z-index:2}
+#room3.edit #r3-edit{display:none}
+#room3.morn{background:linear-gradient(#eaf1f8 0 50%,#f6d9b8 100%)}
+#room3 #r3-look{position:absolute;left:12px;top:10px;z-index:2}
+#room3.edit #r3-look{display:none}
+#room3 #r3-back,#room3 #r3-hint{display:none}
+#room3.gaze header,#room3.gaze footer,#room3.gaze #r3-look,#room3.gaze #r3-edit{display:none}
+#room3.gaze{grid-template-rows:minmax(0,1fr)}
+#room3.gaze #r3-back{display:block;position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));translate:-50% 0;opacity:0;pointer-events:none;transition:opacity .4s;min-width:120px}
+#room3.gaze #r3-back.on,#room3.gaze #r3-back:focus-visible{opacity:1;pointer-events:auto}
+#room3.gaze #r3-hint{display:block;position:absolute;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));margin:0;text-align:center;font-weight:700;font-size:14px;text-shadow:0 0 8px #fff8,0 0 3px #fff8;pointer-events:none}
+#room3.night.gaze #r3-hint{text-shadow:0 0 8px #0008}
+@media(max-width:400px){#room3 .w .g{gap:4px}
+#room3 .w{gap:6px 8px}
+#room3 .w .g button{min-width:44px;padding:0 7px}
+}
+@media(prefers-reduced-motion:reduce){#room3 #r3-back{transition:none}
+}
+#room3 header{position:relative;padding:max(14px,var(--top)) 92px 0}#room3 h1{font-size:21px;line-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#room3 header p{margin:0 -80px}
+#room3 #r3-home{position:absolute;left:12px;top:max(14px,var(--top));padding:0 12px;min-width:0;font-size:14px}#room3.edit #r3-home{visibility:hidden}
+#room3 footer{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+#app.r3 #view,#app.r3 #hud,#app.r3 #nav,#app.r3 #mini{visibility:hidden}
+@media(max-height:560px){#room3 header{padding-top:4px}#room3 #r3-home{top:4px}}
+#room3 .r3w{grid-row:1/-1;place-self:center;font-weight:700}
+@media(max-height:680px){.scs:has([data-a=room3]){gap:7px}}
+#room3 canvas{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),#0000);mask-image:linear-gradient(#000 calc(100% - 36px),#0000)}

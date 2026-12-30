@@ -1,0 +1,182 @@
+// めめの暮らし。家具のところまで歩いて（ぶつからない道を探す）、家具ごとの動きをする
+import {Vector3,Quaternion,Euler,Box3,Group,Sprite,SpriteMaterial} from 'three';
+import {SEAT} from './room.js';
+import {TALL} from './pose.js';
+import {texOf} from './real.js';
+import {FLAT,WALL} from './plan.js';
+const {sin,cos,abs,min,max,PI,hypot,atan2,floor,exp}=Math;
+const mix=(a,b,k)=>a+(b-a)*k,ease=t=>{t=max(0,min(1,t));return t*t*(3-2*t)},turn=(a,b)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d};
+const win=(t,a,b,w=.5)=>ease((t-a)/w)*(1-ease((t-b)/w)); // a〜bの間だけ1
+
+// ar＝もようがえ（arrange.js）。家具の今の場所は、いつも ar から読む
+export function life(M,rm,FT,o,ar){
+  const H=1.32,S=H/TALL,{W,D,me}=o.size,it=rm.it,B=M.B,g=M.g;
+  const at=(k,x=0,y=0,z=0)=>{it[k].updateMatrixWorld(true);return new Vector3(x,y,z).applyMatrix4(it[k].matrixWorld)};
+  g.scale.setScalar(S);
+  // ---- 手に持つ物 ----
+  const hold=rm.hand;for(const k in hold){hold[k].scale.setScalar(1/S);hold[k].visible=false;B.chest.add(hold[k])}
+  const put=(k,x,y,z,rx=0,ry=0,rz=0)=>{hold[k].visible=true;hold[k].position.set(x,y-.80,z);hold[k].rotation.set(rx,ry,rz)};
+  // ---- ふわっと出る印（♪ ♥ Z しずく 湯気）----
+  const pics={};
+  const pic=(k,f)=>pics[k]??=(()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');f(x);return texOf(c)})();
+  const text=(s,c)=>x=>{x.font='700 74px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.strokeStyle='#fffaf0';x.lineWidth=12;x.strokeText(s,48,52);x.fillStyle=c;x.fillText(s,48,52)};
+  const heart=x=>{x.beginPath();x.moveTo(48,82);x.bezierCurveTo(-6,44,18,6,48,32);x.bezierCurveTo(78,6,102,44,48,82);x.lineJoin='round';x.strokeStyle='#fffaf0';x.lineWidth=10;x.stroke();x.fillStyle='#ef8296';x.fill()};
+  const soft=c=>x=>{const q=x.createRadialGradient(48,48,0,48,48,46);q.addColorStop(0,`rgba(${c},.9)`);q.addColorStop(1,`rgba(${c},0)`);x.fillStyle=q;x.fillRect(0,0,96,96)};
+  const KIND={note:[()=>pic('note',text('♪','#d9785a')),.24,1.6],zz:[()=>pic('zz',text('z','#7f8fc4')),.22,2.6],heart:[()=>pic('heart',heart),.22,1.5],drop:[()=>pic('drop',soft('150,205,235')),.055,.55],steam:[()=>pic('steam',soft('255,255,255')),.16,1.8]};
+  const pool=Array.from({length:14},()=>{const s=new Sprite(new SpriteMaterial({transparent:true,depthWrite:false,toneMapped:false}));s.visible=false;s.renderOrder=5;rm.g.add(s);return{s,t:9,n:1}});
+  const pop=(kind,p,v)=>{const q=pool.find(e=>!e.s.visible);if(!q)return;const[f,z,n]=KIND[kind];q.s.material.map=f();q.s.material.needsUpdate=true;q.s.scale.setScalar(z);q.z=z;q.s.position.copy(p);q.v=v;q.t=0;q.n=n;q.kind=kind;q.s.visible=true};
+  const flyers=dt=>{for(const q of pool)if(q.s.visible){q.t+=dt;const u=q.t/q.n;if(u>=1){q.s.visible=false;continue}
+    q.s.position.x+=q.v[0]*dt;q.s.position.y+=q.v[1]*dt;q.s.position.z+=q.v[2]*dt;if(q.kind==='drop')q.v[1]-=3.4*dt;else q.s.scale.setScalar(q.z*(.6+.5*ease(u*3)));q.s.material.opacity=(q.kind==='steam'?.38:1)*min(1,u*6)*(1-ease((u-.6)/.4))}};
+  const every=(t,dt,n,off=0)=>floor((t+off)/n)!==floor((t-dt+off)/n);
+  const top=(x=0,y=2.5,z=0)=>new Vector3(x,y,z).multiplyScalar(S).applyAxisAngle(new Vector3(0,1,0),g.rotation.y).add(g.position);
+  // ---- 道さがし ----
+  let foot=new Vector3; // めめが床に立っていた最後の所
+  const C=.12,nx=Math.ceil(W/C),nz=Math.ceil(D/C),block=new Uint8Array(nx*nz),box=new Box3,bx={};
+  const X=i=>-W/2+(i+.5)*C,Z=j=>-D/2+(j+.5)*C,I=x=>max(0,min(nx-1,floor((x+W/2)/C))),J=z=>max(0,min(nz-1,floor((z+D/2)/C)));
+  const solid=[];
+  function survey(){
+    solid.length=0;rm.g.updateMatrixWorld(true);for(const k in bx)delete bx[k];
+    for(const k in it){if(!ar.has(k))continue;bx[k]=ar.pl.box[k].clone().applyMatrix4(it[k].matrixWorld);
+      if(k==='snack'||FLAT[k]||WALL[k])continue;const q=it[k].position;solid.push({k,p:[q.x,q.y,q.z,it[k].rotation.y],m:bx[k].max.y>.55?.36:.25})}
+    for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)block[j*nx+i]=room(X(i),Z(j))<0?1:0;
+  }
+  // いちばん近い物までの、あき（マイナスならぶつかる）
+  function room(x,z){let d=min(x+W/2-.36,W/2-.28-x,z+D/2-.36,D/2-.26-z);for(const s of solid)d=min(d,ar.pl.gap(s.k,s.p,x,z)-s.m);return d}
+  // 今いる所から歩いて行けるマス
+  const flood=(x,z)=>{const [a,b]=snap(x,z),f=new Uint8Array(nx*nz),q=[J(b)*nx+I(a)];f[q[0]]=1;while(q.length){const n=q.pop(),i=n%nx,j=floor(n/nx);for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){const p=i+u,r=j+v,m=r*nx+p;if(p<0||r<0||p>=nx||r>=nz||f[m]||block[m]===1)continue;f[m]=1;q.push(m)}}return f};
+  // 立つ場所の候補から、歩いて行ける所をえらぶ。far＝どのくらいずれてもいいか
+  const choose=(list,far=.45,F=flood(foot.x,foot.z))=>{let b=null,s=1e9;list.forEach((c,n)=>{const i=I(c.x),j=J(c.z),ok=room(c.x,c.z)>=0&&[[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([u,v])=>F[(j+v)*nx+i+u]);if(ok){if(n*.05<s){s=n*.05;b=c.clone();b.r=c.r}return}
+      for(let v=-5;v<=5;v++)for(let u=-5;u<=5;u++){const p=i+u,r=j+v;if(p<0||r<0||p>=nx||r>=nz||!F[r*nx+p])continue;const d=hypot(X(p)-c.x,Z(r)-c.z),e=d*2+n*.05;if(d<=far&&e<s){s=e;b=new Vector3(X(p),0,Z(r));b.r=c.r}}});return b};
+  const snap=(x,z)=>{let b=null,q=1e9;for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)if(!block[j*nx+i]){const d=hypot(X(i)-x,Z(j)-z);if(d<q){q=d;b=[X(i),Z(j)]}}return room(x,z)>=0||!b?[x,z]:b};
+  const clear=(a,b)=>{const n=Math.ceil(hypot(b[0]-a[0],b[1]-a[1])/.05);for(let i=1;i<n;i++)if(room(mix(a[0],b[0],i/n),mix(a[1],b[1],i/n))<-.015)return false;return true};
+  function path(a,b){
+    a=snap(...a);b=snap(...b);if(clear(a,b))return[a,b];
+    const cost=new Float32Array(nx*nz).fill(1e9),from=new Int32Array(nx*nz).fill(-1),s=J(a[1])*nx+I(a[0]),e=J(b[1])*nx+I(b[0]),open=new Set([s]);cost[s]=0;block[s]&&(block[s]=2);
+    const h=n=>hypot(n%nx-e%nx,floor(n/nx)-floor(e/nx));
+    while(open.size){let c=-1,q=1e9;for(const n of open){const f=cost[n]+h(n);if(f<q){q=f;c=n}}if(c===e)break;open.delete(c);const i=c%nx,j=floor(c/nx);
+      for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){if(!u&&!v)continue;const p=i+u,r=j+v;if(p<0||r<0||p>=nx||r>=nz)continue;const n=r*nx+p;if(block[n]===1&&n!==e)continue;if(u&&v&&(block[j*nx+p]===1||block[r*nx+i]===1))continue;const w=cost[c]+hypot(u,v);if(w<cost[n]){cost[n]=w;from[n]=c;open.add(n)}}}
+    if(block[s]===2)block[s]=1;if(from[e]<0)return null;
+    const L=[b];for(let n=from[e];n>=0&&n!==s;n=from[n])L.unshift([X(n%nx),Z(floor(n/nx))]);L.unshift(a);
+    const out=[L[0]];for(let i=0;i<L.length-1;){let j=L.length-1;while(j>i+1&&!clear(L[i],L[j]))j--;out.push(L[j]);i=j}return out;
+  }
+  const on=(k,x,z)=>ar.has(k)&&ar.pl.over(k,ar.P[k],x,z),ground=(x,z)=>on('nook',x,z)?ar.P.nook[1]+.023:on('rug',x,z)?.031:0;
+
+  // ---- 体の動き ----
+  // 腕は「手をどっちへ向けるか」[外, 上, 前] で決める
+  const REST=[.298,-.313,.03],q0=new Quaternion,e0=new Euler,d0=[1,-1].map(s=>new Vector3(REST[0]*s,REST[1],REST[2]).normalize()),v0=new Vector3;
+  let still=1;
+  const wear=(p,k)=>{for(const n of['hip','chest','head','legL','legR'])B[n].quaternion.slerp(q0.setFromEuler(e0.set(...(p[n]??[0,0,0]))),k);
+    [['armL',1],['armR',-1]].forEach(([n,s],i)=>{const a=p[n]??REST;B[n].quaternion.slerp(q0.setFromUnitVectors(d0[i],v0.set(a[0]*s,a[1],a[2]).normalize()),k)});};
+  const SITLEG=(t,w=.12)=>({legL:[-1.42+sin(t*2.2)*w,.16,0],legR:[-1.42-sin(t*2.2)*w,-.16,0]});
+  const seatY=h=>h-.25*S;
+  const facing=L=>L.map((c,i)=>[abs(turn(cam,c.r))+i*.01,c]).sort((a,b)=>a[0]-b[0]).map(c=>c[1]); // 顔が見える向きを先に
+  const cam=PI/4; // お部屋を見ている人のほう
+  const A={
+    sofa:{say:()=>o.night===1?'ソファでうとうとしています':'ソファでひとやすみ中です',dur:14,az:.42,
+      spot:()=>({near:[at('sofa',0,0,1.0),at('sofa',-.5,0,1.0),at('sofa',.5,0,1.0),at('sofa',0,0,.86),at('sofa',-.6,0,.86),at('sofa',.6,0,.86)],seat:at('sofa',0,seatY(SEAT),.19),r:it.sofa.rotation.y+.12}),
+      pose(t,dt){const n=o.night===1&&t>1.5;if(n){shut=1;if(every(t,dt,1.7))pop('zz',top(.45,2.35,.35),[.10,.26,.05])}
+        return n?{...SITLEG(0,0),armL:[.30,-.30,.18],armR:[.30,-.30,.18],head:[.24+sin(t*1.1)*.06,.10,.16+sin(t*.55)*.03],chest:[.05,0,.03]}:{...SITLEG(t,.17),armL:[.34,-.28,.12],armR:[.34,-.28,.12],head:[-.03,sin(t*.6)*.30,sin(t*1.1)*.07],chest:[0,0,sin(t*1.1)*.03]}}},
+    tea:{say:()=>'お茶を飲んでいます',dur:16,az:.10,
+      // テーブルのそばのいすに座る。なければ、テーブルの横に立って飲む
+      spot(){const b=it.table.position,near=facing(['stool2','stool','chair'].filter(k=>ar.has(k)&&hypot(it[k].position.x-b.x,it[k].position.z-b.z)<1.3).map(k=>{const s=it[k].position,r=atan2(b.x-s.x,b.z-s.z);return{seat:new Vector3(s.x,s.y+seatY(k==='chair'?.51:.44),s.z),r,near:[-PI/2,PI/2,-2.2,2.2,PI,-1.2,1.2].map(a=>new Vector3(s.x+sin(r+a)*.70,0,s.z+cos(r+a)*.70))}})).find(c=>choose(c.near,.3));
+        if(near)return near;return{r:0,near:facing([.8,-.8,2.4,-2.4,0,PI,1.6,-1.6].map(a=>{const v=new Vector3(b.x+sin(a)*1.0,0,b.z+cos(a)*1.0);v.r=a+PI;return v}))}},
+      on(){it.snack.userData.cup.visible=false},off(){it.snack.userData.cup.visible=true;hold.cup.visible=false},
+      pose(t,dt){const c=t%5.2,u=win(c,1.6,3.3,.6),y=mix(1.04,1.34,u);put('cup',0,y,mix(.70,.80,u),-.42*win(c,2.1,3.2,.35),PI);if(u<.2&&every(t,dt,.9))pop('steam',top(0,1.35,.72),[.01,.16,0]);
+        const j=win(c,3.9,4.8,.3);return{...(sp.seat?SITLEG(t,.08):{}),armL:[-.12,mix(-.12,.13,u),.42],armR:[-.12,mix(-.12,.13,u),.42],head:[mix(.10,-.10,win(c,2.1,3.2,.35)),0,j*.13*sin(t*7)],chest:[-.02,0,0]}}},
+    desk:{say:()=>'配信をがんばっています',dur:20,az:.30,
+      // いすが机に入っていれば座る。なければ、立ったまま配信
+      spot(){const d=ar.P.desk,c=it.chair.position,u=(c.x-d[0])*cos(d[3])-(c.z-d[2])*sin(d[3]),v=(c.x-d[0])*sin(d[3])+(c.z-d[2])*cos(d[3]);
+        if(ar.has('chair')&&abs(u)<.3&&v<.85&&v>.4){const s={near:[at('chair',-.72,0,.22),at('chair',.72,0,.22),at('chair',0,0,.74)],seat:at('chair',0,seatY(.51),0),r:d[3]+PI};if(choose(s.near))return s}return{near:[at('desk',-.05,0,.76)],r:d[3]+PI}},
+      on(){this.sit=!!sp.seat;this.b=it.chair.rotation.y;it.desk.userData.live2(.75)},off(){if(this.sit)it.chair.rotation.y=this.b;it.desk.userData.live2(o.night?.5:.25)},
+      // 作業して、ときどきいすごとくるっとふり向いて手をふる
+      pose(t,dt){const c=t%10,w=win(c,5.4,8.7,.8),a=w*2.2;if(this.sit)it.chair.rotation.y=this.b+a;const L=this.sit?SITLEG(t,.05):{},k=sin(t*13),l=sin(t*13+2);if(w>.95&&every(t,dt,1.1))pop('note',top(-.5,2.6,0),[-.05,.25,.05]);
+        return w>.05?{turn:a,...L,armL:[.42,.10+sin(t*9)*.10,.10],armR:[.30,-.28,.16],head:[-.04,0,sin(t*4.5)*.08]}:{turn:a,...L,armL:[-.02,-.10+k*.05,.42],armR:[-.02,-.10+l*.05,.42],head:[.05,sin(t*.8)*.10,sin(t*1.7)*.04],chest:[.08,0,0]}}},
+    nook:{say:()=>'絵本を読んでいます',dur:18,az:.62,
+      spot:()=>({near:[at('nook',-.42,0,-.80),at('nook',-.24,0,.86),at('nook',-1.05,0,0)],seat:at('nook',-.24,seatY(.21),-.04),r:it.nook.rotation.y+.55}),
+      on(){it.nook.userData.book.visible=false},off(){it.nook.userData.book.visible=true;hold.book.visible=false},
+      pose(t){const c=t%4.4,p=ease((c-3.5)/.8);put('book',0,1.0,.74,.55);hold.book.userData.page.rotation.z=mix(.22,PI-.22,p);
+        return{...SITLEG(t,.05),armL:[-.02,-.10,.42],armR:[-.02,-.10+win(c,3.4,4.1,.25)*.10,.42],head:[.20,mix(-.12,.12,ease(c/3.4))*(1-p),0],chest:[.03,0,0]}}},
+    flowers:{say:()=>'お花に水をあげています',dur:13,az:.45,
+      spot:()=>({r:0,near:facing([[-.05,-.66,0],[.05,.66,PI],[-.95,0,PI/2],[.95,0,-PI/2]].map(([x,z,r])=>{const v=at('flowers',x,0,z).setY(0);v.r=it.flowers.rotation.y+r;return v}))}),off(){hold.can.visible=false},
+      pose(t,dt){const c=t%6,w=win(c,.9,4.6,.5),sw=sin(t*1.3)*.30;put('can',.20,1.08,.66,mix(-.05,.62,w));if(w>.9&&every(t,dt,.07)){hold.can.updateMatrixWorld(true);const p=new Vector3(...hold.can.userData.tip).applyMatrix4(hold.can.matrixWorld);const r=g.rotation.y;pop('drop',p,[sin(r)*.42+(Math.random()-.5)*.12,-.1,cos(r)*.42+(Math.random()-.5)*.12])}
+        return{turn:sw*w,armL:[-.10,-.02,.42],armR:[-.18,-.04,.42],head:[.20,0,sin(t*1.3)*.06],chest:[.07*w,0,0]}}},
+    trophy:{say:()=>'トロフィーを見て、よろこんでいます',dur:13,az:.60,
+      spot:()=>({near:[1.18,1.5,.85].flatMap(z=>[-.05,-.5,.5].map(x=>at('trophy',x,0,z).setY(0))),r:it.trophy.rotation.y+PI}),
+      pose(t,dt){const c=t%6.5,w=win(c,2.6,5.9,.5),j=w>.9?abs(sin(t*6)):0;if(w>.95&&every(t,dt,.55))pop('heart',top((Math.random()-.5)*1.6,2.4,.2),[(Math.random()-.5)*.2,.35,.05]);
+        return{turn:turn(sp.r,cam)*w,lift:j*.13,armL:[.42,mix(-.28,.13,w),.12],armR:[.42,mix(-.28,.13,w),.12],head:[mix(-.34,-.04,w),0,w*sin(t*6)*.06]}}},
+    stars:{say:()=>'お星さまと遊んでいます',dur:14,az:.80,
+      spot:()=>({near:[[.25,1.3],[-.25,1.3],[0,1.7],[.6,1.2],[-.6,1.2]].map(([x,z])=>at('mobile',x,0,z).setY(0)),r:it.mobile.rotation.y+PI-.55}),off(){it.mobile.userData.wind=0},
+      pose(t,dt){const c=t%5,h=win(c,2.5,4.6,.45),j=win(c,1.5,1.75,.25),u=win(c,1.2,2.2,.3),m=it.mobile.userData;m.wind=mix(m.wind,c>1.7&&c<2.1?1:0,1-exp(-dt*(c>1.7&&c<2.1?12:1.1)));
+        if(h>.9&&every(t,dt,.9))pop('note',top(.6,2.5,0),[.06,.28,.04]);return{turn:turn(sp.r,cam)*h,lift:j*.24,armL:[.38,mix(-.24,.12,max(u,h)),.26],armR:[.38,mix(-.24,.12,max(u,h)),.26],head:[-.36*(1-h),sin(t*.9)*.12*(1-h),sin(t*3)*.10*h],legL:[j*.4,0,.1*j],legR:[j*.4,0,-.1*j]}}},
+    shelf:{say:()=>'本をえらんでいます',dur:14,az:.85,
+      spot:()=>({near:[at('shelf',.05,0,.95),at('shelf',-.3,0,.95),at('shelf',.4,0,.95)],r:it.shelf.rotation.y+PI}),off(){hold.book.visible=false},
+      pose(t){const w=ease((t-5)/.8);if(w>.4){put('book',0,1.02,.74,.55);hold.book.userData.page.rotation.z=mix(.22,PI-.22,ease(((t%3.6)-2.7)/.8))}
+        return w<.5?{turn:turn(sp.r,cam)*w,head:[sin(t*1.2)*.26-.05,sin(t*.8)*.25,0],armL:[.30,-.30,.1],armR:[.02,mix(-.3,.10,win(t,2.6,4.7,.5)),.42]}
+          :{turn:turn(sp.r,cam)*w,armL:[-.02,-.10,.42],armR:[-.02,-.10,.42],head:[.20,sin(t*1.1)*.10,sin(t*2)*.03]}}},
+    dance:{say:()=>'ごきげんにおどっています',dur:14,az:cam,
+      spot:()=>({near:ar.has('rug')?[[0,0],[.6,0],[-.6,0],[0,.5],[0,-.5]].map(([x,z])=>at('rug',x,0,z).setY(0)):[new Vector3(0,0,.4),new Vector3(0,0,1.2),g.position.clone().setY(0)],r:cam}),
+      pose(t,dt){const b=t*5.2,s=sin(b),c=t%7,sp=ease((c-5.4)/1.1);if(every(t,dt,.8))pop('note',top(s>0?.8:-.8,2.3,.2),[s*.12,.32,0]);
+        return{turn:sp*2*PI,live:c>5.4&&c<6.6,side:s*.10,lift:abs(cos(b))*.055,hip:[0,0,s*.10],chest:[0,s*.16,-s*.13],head:[0,0,s*.13],armL:[.42,s*.22-.05,.12],armR:[.42,-s*.22-.05,.12],legL:[max(0,s)*-.35,0,0],legR:[max(0,-s)*-.35,0,0]}}},
+    // 窓：朝はのび、昼と夕方は外をながめる、夜はお月さま
+    sun:{say:()=>o.morn?'朝日をあびて、のびをしています':o.night===1?'お月さまをながめています':'窓の外をながめています',dur:14,az:.60,
+      spot:()=>({near:[1.5,1.9,1.05,2.3].flatMap(z=>[.2,-.5,.8].map(x=>at('window',x,0,z).setY(0))),r:it.window.rotation.y+PI}),
+      pose(t,dt){const c=t%7.5,w=win(c,o.morn?1.6:3.6,6.4,.7),u=o.morn?win(c,2.6,5.4,.6):0,s=sin(t*1.5);if(u>.6)shut=1;if(!o.morn&&w>.95&&every(t,dt,1.6))pop(o.night===1?'heart':'note',top(.6,2.5,0),[.05,.28,.04]);
+        return{turn:turn(sp.r,cam)*w,lift:u*.045,side:s*.02*u,armL:[mix(.30,.36,u),mix(-.30,.27,u)+s*.015*u,mix(.05,-.04,u)],armR:[mix(.30,.36,u),mix(-.30,.27,u)-s*.015*u,mix(.05,-.04,u)],head:[mix(-.24*(1-w),-.20,u),0,s*.05],chest:[-.07*u,0,s*.05*u]}}},
+    rest:{say:()=>'お部屋でのんびりしています',dur:5,az:cam,spot:()=>({near:[g.position.clone().setY(0)],r:cam}),
+      // もようがえ中は、動いている家具を目で追う
+      pose:t=>o.watch?{turn:turn(cam,atan2(o.watch.x-g.position.x,o.watch.z-g.position.z)),head:[max(-.3,min(.18,(.7-o.watch.y)*.22)),0,sin(t*2.2)*.05],armL:REST,armR:REST}:({head:[0,sin(t*.9)*.22,sin(t*1.3)*.05],armL:[.298,-.313,.03],armR:[.298,-.313,.03]})},
+  };
+  // ---- 進み方：walk 歩く → hop 乗る → do する → down おりる ----
+  const NEED={sofa:'sofa',tea:'table',desk:'desk',nook:'nook',flowers:'flowers',trophy:'trophy',stars:'mobile',shelf:'shelf',sun:'window'};
+  let act='rest',ph='do',t=0,wt=0,line=[],sp={near:g.position,r:cam},shut=0,hop=null,next=null,hi=0,face=cam,blink=2,extra=0,bake=1;
+  g.position.set(me[0],0,me[1]);g.rotation.y=cam;foot=g.position.clone();survey();{const[x,z]=snap(...me);g.position.set(x,0,z);foot.copy(g.position)}sp={near:g.position.clone(),r:cam};
+  const log=[];
+  // 行き先を決める。行けない時は null
+  const find=(name,goal)=>{if(NEED[name]&&!ar.has(NEED[name]))return null;const c=goal?{near:[goal],r:cam}:A[name].spot(),n=choose(c.near,name==='rest'||name==='dance'?9:.45);return n&&{...c,near:n.setY(0),r:n.r??c.r}};
+  const calmDown=()=>{act='rest';sp={near:g.position.clone().setY(0),r:cam};ph='do';t=0;bake=1};
+  const begin=(name,goal)=>{foot.copy(g.position);const f=find(name,goal),p=f&&path([g.position.x,g.position.z],[f.near.x,f.near.z]);if(!p){log.push('道なし '+name);calmDown();o.say?.(A.rest.say(),act,ph);return}act=name;sp=f;line=p.slice(1);if(!sp.seat)sp.near=new Vector3(p.at(-1)[0],0,p.at(-1)[1]);ph='walk';t=0;bake=1;o.say?.('とことこ歩いています',act,ph)};
+  const go=(name,goal)=>{if(ph==='hop'||ph==='down'){next=[name,goal];return true}
+    if(!find(name,goal)){o.say?.('そこまで行けないみたいです',act,ph);return false}
+    if(ph==='do'){A[act].off?.();if(sp.seat){const b=sp.near,q=snap(b.x,b.z);hop={a:g.position.clone(),b:new Vector3(q[0],ground(...q),q[1]),r0:g.rotation.y,r1:atan2(q[0]-g.position.x,q[1]-g.position.z)};ph='down';t=0;bake=1;next=[name,goal];o.say?.('よいしょ',act,ph);return true}}
+    begin(name,goal);return true};
+  // 家具が来たら、ぴょんとよける
+  const dodge=()=>{if(ph==='hop'||ph==='down'||ph==='do'&&sp.seat||room(g.position.x,g.position.z)>-.06)return false;const q=snap(g.position.x,g.position.z);if(hypot(q[0]-g.position.x,q[1]-g.position.z)<.03)return false;if(ph==='do')A[act].off?.();hop={a:g.position.clone(),b:new Vector3(q[0],ground(...q),q[1]),r0:g.rotation.y,r1:g.rotation.y};ph='down';t=0;bake=1;next=['rest'];o.say?.('おっとっと',act,ph);return true};
+  const poke=()=>{if(!hi)hi=2.2;pop('heart',top(0,2.7,.2),[0,.3,.05])};
+  function start(){ph='do';t=0;bake=1;A[act].on?.();o.say?.(A[act].say(),act,ph)}
+  function step(dt){
+    t+=dt;shut=0;const air=ph==='hop'||ph==='down';let p={},k=1-exp(-dt*11),y=ground(g.position.x,g.position.z),lift=0,moved=false;
+    if(ph!=='hop'&&!(ph==='do'&&sp.seat)&&!air)foot.copy(g.position);
+    if(ph==='walk'){
+      wt+=dt;moved=true;let left=.92*dt;
+      while(left>0&&line.length){const[x,z]=line[0],dx=x-g.position.x,dz=z-g.position.z,d=hypot(dx,dz);if(d>1e-4)face=atan2(dx,dz);if(d<=left){g.position.x=x;g.position.z=z;left-=d;line.shift()}else{const slow=max(.35,cos(turn(g.rotation.y,face)));g.position.x+=dx/d*left*slow;g.position.z+=dz/d*left*slow;left=0}}
+      g.rotation.y+=turn(g.rotation.y,face)*(1-exp(-dt*9));
+      const w=wt*11.5,s=sin(w);lift=abs(cos(w))*.028;p={legL:[s*.55,0,0],legR:[-s*.55,0,0],armL:[.32,-.28,-s*.20],armR:[.32,-.28,s*.20],hip:[0,0,s*.045],head:[.02,0,-s*.05],chest:[.04,0,0]};
+      if(!line.length){if(sp.seat){hop={a:g.position.clone(),b:sp.seat,r0:g.rotation.y,r1:sp.r};ph='hop';t=0}else start()}
+    }else if(ph==='hop'||ph==='down'){
+      moved=true;const u=min(1,t/.62),e=ease(u);g.position.lerpVectors(hop.a,hop.b,e);y=g.position.y;lift=sin(PI*u)*.26;g.rotation.y=hop.r0+turn(hop.r0,hop.r1)*e;
+      const sit=ph==='hop'?ease((u-.35)/.6):1-ease(u/.6);p={legL:[-1.42*sit,.1,0],legR:[-1.42*sit,-.1,0],armL:[.42,.02,.12],armR:[.42,.02,.12]};
+      if(u>=1){if(ph==='hop'){start();if(next){const n=next;next=null;go(...n)}}else{const n=next??['rest'];next=null;begin(...n)}}
+    }else{
+      const a=A[act];p=a.pose.call(a,t,dt)??{};if(sp.seat)y=sp.seat.y;lift=p.lift??0;
+      g.rotation.y+=turn(g.rotation.y,sp.r+(p.turn??0))*(1-exp(-dt*(p.live?30:10)));
+      const sd=p.side??0;g.position.x=(sp.seat??sp.near).x+cos(sp.r)*sd;g.position.z=(sp.seat??sp.near).z-sin(sp.r)*sd;
+      if(o.auto&&t>a.dur&&!next)go(pick());
+    }
+    if(hi>0){hi=max(0,hi-dt);if(ph==='do'&&!['cup','book','can'].some(n=>hold[n].visible)){p={...p,armL:[.42,.10+sin(t*11)*.11,.12]};if(!sp.seat)lift+=abs(sin(hi*7))*.10*min(1,hi)}}
+    g.position.y=mix(g.position.y-extra,y,air?1:k);extra=lift;g.position.y+=lift;
+    wear(p,k);
+    still+=dt;const br=sin(still*1.9);B.chest.scale.set(1+br*.008,1+br*.010,1+br*.014);B.head.scale.set(1/(1+br*.008),1/(1+br*.010),1/(1+br*.014));
+    M.sprout.rotation.set(sin(still*1.3)*.05-lift*.6,0,sin(still*1.7+.6)*.08+(ph==='walk'?sin(wt*11.5)*.14:0));
+    blink-=dt;if(blink<-.16)blink=2+Math.random()*3.2;const c=shut?.10:blink<0?max(.09,abs(blink+.08)/.08):1;M.eyes.forEach(e=>{e.scale.y+=(.098*c-e.scale.y)*(shut?k:1)});
+    // 足もとのかげ
+    const gy=sp.seat&&ph==='do'?sp.seat.y+.25*S:ground(g.position.x,g.position.z);FT.position.set(g.position.x,gy+.007,g.position.z);FT.rotation.z=g.rotation.y;FT.scale.setScalar(S*1.25*(1-min(.5,lift*1.6)));FT.visible=!(ph==='hop'||ph==='down');
+    flyers(dt);
+    const bk=bake;bake=0;return{moved:moved||lift>.01||!!p.turn||!!p.side,bake:bk&&(ph==='do'?'with':'without')};
+  }
+  const bag={morn:{sun:6,tea:4,flowers:4,desk:1,nook:1,shelf:2,dance:2},day:{sun:1,sofa:2,tea:3,desk:3,nook:2,flowers:3,trophy:2,stars:2,shelf:2,dance:2},eve:{sun:2,sofa:3,tea:3,desk:2,nook:3,flowers:1,trophy:1,stars:2,shelf:2,dance:2},night:{sun:2,sofa:6,tea:2,desk:3,nook:3,stars:2,shelf:1}};
+  const pick=()=>{const b={...bag[o.morn?'morn':o.night===1?'night':o.night?'eve':'day']};delete b[act];for(const k in b)if(!find(k))delete b[k];let r=Math.random()*Object.values(b).reduce((a,v)=>a+v,0);for(const k in b)if((r-=b[k])<0)return k;return'rest'};
+  // 今の置き方で、行けない場所の名前
+  const lost=()=>Object.keys(NEED).filter(k=>ar.has(NEED[k])&&!find(k));
+  const OWN={sofa:'sofa',lamp:'sofa',table:'tea',snack:'tea',stool:'tea',stool2:'tea',desk:'desk',chair:'desk',nook:'nook',yarn:'nook',flowers:'flowers',trophy:'trophy',chest:'trophy',mobile:'stars',plant:'stars',window:'sun',shelf:'shelf',frame:'shelf',rug:'dance'};
+  return{lost,dodge,find,NEED,step,go,poke,pick,survey,path,room,solid,log,A,OWN,bx,snap,bake(){bake=1},get act(){return act},get phase(){return ph},get t(){return t},get spot(){return sp},say:()=>ph==='do'?A[act].say():null};
+}

@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const rd=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
+const gate=(win,flag)=>new Function('window','localStorage',rd('app/js/room3.js')+';return room3On')(win,{getItem:()=>flag});
+const src=rd('app/js/core.js'),i=src.indexOf('function room3Norm'),norm=new Function('obj',src.slice(i,src.indexOf('function normalize(r)',i))+';return room3Norm')(o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{});
+test('ためしている間は、合図のある端末だけに出す',()=>{assert.equal(gate({ROOM3_TEST:true},null)(),false);assert.equal(gate({ROOM3_TEST:true},'1')(),true);assert.equal(gate({},null)(),true)});
+test('家具の置き場所の記録：正しいものはそのまま、こわれたものは捨てる',()=>{const g={v:1,p:{sofa:[1,0,-2.1,.785],lamp:[0,0,0,0]},last:{lamp:[0,0,0,0]},out:['lamp']};assert.deepEqual(norm(g),g);assert.deepEqual(norm(JSON.parse(JSON.stringify(norm(g)))),g);
+  for(const x of[undefined,null,5,[],{},{p:{}},{p:{sofa:[1,2,3]}},{p:{sofa:['<b>',0,0,0]}},{p:{sofa:[1e9,0,0,0]}}])assert.equal(norm(x),null);
+  assert.deepEqual(norm({p:{sofa:[1,0,0,0],'<img>':[0,0,0,0]},out:['none','sofa','sofa',3]}),{v:1,p:{sofa:[1,0,0,0]},last:{},out:['sofa']})});
+test('重い部品は、はじめに端末へ入れない。使った時に残す',()=>{assert.ok(rd('scripts/build.mjs').includes("!f.startsWith('room3d/')"));assert.match(rd('pwa/sw.js'),/room3d/);assert.ok(!rd('app/index.html').includes('room3d/room3d.js'));assert.ok(fs.existsSync(new URL('../app/room3d/LICENSE-three.txt',import.meta.url)))});
+test('3Dの部品は、外へ通信しない・画面全体の見た目に触らない',()=>{const b=rd('app/room3d/room3d.js');assert.ok(!/fetch\("https?:|new WebSocket|sendBeacon/.test(b));for(const l of rd('app/css/room3.css').split('\n').filter(l=>l&&l!=="}"&&!l.startsWith('/*')))assert.ok(/^(#room3|#app\.r3|@media)/.test(l),l)});
+test('3Dを使っていない人の記録のしるしは変わらない（端末をそろえる人に、変わったと数えさせない）',()=>assert.match(rd('app/js/sync.js'),/if\(!c\.room3\)delete c\.room3;/));

@@ -17,6 +17,9 @@ const list=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
 const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 const okId=v=>/^[a-z0-9]{4,24}$/.test(v)?v:uid();
 // 読み込んだデータを、知っている形だけに整える
+// 3Dのお部屋の、家具の置き場所 {v, p:今の場所, last:しまう前の場所, out:しまった家具}。場所は [横, 高さ, 奥行き, 向き]
+function room3Norm(r){r=obj(r);const at=o=>Object.fromEntries(Object.entries(obj(o)).filter(([k,v])=>/^[a-z0-9]{2,20}$/.test(k)&&Array.isArray(v)&&v.length===4&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<20)).slice(0,200).map(([k,v])=>[k,v.map(n=>Math.round(n*1e4)/1e4)])),p=at(r.p);
+  return Object.keys(p).length?{v:1,p,last:at(r.last),out:[...new Set(Array.isArray(r.out)?r.out:[])].filter(k=>typeof k==='string'&&Object.hasOwn(p,k))}:null}
 function normalize(r){
   const f=FRESH(),s={...f}; r=obj(r);
   s.ready=!!r.ready; s.user=str(r.user,20); s.mname=str(r.mname,20);
@@ -39,7 +42,7 @@ function normalize(r){
   for(const m of ['light','dark']) if(THEMES.some(t=>t.mode===m&&t.id===obj(r.theme)[m])) s.theme[m]=r.theme[m];
   for(const [k,v] of Object.entries(obj(r.accent))) if(/^#[0-9a-f]{6}$/i.test(v)) s.accent[k]=v;
   for(const [k,v] of Object.entries(obj(r.draft))) s.draft[k]=Object.fromEntries(Object.entries(obj(v)).map(([a,b])=>[a,typeof b==='boolean'?b:str(b,1000)]));
-  toolNormalize(s,r);
+  toolNormalize(s,r); s.room3=room3Norm(r.room3);
   return s;
 }
 let S,saveOK=true;

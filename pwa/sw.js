@@ -14,4 +14,4 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
   if(live(u))return e.respondWith((async()=>{const c=await caches.open(LIVE),k=u.origin+u.pathname;let t;
     try{const x=await Promise.race([fetch(k,{cache:'no-cache'}),new Promise((_,n)=>t=setTimeout(()=>n(new Error('時間切れ')),4000))]);if(x.ok){await c.put(k,x.clone());return x}throw new Error(x.status)}
     catch{return await c.match(k)||await caches.match(k,{cacheName:V})||Response.error()}finally{clearTimeout(t)}})());
-  e.respondWith((async()=>{const c=await caches.open(V),h=await c.match(r.mode==='navigate'?'./':r,{ignoreSearch:true});if(h)return h;const x=await fetch(r);if(x.ok&&u.pathname.includes('/img/free/'))await c.put(r,x.clone());return x})())});
+  e.respondWith((async()=>{const c=await caches.open(V),h=await c.match(r.mode==='navigate'?'./':r,{ignoreSearch:true});if(h)return h;const x=await fetch(r);if(x.ok&&/\/(img\/free|room3d)\//.test(u.pathname))await c.put(r,x.clone());return x})())});
