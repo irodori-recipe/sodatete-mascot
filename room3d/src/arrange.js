@@ -3,6 +3,8 @@ import {Raycaster,Vector2,Vector3,Matrix4,Ray,Plane,Box3,Mesh,PlaneGeometry,Mesh
 import {plan,NAME,WALL,FLAT,LOW,ON} from './plan.js';
 const {abs,hypot,PI,round,max,min}=Math,AWAY=-500; // しまった家具は、うんと下へ（灯りの数が変わると描き直しで止まるので、消さない）
 const TURN=PI/4;
+// ベッドが入る前の、はじめの置き場所。ここから動かしていない家具は、今のはじめの場所へうつす
+const WAS={sofa:[-.50,0,-2.10,0],shelf:[-3.37,0,-.35,PI/2],window:[-.50,1.25,-2.7,0],frame:[-3.6,1.75,1.05,PI/2],lamp:[1.10,0,-2.25,0],plant:[-2.88,0,-2.10,.4],mobile:[-2.35,2.62,-2.7,0]};
 // box = {load(), save(記録)→保存できたか}
 export function arrange(rm,size,box){
   const it=rm.it,K=Object.keys(it).filter(k=>!ON[k]),first=Object.fromEntries(K.map(k=>[k,[...size.place[k]]])),pl=plan(it,size);
@@ -13,8 +15,16 @@ export function arrange(rm,size,box){
   const lift=(k,p)=>WALL[k]||k==='rug'||out.has('rug')?p[1]:pl.over('rug',P.rug,p[0],p[2])||k==='nook'&&pl.cross(pl.spin(pl.flat.nook,p),pl.spin(pl.flat.rug,P.rug))?.027:0;
   const set=(k,p,up=0)=>{const g=it[k];g.position.set(p[0],p[1]+up,p[2]);g.rotation.y=p[3];if(k==='table'){const s=it.snack;s.position.set(p[0],p[1]+up+.61,p[2]);s.rotation.y=p[3]+.5}};
   const apply=()=>{for(const k of K){if(out.has(k))set(k,[0,AWAY,0,0]);else{if(!WALL[k])P[k][1]=lift(k,P[k]);set(k,P[k])}}};
-  const load=s=>{const d=JSON.parse(s),good=a=>Array.isArray(a)&&a.length===4&&a.every(v=>Number.isFinite(v)&&abs(v)<20);for(const k of K){P[k]=pl.keep(k,good(d.p?.[k])?d.p[k]:first[k]);last[k]=good(d.last?.[k])?d.last[k]:[...P[k]]}out=new Set((d.out??[]).filter(k=>K.includes(k)));apply()};
+  let fresh=[];const load=s=>{const d=JSON.parse(s),good=a=>Array.isArray(a)&&a.length===4&&a.every(v=>Number.isFinite(v)&&abs(v)<20);out=new Set((d.out??[]).filter(k=>K.includes(k)));fresh=[];for(const k of K){if(!good(d.p?.[k])&&!out.has(k)&&!WALL[k]&&!FLAT[k])fresh.push(k);P[k]=pl.keep(k,good(d.p?.[k])?d.p[k]:first[k]);last[k]=good(d.last?.[k])?d.last[k]:[...P[k]]}
+    for(const k of fresh)out.add(k);apply()};
+  // あとから増えた家具：ほかの家具の前をふさがない所をさがして、壁ぎわから順に置く。なければ「しまった家具」に入れておく。lost()＝めめが行けない所の数
+  const settle=lost=>{const some=fresh.length>0,add=[...fresh];if(fresh.includes('bed')){const n=lost(),b=copy(),c=check().length;const U=Object.keys(WAS).filter(k=>!out.has(k)&&WAS[k].every((v,i)=>abs(v-P[k][i])<.03));let fit=true;U.forEach(k=>out.add(k));for(const k of['bed',...U]){const q=pl.near(k,first[k],ok(k),.6);if(!q){fit=false;break}P[k]=last[k]=q;out.delete(k)}apply();if(fit&&check().length<=c&&lost()<=n)fresh=fresh.filter(k=>k!=='bed');else{const f=fresh;load(b);fresh=f}}
+    for(const k of fresh){const n=lost(),W=size.W/2,D=size.D/2,b=pl.box[k],L=[first[k]];
+      for(let x=-W+.7;x<W;x+=.5)L.push([x,0,-D-b.min.z+.03,0]);for(let z=-D+.7;z<D;z+=.5)L.push([-W-b.min.z+.03,0,z,PI/2]);
+      for(const p of L){const q=pl.near(k,p,ok(k),.25);if(!q)continue;out.delete(k);P[k]=last[k]=q;apply();if(lost()<=n)break;out.add(k);apply()}}
+    fresh=[];lost();if(some)save();return add.filter(k=>out.has(k)).map(k=>NAME[k])}; // 置けなかった家具の名前
   let saved=true;const save=()=>{saved=box.save(JSON.parse(copy()))!==false};
+  const ok=(k,m)=>p=>{const H=here();if(pl.hit(k,p,H,m?{chair:1}:{}))return false;if(!m)return true;const c=seat(p,m);return pl.inside('chair',c)&&!pl.hit('chair',c,{...H,desk:p})};
   try{const s=box.load();if(s)load(JSON.stringify(s))}catch{P=structuredClone(first);out=new Set}
   apply();
   const did=b=>{if(b===copy())return false;back.push(b);if(back.length>60)back.shift();fwd=[];save();return true};
@@ -22,7 +32,6 @@ export function arrange(rm,size,box){
   // いすが机に入っている時は、机といっしょに動く
   const mate=k=>{if(k!=='desk'||out.has('chair'))return null;const g=it.desk.position,c=it.chair.position,r=P.desk[3],dx=c.x-g.x,dz=c.z-g.z,u=dx*Math.cos(r)-dz*Math.sin(r),v=dx*Math.sin(r)+dz*Math.cos(r);return abs(u)<.45&&v>.40&&v<.95?{u,v,r:P.chair[3]-r}:null};
   const seat=(p,m)=>[p[0]+m.u*Math.cos(p[3])+m.v*Math.sin(p[3]),0,p[2]-m.u*Math.sin(p[3])+m.v*Math.cos(p[3]),p[3]+m.r];
-  const ok=(k,m)=>p=>{const H=here();if(pl.hit(k,p,H,m?{chair:1}:{}))return false;if(!m)return true;const c=seat(p,m);return pl.inside('chair',c)&&!pl.hit('chair',c,{...H,desk:p})};
   const place=(k,p,m)=>{const q=pl.near(k,p,ok(k,m));if(!q)return false;P[k]=q;if(m)P.chair=seat(q,m);return true};
   // ---- えらんだ家具の足もとの色 ----
   const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='rgba(255,255,255,.42)';x.beginPath();x.roundRect(5,5,118,118,18);x.fill();x.strokeStyle='#fff';x.lineWidth=6;x.stroke();
@@ -56,5 +65,5 @@ export function arrange(rm,size,box){
   const reset=()=>{const b=copy();P=structuredClone(first);last=structuredClone(first);out=new Set;apply();return did(b)};
   // 決まりをぜんぶ守れているか（確認用）
   const check=()=>{const H=here(),bad=[];for(const k in H){if(!pl.inside(k,H[k]))bad.push(k+' はみ出し');const n=pl.hit(k,H[k],H);if(n&&k<n)bad.push(k+'×'+n)}return bad};
-  return{pl,K,NAME,get P(){return P},has:k=>!out.has(ON[k]??k),get out(){return K.filter(k=>out.has(k))},get saved(){return saved},get drag(){return drag},pick,grab,move,drop,spin,nudge,stow,fetch,reset,show,check,apply,load,copy,undo:()=>step(back,fwd),redo:()=>step(fwd,back),get canUndo(){return back.length>0},get canRedo(){return fwd.length>0},first};
+  return{pl,K,NAME,settle,get P(){return P},has:k=>!out.has(ON[k]??k),get out(){return K.filter(k=>out.has(k))},get saved(){return saved},get drag(){return drag},pick,grab,move,drop,spin,nudge,stow,fetch,reset,show,check,apply,load,copy,undo:()=>step(back,fwd),redo:()=>step(fwd,back),get canUndo(){return back.length>0},get canRedo(){return fwd.length>0},first};
 }

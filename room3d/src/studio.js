@@ -2,7 +2,7 @@
 import {Group,Mesh,Shape,ExtrudeGeometry,TorusGeometry,DoubleSide} from 'three';
 import {contact,R} from './real.js';
 const {sin,cos,PI}=Math;
-export const studio=({desk,flowers,sprig,flower,put,box,turn,tube,ball,star,pad,mat,col,tex,cup1,lampOn,hang,plant,leafTex,window:win,frame})=>{
+export const studio=({bed,desk,flowers,sprig,flower,put,box,turn,tube,ball,star,pad,mat,col,tex,cup1,lampOn,hang,plant,leafTex,window:win,frame})=>{
   const ink=()=>col('#3a3a44',.46),deep=()=>col('#2b2b33',.6),pale=()=>col('#d8dbe2',.6),steel=()=>mat('steel',()=>({color:0xd5d9e2,roughness:.30,metalness:.45,emissive:0x3c4250,emissiveIntensity:.25}));
   // 革：こまかいしわ
   const skin=()=>mat('skin',()=>({color:0x43434e,roughness:.40,bumpScale:.5,bumpMap:tex(256,256,(x,w,h)=>{x.fillStyle='#808080';x.fillRect(0,0,w,h);let s=9;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<900;i++){x.strokeStyle=r()<.5?'#6a6a6a':'#989898';x.lineWidth=1.2;x.beginPath();const a=r()*w,b=r()*h,t=r()*7;x.moveTo(a,b);x.quadraticCurveTo(a+cos(t)*8,b+sin(t)*8,a+cos(t+.8)*16,b+sin(t+.8)*16);x.stroke()}}),userData:{uv:[.5,.5]}}));
@@ -44,6 +44,10 @@ export const studio=({desk,flowers,sprig,flower,put,box,turn,tube,ball,star,pad,
     // 音のなみが映る、黒い配信デスク
     desk:()=>desk({id:'st',wood:ink(),leg:steel(),body:col('#30303a',.45),mic:deep(),gold:steel(),knob:steel(),keys:['#24242b','#8fc3e0','#4b4b57'],mug:g=>T.mug(g),
       screen(x,w,h){x.fillStyle='#1c2440';x.fillRect(0,0,w,h);x.fillStyle='#2a3558';x.fillRect(0,0,w,26);x.fillRect(0,0,58,h);['#8fc3e0','#e9e2d2','#8fc3e0'].forEach((c,j)=>{const y=62+j*58;x.fillStyle='#243056';x.fillRect(64,y-24,w-70,48);x.fillStyle=c;for(let i=0;i<48;i++){const v=4+Math.abs(sin(i*.55+j*2)*cos(i*.21+j))*36;x.fillRect(70+i*6.4,y-v/2,3.4,v)}x.beginPath();x.arc(29,y,11,0,7);x.fill()});x.fillStyle='#ff8f8f';x.fillRect(214,26,3,h);x.beginPath();x.arc(w-20,13,6,0,7);x.fill()}}),
+    // 黒いレザーのベッドボードに、紺のふとん
+    bed(){const l=R.cloth(0xe4e6ec);return bed({frame:ink(),leg:steel(),quilt:R.cloth(0x414c74),fold:R.cloth(0xd9dce4),linen:l,pillow:l,puff:.006,
+      head(g){put(g,box(1.24,.66,.07,.03,ink()),0,.62,-.945);for(const x of[-.405,0,.405])put(g,box(.395,.44,.09,.040,skin()),x,.76,-.895);put(g,box(1.24,.018,.09,.006,steel()),0,.985,-.935)},
+      extra(g){put(g,pad(.46,.30,.15,R.cloth(0x43434e)),0,.61,-.43,{r:[-1.02,0,0]})}})},
     // 5本足のまわるいす
     chair(){const g=new Group,c=skin();g.add(contact(.5,.5,true,.5,.16));for(let i=0;i<5;i++){const a=i/5*2*PI+PI/2,x=sin(a),z=cos(a);put(g,tube([[0,.095,0],[x*.12,.085,z*.12],[x*.235,.062,z*.235]],.017,steel(),4));put(g,ball(.028,deep(),12),x*.235,.028,z*.235)}put(g,turn([[0,.07],[.034,.07],[.030,.37],[0,.37]],steel(),20),0,0,0);
       put(g,box(.47,.115,.46,.05,c),0,.448,-.01);put(g,box(.43,.40,.085,.04,c),0,.74,.245,{r:[.14,0,0]});put(g,box(.10,.34,.03,.012,steel()),0,.60,.262,{r:[.14,0,0]});put(g,box(.30,.085,.05,.022,col('#3a4670',.6)),0,.875,.232,{r:[.14,0,0]});return g},

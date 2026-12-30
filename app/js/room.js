@@ -7,18 +7,21 @@ const woodSrc=k=>`img/room/wood-${k}.webp`;
 const woodPics=typeof Image!=='undefined'&&roomOn()?WOOD.map(([k])=>{const i=new Image();i.src=woodSrc(k);return i}):[];
 // ---- 模様がえ。S.deco は {置く場所: 家具の番号}。'off' はしまう。何も選んでいなければ、はじめからの木のカフェ風
 // 家具の絵の縦横の比（横÷縦）。窓は、ガラスの場所 [左, 上, 右, 下] も
-const RMP={sofa:2.27,shelf:.524,table:1.115,snack:2,plant:.569,lamp:.311,rug:4.81,cushion:1.628,frame:.765,trophy:2.227,mobile:.953};
+const RMP={bed:2.07,sofa:2.27,shelf:.524,table:1.115,snack:2,plant:.569,lamp:.311,rug:4.81,cushion:1.628,frame:.765,trophy:2.227,mobile:.953};
 const RMR={'studio-frame':.802,'studio-mobile':.987};
 const RMW={'sweets-window':[1.053,.1333,.109,.8643,.8221],'studio-window':[1.037,.134,.1037,.866,.8571]};
 // はじめから選べるもの
 const RMFREE=[{id:'wall-cafe',slot:'wall',name:'カフェの壁'},{id:'wall-color',slot:'wall',name:'アプリの色の壁'},{id:'floor-cafe',slot:'floor',name:'ヘリンボーンの床'},{id:'floor-plank',slot:'floor',name:'木の板の床'}];
+// ベッド。ソファの場所に、ソファのかわりに置ける。木のベッドははじめから、テーマのベッドはソファといっしょにもらえる
+const RMBED=[{id:'wood-bed',slot:'sofa',name:'木のベッド'},{id:'sweets-bed',slot:'sofa',pack:'sweets',name:'いちごクリームのベッド'},{id:'studio-bed',slot:'sofa',pack:'studio',name:'黒いレザーのベッド'}];
+const isBed=id=>/-bed$/.test(id);
 const RMDEF={wall:'wall-cafe',floor:'floor-cafe'};
 // 壁：うすい太めのしま＋腰壁。[地, しま, 腰壁, 腰壁の線, 見切り, 見切りの線, 上からたれるクリーム]
 const RMWALL={'wall-cafe':['#faf3e2','#f7eed9','#d3dac0','#b7c19e','#f1e3c4','#b7c19e'],'sweets-wall':['#fdf0ee','#fbe8e6','#f3d5cf','#e8bfb8','#fffaf2','',1],'studio-wall':['#dfe1e5','#d9dbe0','#aeb3bd','#969ca8','#4a4e58','#969ca8']};
 // 床：[絵, 巾木の色, 巾木の線]
 const RMFLOOR={'floor-cafe':['floor-wood','#e8cda8','#5c2a12'],'sweets-floor':['floor-biscuit','#f3d9b0','#8a4b22'],'studio-floor':['','#c9ccd2','#5a5d66']};
 // 知らない番号の家具は、記録には残し、置くのはお休みにする（絵がないため）
-const rmHas=id=>RMFREE.some(f=>f.id===id)||(typeof S!=='undefined'&&(S?.furn||[]).includes(id)&&FURN.some(f=>f.id===id));
+const rmHas=id=>isBed(id)?RMBED.some(b=>b.id===id&&(!b.pack||rmHas(b.pack+'-sofa'))):RMFREE.some(f=>f.id===id)||(typeof S!=='undefined'&&(S?.furn||[]).includes(id)&&FURN.some(f=>f.id===id));
 const rmNow=()=>{const d=typeof S!=='undefined'&&S?.deco||{};return Object.fromEntries(Object.entries(d).filter(([,v])=>v==='off'||rmHas(v)))};
 let rmN=0;
 function rmWall(id){const w=RMWALL[id];if(!w)return'';const[A,B,Q,L,H,E,cream]=w;let o=`<path d="M-900 -900H1300V350H-900Z" fill="${A}"/><path d="`;for(let x=-900;x<1300;x+=80)o+=`M${x} -900h40V240h-40Z`;o+=`" fill="${B}"/><path d="M-900 238H1300V350H-900Z" fill="${Q}"/><path d="`;for(let x=-873;x<1300;x+=74)o+=`M${x} 258h58v78h-58Z`;
@@ -28,7 +31,7 @@ function rmFloor(id,n,F,Y,joints){const f=RMFLOOR[id];if(!f)return`<path d="M-90
   else{const R=[355,370,390,416,450,482],C=['#8b8a8f','#918f94','#89888d','#908e93','#8a898e'];let j='';o='';for(let i=0;i<5;i++){o+=`<path d="M-900 ${R[i]}H1300V${R[i+1]}H-900Z" fill="${C[i]}"/>`;j+=`M-900 ${R[i+1]}H1300`;for(let x=-900+i*97%230;x<1300;x+=230)j+=`M${x} ${R[i]}V${R[i+1]}`}o+=`<path d="${j}" stroke="#77767c" stroke-width="1.2"/>`}
   return o+`<path d="M-900 345H1300V356H-900Z" fill="${f[1]}"/><path d="M-900 345H1300M-900 356H1300" stroke="${f[2]}" stroke-opacity=".55" stroke-width="2"/>`}
 // put は [番号, レベル, x, y, 幅, 高さ, 影]。テーマの家具は、同じ場所に、比をくずさず置く
-function rmBox(id,[k,,x,y,w,h]){const r=RMW[id]?.[0]||RMR[id]||RMP[k],W=Math.min(w,h*r),H=W/r;return[x+(w-W)/2,k==='mobile'?y:['window','frame','trophy'].includes(k)?y+(h-H)/2:y+h-H,W,H]}
+function rmBox(id,[k,,x,y,w,h]){if(isBed(id)){x-=8;w+=16;y=y+h-w/RMP.bed;h=w/RMP.bed}const r=isBed(id)?RMP.bed:RMW[id]?.[0]||RMR[id]||RMP[k],W=Math.min(w,h*r),H=W/r;return[x+(w-W)/2,k==='mobile'?y:['window','frame','trophy'].includes(k)?y+(h-H)/2:y+h-H,W,H]}
 function roomWood(lv,D=rmNow(),tap){
   const nt=['evening','late'].includes(slot()),dk=mode()==='dark',has=n=>lv>=n,on=(k,n)=>D[k]?D[k]!=='off':has(n),N=++rmN,own=k=>D[k]&&D[k]!=='off'?D[k]:'',wall=own('wall')||RMDEF.wall,cool=wall==='studio-wall',F=dk?['#7a573d','#6b4a33','#8a6446']:['#dcba90','#cfa97c','#e8cda8'];
   const P=[[165,127,1.5],[181,142,1.1],[172,153,2],[190,126,1.8],[211,130,1.2],[209,152,1.7],[236,155,1.3],[166,170,1.3],[184,174,2],[173,190,1.6],[191,193,1.1],[212,171,2],[231,168,1.3],[222,185,1.6],[238,192,1.1],[208,195,1.3]];

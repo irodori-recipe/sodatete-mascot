@@ -4,6 +4,7 @@ import {SEAT} from './room.js';
 import {TALL} from './pose.js';
 import {texOf} from './real.js';
 import {FLAT,WALL} from './plan.js';
+import {AXIS,FEET} from './bed.js';
 const {sin,cos,abs,min,max,PI,hypot,atan2,floor,exp}=Math;
 const mix=(a,b,k)=>a+(b-a)*k,ease=t=>{t=max(0,min(1,t));return t*t*(3-2*t)},turn=(a,b)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d};
 const win=(t,a,b,w=.5)=>ease((t-a)/w)*(1-ease((t-b)/w)); // a〜bの間だけ1
@@ -12,7 +13,7 @@ const win=(t,a,b,w=.5)=>ease((t-a)/w)*(1-ease((t-b)/w)); // a〜bの間だけ1
 export function life(M,rm,FT,o,ar){
   const H=1.32,S=H/TALL,{W,D,me}=o.size,it=rm.it,B=M.B,g=M.g;
   const at=(k,x=0,y=0,z=0)=>{it[k].updateMatrixWorld(true);return new Vector3(x,y,z).applyMatrix4(it[k].matrixWorld)};
-  g.scale.setScalar(S);
+  g.scale.setScalar(S);g.rotation.order='YXZ'; // ねころぶ時は、向きを決めてから、うしろへたおす
   // ---- 手に持つ物 ----
   const hold=rm.hand;for(const k in hold){hold[k].scale.setScalar(1/S);hold[k].visible=false;B.chest.add(hold[k])}
   const put=(k,x,y,z,rx=0,ry=0,rz=0)=>{hold[k].visible=true;hold[k].position.set(x,y-.80,z);hold[k].rotation.set(rx,ry,rz)};
@@ -122,12 +123,17 @@ export function life(M,rm,FT,o,ar){
       spot:()=>({near:[1.5,1.9,1.05,2.3].flatMap(z=>[.2,-.5,.8].map(x=>at('window',x,0,z).setY(0))),r:it.window.rotation.y+PI}),
       pose(t,dt){const c=t%7.5,w=win(c,o.morn?1.6:3.6,6.4,.7),u=o.morn?win(c,2.6,5.4,.6):0,s=sin(t*1.5);if(u>.6)shut=1;if(!o.morn&&w>.95&&every(t,dt,1.6))pop(o.night===1?'heart':'note',top(.6,2.5,0),[.05,.28,.04]);
         return{turn:turn(sp.r,cam)*w,lift:u*.045,side:s*.02*u,armL:[mix(.30,.36,u),mix(-.30,.27,u)+s*.015*u,mix(.05,-.04,u)],armR:[mix(.30,.36,u),mix(-.30,.27,u)-s*.015*u,mix(.05,-.04,u)],head:[mix(-.24*(1-w),-.20,u),0,s*.05],chest:[-.07*u,0,s*.05*u]}}},
+    // ベッド：ふとんに入って寝る。sp.lie の間は、体があお向けになる
+    sleep:{say:()=>o.night===1?'ぐっすりねむっています':o.morn?'もうちょっとだけ、ねむりたいみたいです':'お昼寝をしています',dur:34,az:.50,
+      spot:()=>({near:[[1.02,.30],[1.02,.02],[1.02,.62],[-1.02,.30],[-1.02,.62],[.1,1.42],[-.4,1.42],[.5,1.42]].map(([x,z])=>at('bed',x,0,z)),seat:at('bed',0,AXIS,FEET),r:it.bed.rotation.y,lie:1}),
+      on(){it.bed.userData.tuck(.01)},off(){it.bed.userData.tuck(0)},
+      pose(t,dt){const b=sin(t*1.5);it.bed.userData.tuck(min(1,.01+t/.5),b);if(!(hi>0)&&t>1)shut=1;if(t>2&&every(t,dt,1.9))pop('zz',at('bed',.24,1.12,-.42),[.12,.26,.05]);return{armL:[.22,-.36,.06],armR:[.22,-.36,.06],head:[.62+b*.012,.16+sin(t*.23)*.12,sin(t*.17)*.05]}}},
     rest:{say:()=>'お部屋でのんびりしています',dur:5,az:cam,spot:()=>({near:[g.position.clone().setY(0)],r:cam}),
       // もようがえ中は、動いている家具を目で追う
       pose:t=>o.watch?{turn:turn(cam,atan2(o.watch.x-g.position.x,o.watch.z-g.position.z)),head:[max(-.3,min(.18,(.7-o.watch.y)*.22)),0,sin(t*2.2)*.05],armL:REST,armR:REST}:({head:[0,sin(t*.9)*.22,sin(t*1.3)*.05],armL:[.298,-.313,.03],armR:[.298,-.313,.03]})},
   };
   // ---- 進み方：walk 歩く → hop 乗る → do する → down おりる ----
-  const NEED={sofa:'sofa',tea:'table',desk:'desk',nook:'nook',flowers:'flowers',trophy:'trophy',stars:'mobile',shelf:'shelf',sun:'window'};
+  const NEED={sofa:'sofa',tea:'table',desk:'desk',nook:'nook',flowers:'flowers',trophy:'trophy',stars:'mobile',shelf:'shelf',sun:'window',sleep:'bed'};
   let act='rest',ph='do',t=0,wt=0,line=[],sp={near:g.position,r:cam},shut=0,hop=null,next=null,hi=0,face=cam,blink=2,extra=0,bake=1;
   g.position.set(me[0],0,me[1]);g.rotation.y=cam;foot=g.position.clone();survey();{const[x,z]=snap(...me);g.position.set(x,0,z);foot.copy(g.position)}sp={near:g.position.clone(),r:cam};
   const log=[];
@@ -137,11 +143,12 @@ export function life(M,rm,FT,o,ar){
   const begin=(name,goal)=>{foot.copy(g.position);const f=find(name,goal),p=f&&path([g.position.x,g.position.z],[f.near.x,f.near.z]);if(!p){log.push('道なし '+name);calmDown();o.say?.(A.rest.say(),act,ph);return}act=name;sp=f;line=p.slice(1);if(!sp.seat)sp.near=new Vector3(p.at(-1)[0],0,p.at(-1)[1]);ph='walk';t=0;bake=1;o.say?.('とことこ歩いています',act,ph)};
   const go=(name,goal)=>{if(ph==='hop'||ph==='down'){next=[name,goal];return true}
     if(!find(name,goal)){o.say?.('そこまで行けないみたいです',act,ph);return false}
-    if(ph==='do'){A[act].off?.();if(sp.seat){const b=sp.near,q=snap(b.x,b.z);hop={a:g.position.clone(),b:new Vector3(q[0],ground(...q),q[1]),r0:g.rotation.y,r1:atan2(q[0]-g.position.x,q[1]-g.position.z)};ph='down';t=0;bake=1;next=[name,goal];o.say?.('よいしょ',act,ph);return true}}
+    if(ph==='do'){A[act].off?.();if(sp.seat){const b=sp.near,q=snap(b.x,b.z);hop={a:g.position.clone(),b:new Vector3(q[0],ground(...q),q[1]),r0:g.rotation.y,r1:atan2(q[0]-g.position.x,q[1]-g.position.z),lie:sp.lie};ph='down';t=0;bake=1;next=[name,goal];o.say?.('よいしょ',act,ph);return true}}
     begin(name,goal);return true};
   // 家具が来たら、ぴょんとよける
+  const lying=()=>!!sp.lie&&ph==='do';
   const dodge=()=>{if(ph==='hop'||ph==='down'||ph==='do'&&sp.seat||room(g.position.x,g.position.z)>-.06)return false;const q=snap(g.position.x,g.position.z);if(hypot(q[0]-g.position.x,q[1]-g.position.z)<.03)return false;if(ph==='do')A[act].off?.();hop={a:g.position.clone(),b:new Vector3(q[0],ground(...q),q[1]),r0:g.rotation.y,r1:g.rotation.y};ph='down';t=0;bake=1;next=['rest'];o.say?.('おっとっと',act,ph);return true};
-  const poke=()=>{if(!hi)hi=2.2;pop('heart',top(0,2.7,.2),[0,.3,.05])};
+  const poke=()=>{if(!hi)hi=2.2;pop('heart',lying()?at('bed',0,1.25,-.35):top(0,2.7,.2),[0,.3,.05])};
   function start(){ph='do';t=0;bake=1;A[act].on?.();o.say?.(A[act].say(),act,ph)}
   // 写真のポーズ：カメラのほうを見る。床に立っている時は体ごと、家具で何かしている時は顔だけ
   const posed=p=>{const v=o.eye,free=act==='rest'||act==='dance';if(!v)return p;const w=atan2(v.x-g.position.x,v.z-g.position.z),d=hypot(v.x-g.position.x,v.z-g.position.z);p={...p};if(free){p.turn=turn(sp.r,w);p.live=0;p.side=0}
@@ -155,32 +162,32 @@ export function life(M,rm,FT,o,ar){
       while(left>0&&line.length){const[x,z]=line[0],dx=x-g.position.x,dz=z-g.position.z,d=hypot(dx,dz);if(d>1e-4)face=atan2(dx,dz);if(d<=left){g.position.x=x;g.position.z=z;left-=d;line.shift()}else{const slow=max(.35,cos(turn(g.rotation.y,face)));g.position.x+=dx/d*left*slow;g.position.z+=dz/d*left*slow;left=0}}
       g.rotation.y+=turn(g.rotation.y,face)*(1-exp(-dt*9));
       const w=wt*11.5,s=sin(w);lift=abs(cos(w))*.028;p={legL:[s*.55,0,0],legR:[-s*.55,0,0],armL:[.32,-.28,-s*.20],armR:[.32,-.28,s*.20],hip:[0,0,s*.045],head:[.02,0,-s*.05],chest:[.04,0,0]};
-      if(!line.length){if(sp.seat){hop={a:g.position.clone(),b:sp.seat,r0:g.rotation.y,r1:sp.r};ph='hop';t=0}else start()}
+      if(!line.length){if(sp.seat){hop={a:g.position.clone(),b:sp.seat,r0:g.rotation.y,r1:sp.r,lie:sp.lie};ph='hop';t=0}else start()}
     }else if(ph==='hop'||ph==='down'){
       moved=true;const u=min(1,t/.62),e=ease(u);g.position.lerpVectors(hop.a,hop.b,e);y=g.position.y;lift=sin(PI*u)*.26;g.rotation.y=hop.r0+turn(hop.r0,hop.r1)*e;
-      const sit=ph==='hop'?ease((u-.35)/.6):1-ease(u/.6);p={legL:[-1.42*sit,.1,0],legR:[-1.42*sit,-.1,0],armL:[.42,.02,.12],armR:[.42,.02,.12]};
+      const fold=ph==='hop'?ease((u-.35)/.6):1-ease(u/.6),sit=hop.lie?0:fold;g.rotation.x=hop.lie?-PI/2*fold:0;p={legL:[-1.42*sit,.1,0],legR:[-1.42*sit,-.1,0],armL:[.42,.02,.12],armR:[.42,.02,.12]};
       if(u>=1){if(ph==='hop'){start();if(next){const n=next;next=null;go(...n)}}else{const n=next??['rest'];next=null;begin(...n)}}
     }else{
-      const a=A[act];p=a.pose.call(a,t,dt)??{};if(o.pose)p=posed(p);if(sp.seat)y=sp.seat.y;lift=p.lift??0;
+      const a=A[act];p=a.pose.call(a,t,dt)??{};if(o.pose&&!sp.lie)p=posed(p);g.rotation.x=sp.lie?-PI/2:0;if(sp.seat)y=sp.seat.y;lift=p.lift??0;
       g.rotation.y+=turn(g.rotation.y,sp.r+(p.turn??0))*(1-exp(-dt*(p.live?30:10)));
       const sd=p.side??0;g.position.x=(sp.seat??sp.near).x+cos(sp.r)*sd;g.position.z=(sp.seat??sp.near).z-sin(sp.r)*sd;
       if(o.auto&&t>a.dur&&!next)go(pick());
     }
-    if(hi>0){hi=max(0,hi-dt);if(ph==='do'&&!['cup','book','can'].some(n=>hold[n].visible)){p={...p,armL:[.42,.10+sin(t*11)*.11,.12]};if(!sp.seat)lift+=abs(sin(hi*7))*.10*min(1,hi)}}
+    if(hi>0){hi=max(0,hi-dt);if(ph==='do'&&!sp.lie&&!['cup','book','can'].some(n=>hold[n].visible)){p={...p,armL:[.42,.10+sin(t*11)*.11,.12]};if(!sp.seat)lift+=abs(sin(hi*7))*.10*min(1,hi)}}
     g.position.y=mix(g.position.y-extra,y,air?1:k);extra=lift;g.position.y+=lift;
     wear(p,k);
     still+=dt;const br=sin(still*1.9);B.chest.scale.set(1+br*.008,1+br*.010,1+br*.014);B.head.scale.set(1/(1+br*.008),1/(1+br*.010),1/(1+br*.014));
     M.sprout.rotation.set(sin(still*1.3)*.05-lift*.6,0,sin(still*1.7+.6)*.08+(ph==='walk'?sin(wt*11.5)*.14:0));
     blink-=dt;if(blink<-.16)blink=2+Math.random()*3.2;const c=shut?.10:blink<0?max(.09,abs(blink+.08)/.08):1;M.eyes.forEach(e=>{e.scale.y+=(.098*c-e.scale.y)*(shut?k:1)});
     // 足もとのかげ
-    const gy=sp.seat&&ph==='do'?sp.seat.y+.25*S:ground(g.position.x,g.position.z);FT.position.set(g.position.x,gy+.007,g.position.z);FT.rotation.z=g.rotation.y;FT.scale.setScalar(S*1.25*(1-min(.5,lift*1.6)));FT.visible=!(ph==='hop'||ph==='down');
+    const gy=sp.seat&&ph==='do'?sp.seat.y+.25*S:ground(g.position.x,g.position.z);FT.position.set(g.position.x,gy+.007,g.position.z);FT.rotation.z=g.rotation.y;FT.scale.setScalar(S*1.25*(1-min(.5,lift*1.6)));FT.visible=!(ph==='hop'||ph==='down'||lying());
     flyers(dt);
     const bk=bake;bake=0;return{moved:moved||lift>.01||!!p.turn||!!p.side,bake:bk&&(ph==='do'?'with':'without')};
   }
-  const bag={morn:{sun:6,tea:4,flowers:4,desk:1,nook:1,shelf:2,dance:2},day:{sun:1,sofa:2,tea:3,desk:3,nook:2,flowers:3,trophy:2,stars:2,shelf:2,dance:2},eve:{sun:2,sofa:3,tea:3,desk:2,nook:3,flowers:1,trophy:1,stars:2,shelf:2,dance:2},night:{sun:2,sofa:6,tea:2,desk:3,nook:3,stars:2,shelf:1}};
+  const bag={morn:{sleep:1,sun:6,tea:4,flowers:4,desk:1,nook:1,shelf:2,dance:2},day:{sleep:1,sun:1,sofa:2,tea:3,desk:3,nook:2,flowers:3,trophy:2,stars:2,shelf:2,dance:2},eve:{sun:2,sofa:3,tea:3,desk:2,nook:3,flowers:1,trophy:1,stars:2,shelf:2,dance:2},night:{sleep:9,sun:2,sofa:3,tea:2,desk:3,nook:3,stars:2,shelf:1}};
   const pick=()=>{const b={...bag[o.morn?'morn':o.night===1?'night':o.night?'eve':'day']};delete b[act];for(const k in b)if(!find(k))delete b[k];let r=Math.random()*Object.values(b).reduce((a,v)=>a+v,0);for(const k in b)if((r-=b[k])<0)return k;return'rest'};
   // 今の置き方で、行けない場所の名前
   const lost=()=>Object.keys(NEED).filter(k=>ar.has(NEED[k])&&!find(k));
-  const OWN={sofa:'sofa',lamp:'sofa',table:'tea',snack:'tea',stool:'tea',stool2:'tea',desk:'desk',chair:'desk',nook:'nook',yarn:'nook',flowers:'flowers',trophy:'trophy',chest:'trophy',mobile:'stars',plant:'stars',window:'sun',shelf:'shelf',frame:'shelf',rug:'dance'};
-  return{lost,dodge,find,NEED,step,go,poke,pick,survey,path,room,solid,log,A,OWN,bx,snap,bake(){bake=1},wink(){if(shut)return;blink=max(blink,1);M.eyes.forEach(e=>{e.scale.y=.098})},get act(){return act},get phase(){return ph},get t(){return t},get spot(){return sp},say:()=>ph==='do'?A[act].say():null};
+  const OWN={bed:'sleep',sofa:'sofa',lamp:'sofa',table:'tea',snack:'tea',stool:'tea',stool2:'tea',desk:'desk',chair:'desk',nook:'nook',yarn:'nook',flowers:'flowers',trophy:'trophy',chest:'trophy',mobile:'stars',plant:'stars',window:'sun',shelf:'shelf',frame:'shelf',rug:'dance'};
+  return{get lying(){return lying()},at,lost,dodge,find,NEED,step,go,poke,pick,survey,path,room,solid,log,A,OWN,bx,snap,bake(){bake=1},wink(){if(shut)return;blink=max(blink,1);M.eyes.forEach(e=>{e.scale.y=.098})},get act(){return act},get phase(){return ph},get t(){return t},get spot(){return sp},say:()=>ph==='do'?A[act].say():null};
 }

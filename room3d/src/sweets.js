@@ -1,9 +1,9 @@
 // お菓子のお部屋の家具（3D）。大きさ・すわる高さ・動く部品の名前は、木のカフェの家具と同じ。だから、めめの動きと「置ける場所」のきまりがそのまま使える
 import {Group,Mesh,MeshStandardMaterial,MeshBasicMaterial,Shape,Path,ExtrudeGeometry,TorusGeometry,PlaneGeometry,DoubleSide,CapsuleGeometry} from 'three';
-import {contact,sky as skyOf,biscuit as bisC,texOf} from './real.js';
+import {R as RR,contact,sky as skyOf,biscuit as bisC,texOf} from './real.js';
 const {sin,cos,PI,round,max}=Math;
-export const sweets=({desk,flowers,put,box,turn,tube,ball,star,mat,col,tex,cup1,lampOn,hang,picture})=>{
-  const PINK='#f2a3ae',CREAM='#fff3dd',MINT='#a5d6cb',CH='#834e34';
+export const sweets=({bed,pad,desk,flowers,put,box,turn,tube,ball,star,mat,col,tex,cup1,lampOn,hang,picture})=>{
+  const cloth=c=>RR.cloth(c),PINK='#f2a3ae',CREAM='#fff3dd',MINT='#a5d6cb',CH='#834e34';
   const bis=()=>mat('bis',()=>{const t=texOf(bisC());return{map:t,bumpMap:t,bumpScale:1.2,roughness:.82,userData:{uv:[1.1,1.1]}}}),choco=()=>col(CH,.36),cocoa=()=>col('#653b28',.6),pink=()=>col(PINK,.7),cream=()=>col(CREAM,.55),mint=()=>col(MINT,.5),hole=()=>col('#a8662f',.95);
   // ふちが波になった板（ビスケット）。holes は [左, 下, 右, 上]
   const wavy=(w,h,d,m,n=.17,holes=[],b=.022)=>{const s=new Shape,W=w/2-b,H=h/2-b,nx=max(2,round(w/n)),ny=max(2,round(h/n)),k=n*.16;let go=0;const side=(x0,y0,x1,y1,c)=>{const dx=(x1-x0)/c,dy=(y1-y0)/c,L=Math.hypot(dx,dy),ox=dy/L*k*2,oy=-dx/L*k*2;for(let i=0;i<c;i++){const x=x0+dx*i,y=y0+dy*i;if(!go++)s.moveTo(x,y);s.quadraticCurveTo(x+dx/2+ox,y+dy/2+oy,x+dx,y+dy)}};
@@ -77,6 +77,11 @@ export const sweets=({desk,flowers,put,box,turn,tube,ball,star,mat,col,tex,cup1,
     // ビスケットとキャンディの配信デスク
     desk:()=>desk({id:'sw',wood:bis(),leg:stripe('cane',CREAM,'#ee8d9b',2,1.6),body:col('#fbdfe2',.45),mic:mint(),gold:pink(),knob:col('#d9363c',.3),keys:['#f2b9c1','#fff3dd','#fffaf4'],mug:g=>F.mug(g),
       screen(x,w,h){const q=x.createLinearGradient(0,0,0,h);q.addColorStop(0,'#fbd3dc');q.addColorStop(1,'#fff3dd');x.fillStyle=q;x.fillRect(0,0,w,h);const e=(c,a,b,r,t)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,r,t,0,0,7);x.fill()};e('#a5d6cb',110,250,190,84);e('#f2a3ae',310,256,170,74);for(const[a,b,k]of[[250,62,1],[322,40,.7]]){e('#fff',a,b,28*k,18*k);e('#fff',a+24*k,b+5*k,20*k,13*k);e('#fff',a-24*k,b+6*k,18*k,12*k)}x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.roundRect(22,24,112,120,12);x.fill();['#f2a3ae','#7cc3b4','#f4c65a','#f2a3ae'].forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.roundRect(36,42+i*25,[84,60,74,48][i],9,4);x.fill()})}}),
+    // ビスケットのベッドボードに、いちごクリームのふとん
+    bed(){const l=cloth(0xfffaf2);return bed({frame:choco(),leg:pink(),quilt:cloth(0xf4aebb),fold:cloth(0xfff3e0),linen:l,pillow:l,puff:.020,
+      head(g){put(g,wavy(1.24,.74,.10,bis(),.155),0,.70,-.93);dots(g,[-.42,-.21,0,.21,.42].flatMap(x=>[[x,.92,-.876],[x,.72,-.876]]),[1,1,.35],.016);for(let i=0;i<7;i++)put(g,whip(.095,.125),-.51+i*.17,1.045,-.93);for(const i of[1,3,5])berry(g,-.51+i*.17,1.185,-.93,.045)},
+      foot(g){put(g,wavy(1.22,.30,.08,bis(),.152),0,.42,.94)},
+      extra(g){macaron(g,.20,.56,-.44,.17,.12,MINT);const h=pad(.34,.28,.14,cloth(0xfff3e0));put(g,h,-.22,.61,-.44,{r:[-1.05,0,-.15]})}})},
     // マカロンの座面と、ハートの背もたれ
     chair(){const g=new Group,l=cream();g.add(contact(.44,.44,true,.5,.16));for(const x of[-1,1])for(const z of[-1,1])put(g,tube([[x*.20,0,z*.20],[x*.15,.36,z*.15]],.023,l,4));macaron(g,0,.335,0,.238,.177,PINK);
       for(const x of[-.10,.10])put(g,tube([[x,.42,.19],[x*1.1,.66,.245]],.018,l,4));const s=new Shape;s.moveTo(0,-.15);s.bezierCurveTo(-.10,-.07,-.215,.0,-.215,.095);s.bezierCurveTo(-.215,.20,-.06,.215,0,.115);s.bezierCurveTo(.06,.215,.215,.20,.215,.095);s.bezierCurveTo(.215,.0,.10,-.07,0,-.15);const e=new ExtrudeGeometry(s,{depth:.03,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:4,curveSegments:16});e.translate(0,0,-.015);put(g,new Mesh(e,pink()),0,.735,.255,{r:[.16,0,0]});return g},

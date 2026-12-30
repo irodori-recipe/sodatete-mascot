@@ -27,13 +27,13 @@ Object.assign(c,{enablePan:false,enableDamping:true,minDistance:3,maxDistance:60
 const opt={size:Z,night:0,auto:!calm,say(text,act,ph){say.textContent=NM+'：'+text;$$('[data-act]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act===act));if(ph==='do'&&st.cam==='near'&&!held&&!gaze)go=goal(side(act))}};
 let zm=0;const cam=v=>{st.cam=v;zm=v==='near'?1:0};
 let small=!!host.mini,turned=false,sv=0,W=0,H=0,till=0,last=0,fr=0,go=null,held=false,sun=0;
-const ar=arrange(rm,Z,host),L=life(M,rm,FT,opt,ar),lamp=rm.it.lamp.userData.light,dawn=morning(rm);
+const ar=arrange(rm,Z,host),L=life(M,rm,FT,opt,ar),kept=ar.settle(()=>{L.survey();return L.lost().length}),lamp=rm.it.lamp.userData.light,dawn=morning(rm);
 const wake=()=>{till=performance.now()+3000},mix=(a,b,k)=>a+(b-a)*k;
 // 影は、動いた分だけ作り直す。ランプの影は重いので、めめが落ち着いた時だけ
 S.r.shadowMap.autoUpdate=false;S.k.shadow.autoUpdate=lamp.shadow.autoUpdate=false;
 const shade=(day,lit)=>{if(day)S.k.shadow.needsUpdate=true;if(lit)lamp.shadow.needsUpdate=dawn.light.shadow.needsUpdate=true;S.r.shadowMap.needsUpdate=true};
 // 家具の向きが変わったら、見る向きもいっしょに変える
-const A0={sofa:.12,tea:0,desk:-Math.PI/2,nook:.65,flowers:0,trophy:Math.PI,stars:Math.PI-.55,shelf:Math.PI*1.5,sun:Math.PI};
+const A0={sofa:.12,tea:0,desk:-Math.PI/2,nook:.65,flowers:0,trophy:Math.PI,stars:Math.PI-.55,shelf:Math.PI*1.5,sun:Math.PI,sleep:0};
 const side=a=>{const b=L.A[a].az;if(!(a in A0)||!L.spot)return b;let d=(L.spot.r-A0[a])%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return Math.max(.05,Math.min(1.52,b+(a==='tea'?0:d)))};
 // 写真では、指で動かした位置を覚えて、めめが動いてもその構図のままついていく（離したあとの余韻も入れる）
 const off=new Vector3;let photo=false,loose=0;const free=()=>photo&&st.cam==='near'&&!go&&(held||performance.now()<loose);
@@ -44,7 +44,7 @@ const goal=az=>{
 // 寄りぐあい zm：0＝お部屋の全体、1＝めめの近く、それより上＝もっと近く。寄るほど、まんなかがお部屋からめめへうつる
 const far=()=>{const a=S.c.aspect,k=.2126,w=(Z.W+Z.D)/9.6;return photo?Math.max(4.15*w/(k*a),3.75/k):Math.max(3.75*w/(k*a),(3+(w-1)*3.6)/k)},close1=()=>Math.max(1.55/(.2126*S.c.aspect),1.6/.2126),dist=z=>far()*(close1()/far())**z;
 const look=()=>{const p=eye(),e=Math.min(1,zm*1.25);return[p[0]*e,mix(1.05,p[1]+Math.max(0,zm-1)*.22,e),p[2]*e]};
-const eye=()=>[M.g.position.x+off.x,.72+Math.min(.45,Math.max(0,M.g.position.y))*.8+off.y,M.g.position.z+off.z];
+const eye=()=>{if(L.lying){const q=L.at('bed',0,.80,-.12);return[q.x+off.x,q.y+off.y,q.z+off.z]}return stood()},stood=()=>[M.g.position.x+off.x,.72+Math.min(.45,Math.max(0,M.g.position.y))*.8+off.y,M.g.position.z+off.z];
 const apply=g=>{
   c.target.set(...g.t);
   S.c.position.set(g.t[0]+Math.sin(g.az)*Math.cos(g.el)*g.d,g.t[1]+Math.sin(g.el)*g.d,g.t[2]+Math.cos(g.az)*Math.cos(g.el)*g.d);
@@ -109,7 +109,7 @@ function tap(x,y){
   if(gaze)return peek();
   const r=cv.getBoundingClientRect();mouse.set((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2);ray.setFromCamera(mouse,S.c);
   const p=M.g.position,q=(b)=>ray.ray.intersectBox(b,hit)?hit.distanceTo(S.c.position):1e9;
-  mb.min.set(p.x-.36,p.y,p.z-.36);mb.max.set(p.x+.36,p.y+1.3,p.z+.36);
+  if(L.lying){const v=L.at('bed',0,.85,-.1);mb.min.copy(v).addScalar(-.42);mb.max.copy(v).addScalar(.42)}else{mb.min.set(p.x-.36,p.y,p.z-.36);mb.max.set(p.x+.36,p.y+1.3,p.z+.36)}
   let best=q(mb),who='meme';
   const h=ar.pick(mouse.x,mouse.y,S.c);if(h&&h.k!=='rug'&&h.d<best){best=h.d;who=h.k}
   if(who==='meme'&&best<1e9){host.poke?.();return L.poke()}
@@ -154,7 +154,7 @@ let edit=false,sel=null,moved=false,note=0,seen=null;
 const st0=$('.st'),pop=$('#pop'),bag=$('#bag'),tip=$('#tip'),fingers=new Set;let grab=null;
 const HELP='つかんで動かす。押すと、回す・しまう。';
 const tell=(t,keep)=>{tip.textContent=t;clearTimeout(note);if(!keep)note=setTimeout(()=>{tip.textContent=edit?HELP:tip.dataset.t},4200)};
-const JP={sofa:'ソファ',tea:'お茶のテーブル',desk:'配信デスク',nook:'絵本コーナー',flowers:'お花の木箱',trophy:'トロフィー棚',stars:'星のモビール',shelf:'本棚',sun:'窓'};
+const JP={sofa:'ソファ',tea:'お茶のテーブル',desk:'配信デスク',nook:'絵本コーナー',flowers:'お花の木箱',trophy:'トロフィー棚',stars:'星のモビール',shelf:'本棚',sun:'窓',sleep:'ベッド'};
 const draw=()=>{
   $('#undo').disabled=!ar.canUndo;$('#redo').disabled=!ar.canRedo;$('#reset').disabled=false;
   bag.replaceChildren();const o=ar.out,l=document.createElement('span');l.textContent=o.length?'しまった家具':'しまった家具はありません';bag.append(l);
@@ -216,7 +216,7 @@ $('#shot').onclick=async()=>{if(shooting||!fr||S.r.getContext().isContextLost())
     if(!dead)await host.photo?.(pic)}catch(e){console.warn(e);$('#pt').textContent='うまく撮れませんでした。もう一度ためしてください。'}finally{shooting=false}};
 on('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||host.quiet?.())return;if(photo){e.preventDefault();return camera(false)}if(!small&&!edit&&!gaze)host.close()},true); // 投稿の画面が閉じるより先に見る（いっしょに閉じてしまわないように）
 $('#home').onclick=()=>host.close();
-say.textContent=NM+'：'+L.A.rest.say();marks();light();
+say.textContent=NM+'：'+L.A.rest.say();marks();light();if(kept.length)tell('新しい家具「'+kept.join('・')+'」がふえました。置く所が足りないので「しまった家具」に入れてあります。「家具を動かす」から出せます。',true);
 requestAnimationFrame(tick);
 // 閉じる時は、絵をかく道具をぜんぶ返す（ほかの配信アプリのじゃまをしないように）
 const close=()=>{if(dead)return;dead=true;stop.abort();clearTimeout(note);clearTimeout(bye);clearTimeout(hintT);c.dispose();cv.removeEventListener('webglcontextlost',lost);S.s.traverse(o=>{o.geometry?.dispose();o.shadow?.dispose?.()});S.s.environment?.dispose();S.r.dispose();S.r.forceContextLoss();root.replaceChildren();root.className='';delete root.dataset.ready};
@@ -224,5 +224,5 @@ const close=()=>{if(dead)return;dead=true;stop.abort();clearTimeout(note);clearT
 const mini=on=>{small=on;if(edit)mode(false);if(gaze)watch(false);if(photo)camera(false);body.classList.toggle('r3s',on);cam('all');grip();marks();turned=false;W=0;wake()};
 mini(small);
 $('#pick').hidden=!host.pick;$('#pick').onclick=()=>host.pick();
-return{ok:true,mini,close,near(on=zm<=.5){cam(on?'near':'all');turned=false;off.set(0,0,0);go=goal(L.phase==='do'?side(L.act):undefined);marks();wake();return on},get zoom(){return zm},L,ar,cam:now,at(k){const v=L.bx[k].getCenter(new Vector3).project(S.c),r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},me(){const v=M.g.position.clone();v.y+=.7;v.project(S.c);const r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},get edit(){return edit},get gaze(){return gaze},get photo(){return photo}}
+return{ok:true,mini,close,near(on=zm<=.5){cam(on?'near':'all');turned=false;off.set(0,0,0);go=goal(L.phase==='do'?side(L.act):undefined);marks();wake();return on},get zoom(){return zm},L,ar,cam:now,at(k){const v=L.bx[k].getCenter(new Vector3).project(S.c),r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},me(){const v=new Vector3(...eye());v.project(S.c);const r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},get edit(){return edit},get gaze(){return gaze},get photo(){return photo}}
 }
