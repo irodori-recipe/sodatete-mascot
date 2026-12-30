@@ -10,13 +10,18 @@ if(typeof A!=='undefined')(()=>{
   // いまの3Dの相棒は「めめ」だけ。ほかの相棒の時は、めめのお部屋へ遊びに来た形（visit）にする
   window.room3Home=()=>kind==='3d'&&!broken&&room3On()?mine()?'mine':'visit':'';
   window.room3Btn=()=>room3On()?`<button class="sc" data-a="home3" aria-label="${room3Home()?'絵本のホームに切りかえる':'3Dのホームに切りかえる'}">${ic(room3Home()?'img':'room3')}${room3Home()?'2D':'3D'}</button>`:'';
-  window.room3Big=()=>`<button class="sc" data-a="room3" aria-label="お部屋を大きくひらく。もようがえや、眺める画面もここから">${ic('home')}お部屋</button>`;
+  window.room3Big=()=>`<button class="sc" data-a="room3" aria-label="お部屋を大きくひらく。家具を動かすのや、眺める画面もここから">${ic('home')}お部屋</button>`;
   // 2Dの模様がえで選んだ家具を、3Dにも置く
   const deco3=()=>JSON.stringify(typeof roomOn==='function'&&roomOn()?rmNow():{});
+  // 3Dのホームの右上のボタン。近くで見る・全体を見るは、2本指でつまむ操作の代わりにもなる
+  P.zin='<path d="M15.500 15.500 20 20M10.500 7.500v6M7.500 10.500h6M4 10.500a6.500 6.500 0 1 0 13 0a6.500 6.500 0 1 0-13 0"/>';P.zout='<path d="M15.500 15.500 20 20M7.500 10.500h6M4 10.500a6.500 6.500 0 1 0 13 0a6.500 6.500 0 1 0-13 0"/>';
+  let nearNow=false;const zlab=()=>nearNow?'お部屋の全体を見る':name()+'の近くで見る';
+  window.room3Top=()=>`<div class="r3t">${typeof roomOn==='function'&&roomOn()?`<button data-a="moyou">${ic('sofa')}模様がえ</button>`:''}<button data-a="r3zoom" aria-label="${esc(zlab())}">${ic(nearNow?'zout':'zin')}</button></div>`;
   const lib=()=>window.Room3D||new Promise((ok,no)=>{const s=document.createElement('script');s.src='room3d/room3d.js';s.onload=()=>window.Room3D?ok(window.Room3D):no(new Error('Room3D'));s.onerror=()=>{s.remove();no(new PackError('3Dのお部屋を読みこめませんでした。電波のよいところで、もう一度ためしてください'))};document.head.append(s)});
   const name=()=>mine()?nm():'めめ',drop=()=>{clearTimeout(bye);if(live3){live3.close();live3=window.room3Now=null}};
   async function start(){if(live3||busy)return;busy=true;box().innerHTML='<p class="r3w" role="status">お部屋のドアをあけています…</p>';
-    try{const L=await lib(),n=name(),look=deco3();live3=L.open(box(),{name:n,mini:!room3Full,deco:JSON.parse(deco3()),load:()=>S.room3,save:v=>{S.room3=room3Norm(v);save();return saveOK},close:()=>A.room3x(),
+    try{const L=await lib(),n=name(),look=deco3();live3=L.open(box(),{name:n,mini:!room3Full,deco:JSON.parse(deco3()),load:()=>S.room3,save:v=>{S.room3=room3Norm(v);save();return saveOK},close:()=>A.room3x(),pick:typeof roomOn==='function'&&roomOn()?()=>room3Pick():null,
+        zoomed(on){if(on===nearNow)return;nearNow=on;const b=$('[data-a=r3zoom]');if(b){b.innerHTML=ic(on?'zout':'zin');b.setAttribute('aria-label',zlab())}},
         // 道具をひらいている間・配信モードの間は、絵をかくのを休む
         quiet:()=>!!$('.ov')||!room3Full&&!$('#studio').hidden,
         // 撮った写真は、いつもの「画像を保存・ポスト」の画面へわたす
@@ -24,6 +29,8 @@ if(typeof A!=='undefined')(()=>{
         poke(){if(room3Full||!mine())return;speak(fill(pick(L_().tap)));window.voSay?.(say)}});
       if(!live3.ok)throw new PackError('この端末では、3Dを表示できませんでした');live3.name=n;live3.deco=look;window.room3Now=live3;if(!room3Full)$('#r3slot')?room3Place():room3Park()}
     catch(e){drop();box().innerHTML='';broken=true;full(false);if(tab==='home')render(1);oops(e,'3Dのお部屋をひらけませんでした')}finally{busy=false}}
+  // 大きくひらいたお部屋から、家具をえらぶ。閉じたら、新しい家具でひらき直す
+  function room3Pick(){A.moyou();const t=setInterval(()=>{if($('.ov'))return;clearInterval(t);if(room3Full&&live3&&live3.deco!==deco3()){drop();start().then(()=>$('#r3-pick')?.focus({preventScroll:true}))}},250)}
   const L_=()=>L();
   function full(on){window.room3Full=on;$('#app').classList.toggle('r3',on);for(const e of['#hud','#view','#nav','#mini'])$(e).inert=on;if(on){$('#studio').after(box());box().hidden=false}live3?.mini(!on)}
   // ホームを描き直す時は、3Dの画面をいったん外へよけて、新しいホームへもどす
@@ -31,6 +38,7 @@ if(typeof A!=='undefined')(()=>{
   window.room3Place=()=>{const s=$('#r3slot');if(room3Full||!s)return;clearTimeout(bye);// 模様がえの画面をひらいている間は待って、閉じてから新しい家具に置きかえる
     if(live3&&live3.name!==name())drop();if(live3&&live3.deco!==deco3()){if($('.ov')){clearTimeout(later);later=setTimeout(()=>{if(live3)room3Place()},300)}else drop()}s.append(box());box().hidden=false;start()};
   Object.assign(A,{home3(){kind=room3Home()?'2d':'3d';broken=false;try{localStorage.setItem(KIND,kind)}catch{}if(kind==='2d')drop();render(1);$('[data-a=home3]')?.focus({preventScroll:true})},
+  r3zoom(){live3?.near()},
   room3(){if(room3Full||!room3On())return;window.voStop?.();full(true);start();$('#r3-home')?.focus({preventScroll:true})},
   room3x(){if(!room3Full)return;full(false);if(tab==='home')render(1);else room3Park();$('[data-a=room3]')?.focus({preventScroll:true})}});
   render(1);

@@ -12,3 +12,4 @@
 @media(min-width:700px){.rms2{grid-template-columns:repeat(4,1fr)}.ov .sheet.rms{max-width:760px;height:auto}.rmv{height:min(40dvh,400px)}.rmc.chips{flex-wrap:wrap}.sheet .rmc.chips{flex-wrap:wrap;overflow:visible}}
 @media(max-height:680px){.rmv{height:34dvh}}
 .rmn{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.rmpl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.rmpl li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;font-size:14px}.rmpl li+li{border-top:1px solid var(--line);padding-top:8px}.rmpl :is(b,span){word-break:keep-all;overflow-wrap:anywhere}

@@ -2,7 +2,7 @@
 import {Group,Mesh,MeshStandardMaterial,MeshBasicMaterial,Shape,Path,ExtrudeGeometry,TorusGeometry,PlaneGeometry,DoubleSide,CapsuleGeometry} from 'three';
 import {contact,sky as skyOf,biscuit as bisC,texOf} from './real.js';
 const {sin,cos,PI,round,max}=Math;
-export const sweets=({put,box,turn,tube,ball,star,mat,col,tex,cup1,lampOn,hang,picture})=>{
+export const sweets=({desk,flowers,put,box,turn,tube,ball,star,mat,col,tex,cup1,lampOn,hang,picture})=>{
   const PINK='#f2a3ae',CREAM='#fff3dd',MINT='#a5d6cb',CH='#834e34';
   const bis=()=>mat('bis',()=>{const t=texOf(bisC());return{map:t,bumpMap:t,bumpScale:1.2,roughness:.82,userData:{uv:[1.1,1.1]}}}),choco=()=>col(CH,.36),cocoa=()=>col('#653b28',.6),pink=()=>col(PINK,.7),cream=()=>col(CREAM,.55),mint=()=>col(MINT,.5),hole=()=>col('#a8662f',.95);
   // ふちが波になった板（ビスケット）。holes は [左, 下, 右, 上]
@@ -73,5 +73,21 @@ export const sweets=({put,box,turn,tube,ball,star,mat,col,tex,cup1,lampOn,hang,p
     wall:()=>mat('wallsw',()=>({roughness:.93,map:tex(512,1024,(x,w,h)=>{const y=h*.70;x.fillStyle='#fdeeeb';x.fillRect(0,0,w,h);x.fillStyle='#fbe6e3';x.fillRect(0,0,w/2,h);x.fillStyle='#f1cdc7';x.fillRect(0,y,w,h-y);x.strokeStyle='#e2b2aa';x.lineWidth=5;for(const i of[0,1]){x.beginPath();x.roundRect(i*256+26,y+72,204,h-y-150,10);x.stroke()}
       const drip=(o,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,y-20+o);x.lineTo(w,y-20+o);x.lineTo(w,y+14+o);for(let i=7;i>=0;i--)x.arc(i*64+32,y+14+o,32,0,PI);x.fill()};drip(7,'rgba(150,80,70,.22)');drip(0,'#fff9ef')})})),
     floor:()=>mat('floorsw',()=>{const c=bisC(),t=tex(1024,1024,(x,w,h)=>{const n=8,q=w/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const r=(i*37+j*61)%7/7;x.drawImage(c,(i*53)%116,(j*71)%116,140,140,i*q,j*q,q,q);x.fillStyle='#fff0cc';x.globalAlpha=.30+r*.16;x.fillRect(i*q,j*q,q,q);x.globalAlpha=1;x.strokeStyle='#c08345';x.lineWidth=5;x.strokeRect(i*q,j*q,q,q);x.strokeStyle='rgba(255,236,190,.55)';x.lineWidth=2;x.strokeRect(i*q+5,j*q+5,q-10,q-10);x.fillStyle='#b06f36';for(const a of[.3,.7])for(const b of[.3,.7]){x.beginPath();x.arc((i+a)*q,(j+b)*q,4.5,0,7);x.fill()}}});return{map:t,bumpMap:t,bumpScale:1,roughness:.72}}),
-    skirt:choco,
+    skirt:choco,stoolLeg:cream,
+    // ビスケットとキャンディの配信デスク
+    desk:()=>desk({id:'sw',wood:bis(),leg:stripe('cane',CREAM,'#ee8d9b',2,1.6),body:col('#fbdfe2',.45),mic:mint(),gold:pink(),knob:col('#d9363c',.3),keys:['#f2b9c1','#fff3dd','#fffaf4'],mug:g=>F.mug(g),
+      screen(x,w,h){const q=x.createLinearGradient(0,0,0,h);q.addColorStop(0,'#fbd3dc');q.addColorStop(1,'#fff3dd');x.fillStyle=q;x.fillRect(0,0,w,h);const e=(c,a,b,r,t)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,r,t,0,0,7);x.fill()};e('#a5d6cb',110,250,190,84);e('#f2a3ae',310,256,170,74);for(const[a,b,k]of[[250,62,1],[322,40,.7]]){e('#fff',a,b,28*k,18*k);e('#fff',a+24*k,b+5*k,20*k,13*k);e('#fff',a-24*k,b+6*k,18*k,12*k)}x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.roundRect(22,24,112,120,12);x.fill();['#f2a3ae','#7cc3b4','#f4c65a','#f2a3ae'].forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.roundRect(36,42+i*25,[84,60,74,48][i],9,4);x.fill()})}}),
+    // マカロンの座面と、ハートの背もたれ
+    chair(){const g=new Group,l=cream();g.add(contact(.44,.44,true,.5,.16));for(const x of[-1,1])for(const z of[-1,1])put(g,tube([[x*.20,0,z*.20],[x*.15,.36,z*.15]],.023,l,4));macaron(g,0,.335,0,.238,.177,PINK);
+      for(const x of[-.10,.10])put(g,tube([[x,.42,.19],[x*1.1,.66,.245]],.018,l,4));const s=new Shape;s.moveTo(0,-.15);s.bezierCurveTo(-.10,-.07,-.215,.0,-.215,.095);s.bezierCurveTo(-.215,.20,-.06,.215,0,.115);s.bezierCurveTo(.06,.215,.215,.20,.215,.095);s.bezierCurveTo(.215,.0,.10,-.07,0,-.15);const e=new ExtrudeGeometry(s,{depth:.03,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:4,curveSegments:16});e.translate(0,0,-.015);put(g,new Mesh(e,pink()),0,.735,.255,{r:[.16,0,0]});return g},
+    // 板チョコの引き出し、クリームの天板
+    chest(){const g=new Group,W=1.42,H=.50,D=.42;g.add(contact(W,D,false,.6));for(const x of[-1,1])for(const z of[-1,1])put(g,turn([[0,0],[.036,0,.01],[.050,.13],[0,.13]],pink(),16),x*(W/2-.10),0,z*(D/2-.08));put(g,box(W,H,D,.05,cocoa()),0,.12+H/2,0);put(g,box(W+.05,.075,D+.05,.035,cream()),0,.12+H+.002,0);
+      for(let i=0;i<9;i++){const l=[.05,.085,.06,.10,.055,.08,.11,.06,.09][i],m=ball(1,cream(),14);m.scale.set(.070,l,.028);put(g,m,-.62+i*.155,.12+H-.03,D/2+.012)}
+      for(const x of[-1,1])for(const y of[0,1]){const X=x*(W/4-.005),Y=.12+H*(.24+y*.42);for(const q of[-1,0,1])put(g,box(.198,.165,.03,.016,choco()),X+q*.206,Y,D/2+.004);put(g,ball(.030,col('#d9363c',.3),14),X,Y,D/2+.040)}
+      const t=.12+H+.04;jar(g,-.46,t,.02,1.15);cupcake(g,-.18,t,.05,.075,MINT);const b=new Group;b.position.set(.42,t,.02);b.rotation.y=.35;put(b,box(.26,.15,.22,.016,pink()),0,.075,0);put(b,box(.045,.156,.226,.008,cream()),0,.077,0);put(b,box(.266,.156,.045,.008,cream()),0,.077,0);bow(b,0,.185,0,.075,cream());g.add(b);return g},
+    // ペロペロキャンディの花だん
+    flowers:()=>flowers({wood:bis(),soil:cocoa(),bloom(g){[[-.33,.02,.36,PINK,0],[-.22,-.06,.47,'#f8d774',.5],[-.12,.05,.31,MINT,.2],[0,-.04,.44,PINK,.9],[.11,.05,.33,'#f8d774',.4],[.22,-.05,.48,MINT,.7],[.33,.03,.35,PINK,.1]].forEach(([x,z,H,c,a],i)=>{const h=H*.74,f=new Group;f.position.set(x,.19,z);f.rotation.set(.05*cos(i*2),a*.5-.2,.06*sin(i*3));put(f,tube([[0,0,0],[0,h*.5,0],[0,h,0]],.009,col('#fffaf0',.4),3));const d=turn([[0,-.018],[.082,-.018,.016],[.082,.018,.016],[0,.018]],swirl('lol'+c.slice(1),c,CREAM,1,2.4),34);flat(d);put(f,d,0,h+.05,0,{r:[PI/2,0,0]});g.add(f)});for(const[x,z]of[[-.27,.08],[.05,.09],[.28,.09],[-.05,-.09]])put(g,whip(.050,.062),x,.20,z)}}),
+    // キャンディのびん
+    yarn(){const g=new Group,B=[[-.075,.075,.05,PINK],[.085,.075,.03,'#f8d774'],[0,.075,-.09,MINT],[-.02,.075,.11,CREAM],[-.09,.175,-.03,'#f8d774'],[.05,.18,.08,PINK],[.07,.185,-.06,CREAM],[-.04,.19,.075,MINT],[0,.275,0,PINK],[.09,.28,.03,MINT],[-.085,.275,.03,CREAM]];g.add(contact(.42,.42,true,.55,.14));
+      B.forEach(([x,y,z,c],i)=>{const m=ball(.056,swirl('cd'+c.slice(1),c,'#fffaf0',5,.35),20);put(g,m,x,y,z,{r:[i,i*.7,i*1.3]})});put(g,turn([[0,.004],[.165,.004,.03],[.195,.06,.04],[.195,.28,.05],[.145,.345,.03],[.145,.37]],glass(),44),0,0,0,{ns:1});put(g,turn([[0,.36],[.165,.36,.012],[.165,.41,.02],[0,.42]],pink(),40),0,0,0);put(g,ball(.034,cream(),16),0,.445,0);bow(g,0,.335,.155,.085,mint());return g},
   };return F};

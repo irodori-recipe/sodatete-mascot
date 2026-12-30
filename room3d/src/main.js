@@ -23,8 +23,9 @@ try{S=stage(cv)}catch(e){console.warn(e);$('#msg').textContent='この端末で�
 const M=meme({line:1}),rm=room(true,['home'],host.deco,()=>wake?.()),FT=foot(),c=new OrbitControls(S.c,cv),st={time:(h=>h<5||h>=19?'night':h<10?'morn':h<16?'day':'eve')(new Date().getHours()),cam:'all'};
 M.line.forEach(l=>{l.visible=false});
 S.s.add(M.g,rm.g,FT);
-Object.assign(c,{enablePan:false,enableDamping:true,minDistance:4,maxDistance:60,minPolarAngle:.5,maxPolarAngle:1.52,minAzimuthAngle:-.05,maxAzimuthAngle:Math.PI/2+.05,rotateSpeed:.7});
+Object.assign(c,{enablePan:false,enableDamping:true,minDistance:3,maxDistance:60,minPolarAngle:.5,maxPolarAngle:1.52,minAzimuthAngle:-.05,maxAzimuthAngle:Math.PI/2+.05,rotateSpeed:.7});
 const opt={size:Z,night:0,auto:!calm,say(text,act,ph){say.textContent=NM+'：'+text;$$('[data-act]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act===act));if(ph==='do'&&st.cam==='near'&&!held&&!gaze)go=goal(side(act))}};
+let zm=0;const cam=v=>{st.cam=v;zm=v==='near'?1:0};
 let small=!!host.mini,turned=false,sv=0,W=0,H=0,till=0,last=0,fr=0,go=null,held=false,sun=0;
 const ar=arrange(rm,Z,host),L=life(M,rm,FT,opt,ar),lamp=rm.it.lamp.userData.light,dawn=morning(rm);
 const wake=()=>{till=performance.now()+3000},mix=(a,b,k)=>a+(b-a)*k;
@@ -37,10 +38,12 @@ const side=a=>{const b=L.A[a].az;if(!(a in A0)||!L.spot)return b;let d=(L.spot.r
 // 写真では、指で動かした位置を覚えて、めめが動いてもその構図のままついていく（離したあとの余韻も入れる）
 const off=new Vector3;let photo=false,loose=0;const free=()=>photo&&st.cam==='near'&&!go&&(held||performance.now()<loose);
 const goal=az=>{
-  const a=S.c.aspect,k=.2126,w=(Z.W+Z.D)/9.6;
-  if(st.cam==='all')return{t:[0,1.05,0],az:Math.PI/4,el:.47,d:photo?Math.max(4.15*w/(k*a),3.75/k):Math.max(3.75*w/(k*a),(3+(w-1)*3.6)/k)};
-  return{follow:true,t:eye(),az:az??c.getAzimuthalAngle(),el:.27,d:Math.max(1.55/(k*a),1.6/k)};
+  if(zm<=0)return{t:[0,1.05,0],az:Math.PI/4,el:.47,d:far()};
+  return{follow:true,t:look(),az:az??c.getAzimuthalAngle(),el:mix(.47,.27,Math.min(1,zm)),d:dist(zm)};
 };
+// 寄りぐあい zm：0＝お部屋の全体、1＝めめの近く、それより上＝もっと近く。寄るほど、まんなかがお部屋からめめへうつる
+const far=()=>{const a=S.c.aspect,k=.2126,w=(Z.W+Z.D)/9.6;return photo?Math.max(4.15*w/(k*a),3.75/k):Math.max(3.75*w/(k*a),(3+(w-1)*3.6)/k)},close1=()=>Math.max(1.55/(.2126*S.c.aspect),1.6/.2126),dist=z=>far()*(close1()/far())**z;
+const look=()=>{const p=eye(),e=Math.min(1,zm*1.25);return[p[0]*e,mix(1.05,p[1]+Math.max(0,zm-1)*.22,e),p[2]*e]};
 const eye=()=>[M.g.position.x+off.x,.72+Math.min(.45,Math.max(0,M.g.position.y))*.8+off.y,M.g.position.z+off.z];
 const apply=g=>{
   c.target.set(...g.t);
@@ -53,7 +56,16 @@ const light=()=>{
   body.classList.remove('morn','eve','night');if(st.time!=='day')body.classList.add(st.time);
   L.bake();shade(true,true);wake();if(photo)paper();
 };
-const marks=()=>$$('[data-k]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]===b.dataset.v));
+const marks=()=>{$$('[data-k]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]===b.dataset.v));host.zoomed?.(zm>.5)};
+// 2本指でつまむ・広げる（パソコンは、ホイール）。もようがえ・写真・眺める画面では、いままでどおりカメラだけを動かす
+const mine=()=>!edit&&!photo&&!gaze,grip=()=>{c.enableZoom=!mine()};
+const zoom=(z,z0,el)=>{zm=Math.max(0,Math.min(1.5,z));if(zm<.04)zm=0;st.cam=zm>.5?'near':'all';go=null;turned=true;const n=now();apply({t:look(),az:n.az,el:Math.max(.08,Math.min(1.05,el-.2*(Math.min(1,zm)-Math.min(1,z0)))),d:dist(zm)});c.update();marks();wake()};
+let pin=null;const gapOf=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)||1;
+cv.addEventListener('touchstart',e=>{if(e.touches.length!==2||!mine()){pin=null;return}e.preventDefault();pin={g:gapOf(e),z:zm,el:now().el}},{passive:false});
+cv.addEventListener('touchmove',e=>{if(!pin||e.touches.length!==2)return;e.preventDefault();held=true;zoom(pin.z+Math.log(gapOf(e)/pin.g)/Math.log(far()/close1())*1.15,pin.z,pin.el)},{passive:false});
+for(const k of['touchend','touchcancel'])cv.addEventListener(k,()=>{if(pin){pin=null;held=false;wake()}});
+cv.addEventListener('gesturestart',e=>e.preventDefault());
+cv.addEventListener('wheel',e=>{if(!mine()||small&&!e.ctrlKey)return;e.preventDefault();const d=Math.max(-60,Math.min(60,e.deltaY*(e.deltaMode?16:1)));zoom(zm-d*(e.ctrlKey?.012:.0022),zm,now().el)},{passive:false});
 const fit=()=>{
   const w=cv.clientWidth,h=cv.clientHeight;
   if(!w||!h)return false;
@@ -79,11 +91,11 @@ function tick(t){
   if(gaze)direct(dt,t);
   if(go){
     const k=calm?1:1-Math.exp(-dt*5),n=now();
-    if(go.follow)go.t=eye();
+    if(go.follow)go.t=look();
     const q={t:n.t.map((v,i)=>mix(v,go.t[i],k)),az:mix(n.az,go.az,k),el:mix(n.el,go.el,k),d:mix(n.d,go.d,k)};
     apply(q);if(Math.abs(n.d-go.d)<.02&&Math.abs(n.az-go.az)<.004)go=null;
     till=t+300;
-  }else if(st.cam==='near'&&!gaze&&!free()){const k=1-Math.exp(-dt*5),p=eye(),d=p.map((v,i)=>(v-c.target.getComponent(i))*k);const v=new Vector3(...d);c.target.add(v);S.c.position.add(v)}
+  }else if(zm>0&&!gaze&&!free()){const k=1-Math.exp(-dt*5),p=look(),d=p.map((v,i)=>(v-c.target.getComponent(i))*k);const v=new Vector3(...d);c.target.add(v);S.c.position.add(v)}
   if(photo){c.target.clamp(LO,HI)}
   c.update();
   S.r.render(S.s,S.c);
@@ -112,7 +124,7 @@ on('pointerup',e=>{const d=dn;dn=null;if(d&&!d.no&&e.pointerId===d.id&&Math.hypo
 on('pointercancel',()=>{dn=null});
 c.addEventListener('start',()=>{turned=true;rest=performance.now()+9000;go=null;held=true;wake()});
 c.addEventListener('end',()=>{held=false;loose=performance.now()+700;rest=performance.now()+9000;wake()});
-$$('[data-k]').forEach(b=>{b.onclick=()=>{const k=b.dataset.k;st[k]=b.dataset.v;marks();if(k==='time')light();else off.set(0,0,0),turned=false,go=goal(L.phase==='do'?side(L.act):undefined)}});
+$$('[data-k]').forEach(b=>{b.onclick=()=>{const k=b.dataset.k;if(k==='time')st.time=b.dataset.v;else cam(b.dataset.v);marks();if(k==='time')light();else off.set(0,0,0),turned=false,go=goal(L.phase==='do'?side(L.act):undefined)}});
 $$('[data-act]').forEach(b=>{b.onclick=()=>L.go(b.dataset.act)});
 const au=$('#auto');au.onclick=()=>{opt.auto=!opt.auto;au.setAttribute('aria-pressed',opt.auto)};au.setAttribute('aria-pressed',opt.auto);
 const lost=e=>e.preventDefault();cv.addEventListener('webglcontextlost',lost);
@@ -130,9 +142,9 @@ const shot=(dt)=>{gt+=dt;const n=Math.floor(gt/CUT)%3,s=Math.sin(gt*.11),a=S.c.a
   return{t:[0,1.05,0],az:Math.PI/4+s*.30,el:.47+Math.sin(gt*.07)*.05,d:all*1.04}};
 const direct=(dt,t)=>{if(held||t<rest||calm)return;const g=shot(dt),n=now(),k=1-Math.exp(-dt*1.1);apply({t:n.t.map((v,i)=>mix(v,g.t[i],k)),az:mix(n.az,g.az,k),el:mix(n.el,g.el,k),d:mix(n.d,g.d,k)});c.update()};
 const peek=()=>{back.classList.add('on');clearTimeout(bye);bye=setTimeout(()=>back.classList.remove('on'),3500)};
-const watch=on=>{gaze=on;body.classList.toggle('gaze',on);go=null;turned=false;rest=0;gt=0;
+const watch=on=>{gaze=on;grip();body.classList.toggle('gaze',on);go=null;turned=false;rest=0;gt=0;
   if(on){keepAuto=opt.auto;opt.auto=!calm;$('#hint').hidden=false;hintT=setTimeout(()=>{$('#hint').hidden=true},4000);peek();back.focus({preventScroll:true})}
-  else{opt.auto=keepAuto;st.cam='all';marks();back.classList.remove('on');clearTimeout(bye);go=goal();$('#look').focus({preventScroll:true})}wake()};
+  else{opt.auto=keepAuto;cam('all');marks();back.classList.remove('on');clearTimeout(bye);go=goal();$('#look').focus({preventScroll:true})}wake()};
 $('#look').onclick=()=>watch(true);back.onclick=()=>watch(false);
 on('keydown',e=>{if(!gaze)return;if(e.key==='Escape'){e.preventDefault();watch(false)}else peek()});
 on('mousemove',e=>{if(gaze&&Math.abs(e.movementX)+Math.abs(e.movementY)>3)peek()});
@@ -154,7 +166,7 @@ const after=()=>{L.survey();L.dodge();L.bake();shade(true,true);wake();draw();if
 const blocked=()=>{const l=L.lost();return l.length?NM+'が行けない所：'+l.map(k=>JP[k]).join('、'):''};
 const choose=k=>{sel=k;opt.watch=k?rm.it[k].position:null;pop.hidden=!k;bag.hidden=!!k;if(k){$('#name').textContent=NAME[k];$('#turn').hidden=!!WALL[k];ar.show(k,ar.P[k],true)}else ar.show(null);wake()};
 const mode=on=>{
-  edit=on;body.classList.toggle('edit',on);grab=null;if(on){$('#msg').hidden=true;opt.hold=opt.auto;opt.auto=false;L.go('rest');st.cam='all';marks();turned=false;go=goal();tell(HELP,true);say.textContent=NM+'：もようがえを見ています'}
+  edit=on;grip();body.classList.toggle('edit',on);grab=null;if(on){$('#msg').hidden=true;opt.hold=opt.auto;opt.auto=false;L.go('rest');cam('all');marks();turned=false;go=goal();tell(HELP,true);say.textContent=NM+'：模様がえを見ています'}
   else{const t=seen;choose(null);opt.auto=opt.hold;tip.textContent=tip.dataset.t;clearTimeout(note);after();const a=t&&ar.has(t)&&L.OWN[t];
     if(!(a&&L.go(a)))say.textContent=NM+'：'+L.A.rest.say();const m=blocked();if(m)tell(m)}
   seen=null;draw();wake()};
@@ -190,7 +202,7 @@ const paper=()=>{const[b,ink]=backs(ph.bg,st.time);cv.style.background=b?`linear
   const e=$('#cap'),h=Math.min(cv.clientWidth,cv.clientHeight),r=cv.parentNode;e.hidden=!ph.name;if(ph.name){const w=words();e.children[0].textContent=w[0];e.children[1].textContent=w[1];e.style.cssText=`left:${cv.offsetLeft+h*.045}px;bottom:${r.clientHeight-cv.offsetTop-cv.clientHeight+h*.04}px;font-size:${h*.045}px;color:${ink[0]};text-shadow:0 0 .35em ${ink[1]},0 0 .12em ${ink[1]}`}};
 const pmarks=()=>{$$('[data-p]').forEach(b=>b.setAttribute('aria-pressed',ph[b.dataset.p]===b.dataset.v));$('#name1').setAttribute('aria-pressed',ph.name)};
 const setPose=v=>{ph.pose=opt.pose=v;opt.auto=wasAuto&&!v;if(v&&v!=='look'&&L.act!=='rest'&&!(L.act==='sofa'&&L.phase==='do'))L.go('rest');pmarks();wake()};
-const camera=on=>{if(edit)return;photo=on;off.set(0,0,0);body.classList.toggle('photo',on);c.enablePan=on;c.minDistance=on?2.6:4;turned=false;go=null;st.cam='all';
+const camera=on=>{if(edit)return;photo=on;off.set(0,0,0);body.classList.toggle('photo',on);c.enablePan=on;c.minDistance=on?2.6:3;turned=false;go=null;cam('all');grip();
   if(on){wasAuto=opt.auto;Object.assign(ph,{pose:'',bg:'room',name:false});cv.style.setProperty('--ra',SHAPE[ph.shape][0]/SHAPE[ph.shape][1]);$('#pt').textContent=matchMedia('(pointer:coarse)').matches?'指1本で回す、2本で大きさと位置':'ドラッグで回す、ホイールで大きさ、右ボタンで位置';pmarks()}
   else{opt.pose='';opt.auto=wasAuto;opt.eye=null;cv.style.background='';$('#cap').hidden=true}
   marks();W=0;wake();(on?$('#shot'):$('#photo')).focus({preventScroll:true})};
@@ -209,7 +221,8 @@ requestAnimationFrame(tick);
 // 閉じる時は、絵をかく道具をぜんぶ返す（ほかの配信アプリのじゃまをしないように）
 const close=()=>{if(dead)return;dead=true;stop.abort();clearTimeout(note);clearTimeout(bye);clearTimeout(hintT);c.dispose();cv.removeEventListener('webglcontextlost',lost);S.s.traverse(o=>{o.geometry?.dispose();o.shadow?.dispose?.()});S.s.environment?.dispose();S.r.dispose();S.r.forceContextLoss();root.replaceChildren();root.className='';delete root.dataset.ready};
 // 小さく（ホームの中）と、画面いっぱいの切りかえ。同じお部屋を使いつづける
-const mini=on=>{small=on;if(edit)mode(false);if(gaze)watch(false);if(photo)camera(false);body.classList.toggle('r3s',on);c.enableZoom=!on;st.cam='all';marks();turned=false;W=0;wake()};
+const mini=on=>{small=on;if(edit)mode(false);if(gaze)watch(false);if(photo)camera(false);body.classList.toggle('r3s',on);cam('all');grip();marks();turned=false;W=0;wake()};
 mini(small);
-return{ok:true,mini,close,L,ar,cam:now,at(k){const v=L.bx[k].getCenter(new Vector3).project(S.c),r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},me(){const v=M.g.position.clone();v.y+=.7;v.project(S.c);const r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},get edit(){return edit},get gaze(){return gaze},get photo(){return photo}}
+$('#pick').hidden=!host.pick;$('#pick').onclick=()=>host.pick();
+return{ok:true,mini,close,near(on=zm<=.5){cam(on?'near':'all');turned=false;off.set(0,0,0);go=goal(L.phase==='do'?side(L.act):undefined);marks();wake();return on},get zoom(){return zm},L,ar,cam:now,at(k){const v=L.bx[k].getCenter(new Vector3).project(S.c),r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},me(){const v=M.g.position.clone();v.y+=.7;v.project(S.c);const r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},get edit(){return edit},get gaze(){return gaze},get photo(){return photo}}
 }

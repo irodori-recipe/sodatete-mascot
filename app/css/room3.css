@@ -58,6 +58,7 @@
 }
 #room3 #r3-edit{position:absolute;right:12px;top:10px;z-index:2}
 #room3.edit #r3-edit{display:none}
+#room3 #r3-pick{position:absolute;right:12px;top:62px;z-index:2}#room3.edit #r3-pick,#room3.gaze #r3-pick,#room3.photo #r3-pick{display:none}
 #room3.morn{background:linear-gradient(#eaf1f8 0 50%,#f6d9b8 100%)}
 #room3 #r3-look{position:absolute;left:12px;top:10px;z-index:2}
 #room3.edit #r3-look{display:none}
@@ -81,12 +82,12 @@
 @media(max-height:560px){#room3 header{padding-top:4px}#room3 #r3-home{top:4px}}
 #room3 .r3w{grid-row:1/-1;place-self:center;font-weight:700}
 @media(max-height:680px){.scs:has([data-a=room3]){gap:7px}}
-#room3 canvas{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),#0000);mask-image:linear-gradient(#000 calc(100% - 36px),#0000)}
+#room3 canvas{-webkit-mask-image:linear-gradient(#0000,#000 22px calc(100% - 36px),#0000);mask-image:linear-gradient(#0000,#000 22px calc(100% - 36px),#0000)}
 /* 3Dのホーム：いつものホームの部屋の所に、3Dのお部屋を入れる。文字とボタンは、いつものホームのものを使う */
 #r3slot{position:absolute;inset:0}
 #room3.r3s{z-index:0;grid-template-rows:minmax(0,1fr)}
 #room3.r3s header,#room3.r3s footer,#room3.r3s .st>button,#room3.r3s #r3-hint{display:none}
-#room3.r3s canvas{-webkit-mask-image:none;mask-image:none;touch-action:pan-y!important}
+#room3.r3s canvas{-webkit-mask-image:linear-gradient(#0000,#000 22px calc(100% - 40px),#0000);mask-image:linear-gradient(#0000,#000 22px calc(100% - 40px),#0000);touch-action:pan-y!important}
 .r3h .bub{max-width:300px}@media(max-width:699px){.r3h .bub:not([hidden]){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;font-size:14px;padding:8px 14px}}
 /* スマホの3Dのホームは、ボタンを下に横一列。お部屋にかぶせない */
 @media(max-width:699px){.r3h .scs{display:flex;gap:5px;bottom:30px}.r3h .scs .sc{width:calc((100cqw - 45px)/6);max-width:66px;height:60px;border-radius:17px;font-size:12px;letter-spacing:-.02em}#room3.r3s .st{margin-bottom:80px}}
@@ -109,3 +110,7 @@
 @media(min-width:760px){#room3.photo #r3-ph{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center}}
 @media(max-width:400px){#room3.photo #r3-ph .g{gap:5px}#room3.photo #r3-ph>.g{column-gap:9px}#room3.photo #r3-ph button{min-width:44px}#room3.photo #r3-ph button:not(.c){padding:0 6px;font-size:13px}}
 @media(max-width:380px){#room3.photo #r3-ph .g,#room3.photo #r3-ph>.g{gap:4px}}
+/* 3Dのホームの右上：模様がえと、近くで見る */
+.r3h .r3t{position:absolute;right:10px;top:12px;z-index:3;display:flex;gap:6px}
+.r3h .r3t button{min-width:44px;height:44px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 10px}.r3h .r3t button:last-child{padding:0}
+@media(max-width:350px){.r3h .r3t button{font-size:0;gap:0}}
