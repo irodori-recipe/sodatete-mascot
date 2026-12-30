@@ -143,6 +143,10 @@ export function life(M,rm,FT,o,ar){
   const dodge=()=>{if(ph==='hop'||ph==='down'||ph==='do'&&sp.seat||room(g.position.x,g.position.z)>-.06)return false;const q=snap(g.position.x,g.position.z);if(hypot(q[0]-g.position.x,q[1]-g.position.z)<.03)return false;if(ph==='do')A[act].off?.();hop={a:g.position.clone(),b:new Vector3(q[0],ground(...q),q[1]),r0:g.rotation.y,r1:g.rotation.y};ph='down';t=0;bake=1;next=['rest'];o.say?.('おっとっと',act,ph);return true};
   const poke=()=>{if(!hi)hi=2.2;pop('heart',top(0,2.7,.2),[0,.3,.05])};
   function start(){ph='do';t=0;bake=1;A[act].on?.();o.say?.(A[act].say(),act,ph)}
+  // 写真のポーズ：カメラのほうを見る。床に立っている時は体ごと、家具で何かしている時は顔だけ
+  const posed=p=>{const v=o.eye,free=act==='rest'||act==='dance';if(!v)return p;const w=atan2(v.x-g.position.x,v.z-g.position.z),d=hypot(v.x-g.position.x,v.z-g.position.z);p={...p};if(free){p.turn=turn(sp.r,w);p.live=0;p.side=0}
+    const y=max(-.8,min(.8,turn(g.rotation.y,w))),up=-min(.32,atan2(v.y-g.position.y-.85,d)*.55);shut=0;p.head=[up,y,o.pose==='tilt'?.30:0];
+    if(free||act==='sofa'){if(o.pose==='wave'){p.armL=[.42,.12+sin(t*9)*.10,.12];p.armR=REST;p.head[2]=.10}if(o.pose==='cheer'){p.armL=p.armR=[.36,.29+sin(t*6)*.02,.04];p.chest=[-.05,0,0]}if(o.pose==='tilt'){p.armL=p.armR=REST;p.chest=[0,0,.05]}if(act==='rest'&&o.pose==='look')p.armL=p.armR=REST}return p};
   function step(dt){
     t+=dt;shut=0;const air=ph==='hop'||ph==='down';let p={},k=1-exp(-dt*11),y=ground(g.position.x,g.position.z),lift=0,moved=false;
     if(ph!=='hop'&&!(ph==='do'&&sp.seat)&&!air)foot.copy(g.position);
@@ -157,7 +161,7 @@ export function life(M,rm,FT,o,ar){
       const sit=ph==='hop'?ease((u-.35)/.6):1-ease(u/.6);p={legL:[-1.42*sit,.1,0],legR:[-1.42*sit,-.1,0],armL:[.42,.02,.12],armR:[.42,.02,.12]};
       if(u>=1){if(ph==='hop'){start();if(next){const n=next;next=null;go(...n)}}else{const n=next??['rest'];next=null;begin(...n)}}
     }else{
-      const a=A[act];p=a.pose.call(a,t,dt)??{};if(sp.seat)y=sp.seat.y;lift=p.lift??0;
+      const a=A[act];p=a.pose.call(a,t,dt)??{};if(o.pose)p=posed(p);if(sp.seat)y=sp.seat.y;lift=p.lift??0;
       g.rotation.y+=turn(g.rotation.y,sp.r+(p.turn??0))*(1-exp(-dt*(p.live?30:10)));
       const sd=p.side??0;g.position.x=(sp.seat??sp.near).x+cos(sp.r)*sd;g.position.z=(sp.seat??sp.near).z-sin(sp.r)*sd;
       if(o.auto&&t>a.dur&&!next)go(pick());
@@ -178,5 +182,5 @@ export function life(M,rm,FT,o,ar){
   // 今の置き方で、行けない場所の名前
   const lost=()=>Object.keys(NEED).filter(k=>ar.has(NEED[k])&&!find(k));
   const OWN={sofa:'sofa',lamp:'sofa',table:'tea',snack:'tea',stool:'tea',stool2:'tea',desk:'desk',chair:'desk',nook:'nook',yarn:'nook',flowers:'flowers',trophy:'trophy',chest:'trophy',mobile:'stars',plant:'stars',window:'sun',shelf:'shelf',frame:'shelf',rug:'dance'};
-  return{lost,dodge,find,NEED,step,go,poke,pick,survey,path,room,solid,log,A,OWN,bx,snap,bake(){bake=1},get act(){return act},get phase(){return ph},get t(){return t},get spot(){return sp},say:()=>ph==='do'?A[act].say():null};
+  return{lost,dodge,find,NEED,step,go,poke,pick,survey,path,room,solid,log,A,OWN,bx,snap,bake(){bake=1},wink(){if(shut)return;blink=max(blink,1);M.eyes.forEach(e=>{e.scale.y=.098})},get act(){return act},get phase(){return ph},get t(){return t},get spot(){return sp},say:()=>ph==='do'?A[act].say():null};
 }

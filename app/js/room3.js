@@ -16,7 +16,9 @@ if(typeof A!=='undefined')(()=>{
   async function start(){if(live3||busy)return;busy=true;box().innerHTML='<p class="r3w" role="status">お部屋のドアをあけています…</p>';
     try{const L=await lib(),n=name();live3=L.open(box(),{name:n,mini:!room3Full,load:()=>S.room3,save:v=>{S.room3=room3Norm(v);save();return saveOK},close:()=>A.room3x(),
         // 道具をひらいている間・配信モードの間は、絵をかくのを休む
-        quiet:()=>!room3Full&&!!($('.ov')||!$('#studio').hidden),
+        quiet:()=>!!$('.ov')||!room3Full&&!$('#studio').hidden,
+        // 撮った写真は、いつもの「画像を保存・ポスト」の画面へわたす
+        photo:c=>postSheet({title:'写真が撮れたよ',name:`${n}のお部屋_${dayKey()}`,text:()=>[`${pSafe(n)}のお部屋で、写真を撮りました📷`,'#そだマス'+(S.ptag&&S.ptag!=='#そだマス'?' '+S.ptag:'')].join('\n\n'),make:async()=>[c]}),
         poke(){if(room3Full||!mine())return;speak(fill(pick(L_().tap)));window.voSay?.(say)}});
       if(!live3.ok)throw new PackError('この端末では、3Dを表示できませんでした');live3.name=n;window.room3Now=live3;if(!room3Full&&!$('#r3slot'))room3Park()}
     catch(e){drop();box().innerHTML='';broken=true;full(false);if(tab==='home')render(1);oops(e,'3Dのお部屋をひらけませんでした')}finally{busy=false}}

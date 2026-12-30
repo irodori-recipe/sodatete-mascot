@@ -90,3 +90,22 @@
 .r3h .bub{max-width:300px}@media(max-width:699px){.r3h .bub:not([hidden]){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;font-size:14px;padding:8px 14px}}
 /* スマホの3Dのホームは、ボタンを下に横一列。お部屋にかぶせない */
 @media(max-width:699px){.r3h .scs{display:flex;gap:5px;bottom:30px}.r3h .scs .sc{width:calc((100cqw - 45px)/6);max-width:66px;height:60px;border-radius:17px;font-size:12px;letter-spacing:-.02em}#room3.r3s .st{margin-bottom:80px}}
+/* 写真：絵をかく所が、そのまま写真の形になる */
+#room3 #r3-photo{position:absolute;left:96px;top:10px;z-index:2}
+#room3.edit #r3-photo,#room3.gaze #r3-photo,#room3 #r3-ph{display:none}
+#room3.photo header,#room3.photo footer>:not(#r3-ph),#room3.photo #r3-look,#room3.photo #r3-photo,#room3.photo #r3-edit{display:none}
+#room3.photo{grid-template-rows:minmax(0,1fr) auto}
+#room3.photo .st{container-type:size;margin-top:max(12px,var(--top))}
+#room3.photo canvas{margin:auto;width:min(100cqw - 24px,(100cqh - 8px)*var(--ra,1));height:auto;aspect-ratio:var(--ra,1);border-radius:14px;box-shadow:0 0 0 3px #fffaf1,0 6px 20px #4a2f1b40;-webkit-mask-image:none;mask-image:none}
+#room3.photo #r3-ph{display:grid;gap:8px;justify-items:center;width:100%}
+#room3.photo #r3-ph .g{gap:6px}#room3.photo #r3-ph>.g{column-gap:14px}
+#room3.photo #r3-ph button{min-width:46px;padding:0 10px;font-size:14px}
+#room3.photo #r3-ph button.c{width:44px;padding:0;border-width:3px;border-color:#b98352;box-shadow:inset 0 0 0 2px #fffaf1}
+#room3.photo #r3-ph button.c[aria-pressed=true]{border-color:#4b7d2c;box-shadow:inset 0 0 0 3px #fffaf1,0 0 0 2px #4b7d2c}
+#room3 .c[data-v=room]{background:linear-gradient(135deg,#eaf1f8 0 25%,#efd2a4 25% 50%,#e3a477 50% 75%,#23273a 75%)!important}#room3 .c[data-v=white]{background:#fff!important}#room3 .c[data-v=pink]{background:#fbdfe3!important}#room3 .c[data-v=blue]{background:#d8ebf4!important}#room3 .c[data-v=green]{background:#dfecd0!important}#room3 .c[data-v=none]{background:repeating-conic-gradient(#fff 0 25%,#c9c1b8 0 50%) 0 0/14px 14px!important}
+#room3.photo #r3-ph #r3-shot{background:#4b7d2c;border-color:#4b7d2c;color:#fff;font-size:17px;min-width:92px;min-height:52px;border-radius:26px}
+#room3 #r3-cap{position:absolute;margin:0;line-height:1.12;font-weight:700;pointer-events:none}#room3 #r3-cap b{display:block}#room3 #r3-cap span{font-size:.72em;margin:0}
+#room3 #r3-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+@media(min-width:760px){#room3.photo #r3-ph{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center}}
+@media(max-width:400px){#room3.photo #r3-ph .g{gap:5px}#room3.photo #r3-ph>.g{column-gap:9px}#room3.photo #r3-ph button{min-width:44px}#room3.photo #r3-ph button:not(.c){padding:0 6px;font-size:13px}}
+@media(max-width:380px){#room3.photo #r3-ph .g,#room3.photo #r3-ph>.g{gap:4px}}
