@@ -38,6 +38,9 @@ const plaster=()=>wallT??=(()=>{
   const a=noise(7,7),b=noise(40,40),c=noise(128,128);
   return texOf(paint(256,256,(u,v)=>{const g=228+12*a(u,v)+8*b(u,v)+7*c(u,v);return[g,g,g]}));
 })();
+let bisT;
+// ビスケットの焼き色
+export const biscuit=()=>bisT??=(()=>{const a=noise(4,4),b=noise(24,24),c=noise(110,110);return paint(256,256,(u,v)=>mix([240,186,112],[204,134,62],Math.max(0,Math.min(1,.55*a(u,v)+.25*b(u,v)+.30*c(u,v)-.08))))})();
 const cache={};
 const keep=(k,f)=>cache[k]??=f();
 const std=(o,uv)=>{const m=new MeshStandardMaterial(o);m.userData.uv=uv;return m};

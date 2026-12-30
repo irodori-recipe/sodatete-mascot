@@ -20,7 +20,7 @@ const stop=new AbortController,on=(k,f,first)=>window.addEventListener(k,f,{sign
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,Z=SIZE.home;
 let S;
 try{S=stage(cv)}catch(e){console.warn(e);$('#msg').textContent='この端末では、3Dを表示できませんでした。';$('#home').onclick=()=>host.close();return{ok:false,mini(){},close(){root.replaceChildren()}}}
-const M=meme({line:1}),rm=room(true,['home']),FT=foot(),c=new OrbitControls(S.c,cv),st={time:(h=>h<5||h>=19?'night':h<10?'morn':h<16?'day':'eve')(new Date().getHours()),cam:'all'};
+const M=meme({line:1}),rm=room(true,['home'],host.deco,()=>wake?.()),FT=foot(),c=new OrbitControls(S.c,cv),st={time:(h=>h<5||h>=19?'night':h<10?'morn':h<16?'day':'eve')(new Date().getHours()),cam:'all'};
 M.line.forEach(l=>{l.visible=false});
 S.s.add(M.g,rm.g,FT);
 Object.assign(c,{enablePan:false,enableDamping:true,minDistance:4,maxDistance:60,minPolarAngle:.5,maxPolarAngle:1.52,minAzimuthAngle:-.05,maxAzimuthAngle:Math.PI/2+.05,rotateSpeed:.7});
