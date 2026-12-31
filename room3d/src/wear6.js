@@ -127,6 +127,8 @@ const stamens=(K,r,m,n=11)=>{const g=K.group();for(let i=0;i<n;i++){const a=i*TA
 const ume=(K,r,m)=>{const g=K.group();for(let i=0;i<5;i++){const a=i*TAU/5,o=K.ball(1,m,20);o.scale.set(r*.40,r*.42,r*.17);o.position.set(sin(a)*r*.54,cos(a)*r*.54,r*.02);o.rotation.set(-cos(a)*.18,sin(a)*.18,-a);g.add(o)}const c=K.ball(1,m,16);c.scale.set(r*.35,r*.35,r*.10);g.add(c);return g};
 // 頭のてっぺんにのせる
 const onTop=(K,M,g,dy=0,k=1,rx=.05)=>{const y=headOf(M).wool?max(...Array.from({length:12},(_,i)=>surf(M,V(sin(i*TAU/12)*.30,1,cos(i*TAU/12)*.30)).y))+.045:surf(M,V(0,1,0)).y,w=K.group();g.scale.setScalar(k);g.position.set(0,y-.075+dy,.02);g.rotation.x=rx;w.add(g);K.on('head',w)};
+// 頭のななめ上に、かたむけて乗せる（t＝てっぺんから左手がわへの角度、f＝前へ出す量、r＝かたむき）
+const onSide=(K,M,g,{t=.66,f=.22,r=.47,rx=.12,up=0,k=1})=>{const w=headOf(M).wool,p=surf(M,V(sin(t),cos(t),w?f+.14:f),w?-.035:0),q=K.group();g.scale.setScalar(k);q.rotation.set(rx,0,-r);q.position.copy(p);g.position.y=-.066+up;q.add(g);K.on('head',q)};
 // 梅の髪かざり
 D['head-gift-c016-newyear-ume']=(K,M)=>{const g=K.group(),gm=K.mat('#e8b03a',.35,{metalness:.25}),rd=K.mat('#d2323a',.7),wh=K.mat('#fff6ee',.7),put=(r,c,x,y,z,a)=>{const q=K.group();q.add(ume(K,r,K.mat(c,.6)),stamens(K,r,gm));q.rotation.z=a;add(g,q,x,y,z)};
   put(.140,'#fff4ec',-.205,-.075,-.012,.3);put(.135,'#f9b7bd',.205,-.085,-.012,-.25);put(.230,'#e0444a',0,.050,.030,0);
@@ -154,7 +156,7 @@ D['head-gift-c016-newyear-kagami']=(K,M)=>{const g=K.group(),rd=rmat(K),gm=gold(
 D['head-gift-fr-002-hat']=(K,M)=>{const g=K.group(),ic=K.mat('#fdf4c6',.55,{side:2}),ch=K.mat('#c3182e',.16,{emissive:'#5a0010',emissiveIntensity:.2}),st=K.mat('#7a4a2c',.6);
   g.add(turn([[.300,.040],[.318,.075],[.316,.150],[.290,.250],[.235,.335],[.160,.390],[.080,.418],[0,.425]],ic,64));g.add(leafy(200,16,(u,v)=>{const t=u*TAU,w=1+.055*cos(t*11),a=v*TAU,r=(.298+.076*cos(a))*(1+(w-1)*max(0,cos(a)*.6+.5)),y=.034+.076*sin(a)-.012*(1+cos(t*11))*max(0,-sin(a));return[sin(t)*r,y,cos(t)*r]},ic));
   const p=K.ball(1,ic,22);p.scale.set(.092,.078,.090);add(g,p,-.330,.075,.090);
-  const c=K.ball(1,ch,30);c.scale.set(.112,.104,.110);const q=K.group();q.add(c);const d=K.ball(.020,K.mat('#5e0a16',.4),10);d.scale.y=.4;add(q,d,0,.097,0);q.add(K.tube([[0,.094,0],[.012,.165,.004],[.050,.235,.006],[.095,.280,.004]],.0100,st,20,8));const hl=K.ball(1,K.mat('#ffffff',.4),10);hl.scale.set(.018,.024,.008);hl.position.set(-.040,.040,.096);hl.rotation.set(-.4,-.4,.3);q.add(hl);add(g,q,.285,.105,.185);onTop(K,M,g,-.012,1.05,.05)};
+  const c=K.ball(1,ch,30);c.scale.set(.112,.104,.110);const q=K.group();q.add(c);const d=K.ball(.020,K.mat('#5e0a16',.4),10);d.scale.y=.4;add(q,d,0,.097,0);q.add(K.tube([[0,.094,0],[.012,.165,.004],[.050,.235,.006],[.095,.280,.004]],.0100,st,20,8));const hl=K.ball(1,K.mat('#ffffff',.4),10);hl.scale.set(.018,.024,.008);hl.position.set(-.040,.040,.096);hl.rotation.set(-.4,-.4,.3);q.add(hl);add(g,q,.285,.105,.185);onSide(K,M,g,{k:.92})};
 // まるいヘアピン
 D['head-gift-pop-sticker-hairpin']=(K,M)=>{const g=K.group(),wh=K.mat('#ffffff',.35),pk=K.mat('#f3285f',.25),ye=K.mat('#fcd021',.22),disc=(r,m,x,y,z,d=.030)=>{const o=turn([[0,0],[r*.92,0],[r,d*.35],[r*.985,d*.75],[r*.90,d],[0,d*1.12]],m,44);o.rotation.x=PI/2;add(g,o,x,y,z);return o};
   disc(.205,wh,-.10,0,0,.036);{const t=new Mesh(K.torus(.130,.034,pk,56).geometry,pk);t.scale.z=.62;add(g,t,-.10,0,.040)}{const b=K.ball(1,ye,28);b.scale.set(.074,.074,.034);add(g,b,-.10,0,.038)}

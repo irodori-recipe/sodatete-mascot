@@ -113,7 +113,9 @@
 @media(min-width:760px){#room3.photo #r3-ph{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center}}
 @media(max-width:400px){#room3.photo #r3-ph .g{gap:5px}#room3.photo #r3-ph>.g{column-gap:9px}#room3.photo #r3-ph button{min-width:44px}#room3.photo #r3-ph button:not(.c){padding:0 6px;font-size:13px}}
 @media(max-width:380px){#room3.photo #r3-ph .g,#room3.photo #r3-ph>.g{gap:4px}}
-/* 3Dのホームの右上：模様がえと、近くで見る */
+/* 3Dのホームの右上：模様がえと、近くで見る。天気は、その左にならべる（せまい画面では、日付と天気だけにして場所をあける） */
 .r3h .r3t{position:absolute;right:10px;top:12px;z-index:3;display:flex;gap:6px}
 .r3h .r3t button{min-width:44px;height:44px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 10px}.r3h .r3t button:last-child{padding:0}
+.r3h .rst{right:188px}@media(max-width:699px){.r3h .r3t{top:8px}.r3h .rst{right:184px;gap:5px}.r3h .rst:has(.wx) .dt b{display:none}.r3h .rst:has(.wx) .dt,.r3h .rst .wx{padding:2px 10px;gap:5px}.r3h .rst .wx b{font-size:16px}.r3h .rst .wx .ic{width:22px;height:22px}}
+@media(max-width:350px){.r3h .rst{right:112px}}
 @media(max-width:350px){.r3h .r3t button{font-size:0;gap:0}}
