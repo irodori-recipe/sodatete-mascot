@@ -1,6 +1,6 @@
 // ZIPで受け取ったお部屋のセット。addon.json の room に書いた、家具の名前・2Dの絵・3Dの形（room.bin）を読み、模様がえで選べるようにする
 // 番号は「合図-置く場所」（ガチャの家具と同じ形）。持っているかどうかは、ZIPの中身が端末に残っているかで決まるので、記録（S.furn）には書かない
-const RMZ=Object.create(null),RMZNG=['wood','sweets','studio','wall','floor','out','art','gift','my'],RMZS=['sofa','window','shelf','lamp','plant','table','snack','frame','rug','cushion','trophy','mobile'];
+const RMZ=Object.create(null),RMZNG=['std','wood','sweets','studio','wall','floor','out','art','gift','my'],RMZS=['sofa','window','shelf','lamp','plant','table','snack','frame','rug','cushion','trophy','mobile'];
 async function parseRoom(z,root,r,addon,no){
   if(!r||typeof r!=='object'||r.version!==1)no('このアプリでは読めないお部屋です。アプリを新しくしてみてください');const key=r.key;if(!/^[a-z0-9]{3,16}$/.test(key)||RMZNG.includes(key))no('お部屋の key が正しくありません');if(RMZ[key]&&RMZ[key].addon!==addon)no('ほかのお部屋と番号が重なっています');
   const files=[],img={},file=n=>{const f=z.entries.find(x=>x.name===(root+str(n,200)).normalize('NFC'));if(!f)no(`「${str(n,60)}」が見つかりません`);files.push(f.name);return f};
@@ -17,7 +17,8 @@ function useRoom(r){const k=r.key;if(!/^[a-z0-9]{3,16}$/.test(k)||RMZNG.includes
   const b=RMBED.findIndex(x=>x.pack===k),B={id:k+'-bed',slot:'sofa',pack:k,name:esc(r.bed)};b<0?RMBED.push(B):RMBED[b]=B;
   RMWALL[k+'-wall']=[...r.wall,...(r.cream?[1]:[])];RMFLOOR[k+'-floor']=[k+'-floor',...r.skirt];RMW[k+'-window']=r.glass;r.lit?RMLIT.add(k+'-out'):RMLIT.delete(k+'-out')}
 // 3Dのお部屋へわたす：いま着ている服のうち、3Dの形もあるもの
-const roomWear=()=>Object.values(S.equip||{}).flatMap(id=>Object.values(RMZ).flatMap(z=>{const m=typeof id==='string'&&id.split('-'+z.addon+'-');return m&&m.length===2&&z.wear.includes(m[1])?[z.key+':'+m[1]]:[]}));
+// はじめからアプリに入っている服は「std:アイテムのid」。3Dの形がまだない物は、3Dの側で読み飛ばす
+const roomWear=()=>Object.values(S.equip||{}).flatMap(id=>typeof id==='string'&&/^(outfit|head|acc)-[a-z]+$/.test(id)?['std:'+id]:Object.values(RMZ).flatMap(z=>{const m=typeof id==='string'&&id.split('-'+z.addon+'-');return m&&m.length===2&&z.wear.includes(m[1])?[z.key+':'+m[1]]:[]}));
 // 使うテーマだけを、3Dの部品に読みこませる。こわれていて読めない時は、木のカフェの家具で代わりにする
 async function roomThemes(L,deco,wear){const want=new Set([...Object.values(deco).map(v=>String(v).split('-')[0]),...wear.map(w=>w.split(':')[0])]);
   for(const k of want){const z=RMZ[k];if(!z||z.in3===z.ver)continue;z.in3=z.ver;try{await L.theme(k,await z.model.arrayBuffer(),{[k+'-out']:{src:z.src[k+'-out'],lit:z.lit},[k+'-frame']:{src:z.src[k+'-frame'],crop:z.crop}})}catch(e){console.warn(e);toast('3Dの家具を読みこめなかったよ','もう一度、ZIPを読みこんでみてね。それまでは、木の家具を置いておくね','tilt')}}}

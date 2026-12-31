@@ -1,4 +1,5 @@
 // 木のカフェのお部屋（仮組み）。家具は1つずつ別の物。足す・外す・差しかえができる
+import {clothes} from './wear.js';
 import {Group,Mesh,MeshStandardMaterial,MeshBasicMaterial,LatheGeometry,TubeGeometry,CatmullRomCurve3,Vector2,Vector3,CanvasTexture,SRGBColorSpace,RepeatWrapping,BackSide,DoubleSide,PlaneGeometry,BufferGeometry,Float32BufferAttribute,TorusGeometry,SphereGeometry} from 'three';
 import {R as Q,fitUV,contact,sky as skyOf,glow} from './real.js';
 import {PointLight,TextureLoader} from 'three';
@@ -125,7 +126,7 @@ Object.assign(F,{
     if(o.bloom)o.bloom(g);else [[-.27,'#fbf3e4'],[0,'#e79a7c'],[.27,'#f3d27a']].forEach(([x,c],i)=>{sprig(g,x,.19,0,8,.20,i%2?'#8aa562':'#7a9853');for(let j=0;j<4;j++)flower(g,x+[-.05,.06,.02,-.03][j],.20,[.03,.05,-.05,-.06][j],.19+j*.028+(i%2)*.02,c,.30,j*1.6+i)});return g},
 });
 // テーマの家具。選んでいない場所と、まだ3Dのないテーマは、木のカフェのまま
-const TH={sweets:sweets({bed,pad,desk:o=>F.desk(o),flowers:o=>F.flowers(o),sprig,flower,put,box,turn,tube,ball,star,mat,col,tex,cup1,lampOn,hang,picture}),studio:studio({bed,desk:o=>F.desk(o),flowers:o=>F.flowers(o),sprig,flower,put,box,turn,tube,ball,star,pad,mat,col,tex,cup1,lampOn,hang,leafTex,plant:o=>F.plant(o),window:(o,m)=>F.window(o,m),frame:(a,m)=>F.frame(a,m)})};
+const TH={std:clothes,sweets:sweets({bed,pad,desk:o=>F.desk(o),flowers:o=>F.flowers(o),sprig,flower,put,box,turn,tube,ball,star,mat,col,tex,cup1,lampOn,hang,picture}),studio:studio({bed,desk:o=>F.desk(o),flowers:o=>F.flowers(o),sprig,flower,put,box,turn,tube,ball,star,pad,mat,col,tex,cup1,lampOn,hang,leafTex,plant:o=>F.plant(o),window:(o,m)=>F.window(o,m),frame:(a,m)=>F.frame(a,m)})};
 const MONO=/^art-(mic|moon)$/; // スタジオのガチャの絵は、銀の額
 export const themeOf=(d,s)=>{const k=(d?.[s]||'').split('-')[0];return Object.hasOwn(TH,k)?TH[k]:undefined};
 // ZIPで受け取ったテーマを足す。pics＝{番号:{src, crop 中の絵の場所, lit 夜も暗くしない}}

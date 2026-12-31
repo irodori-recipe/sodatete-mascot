@@ -19,7 +19,7 @@ export function grad(P,x,y,z,o){const e=.0015;o.set(sdf(P,x+e,y,z)-sdf(P,x-e,y,z
 export function front(P,x,y){let z=1.2;for(let i=0;i<60;i++){const d=sdf(P,x,y,z);z-=d*.8;if(abs(d)<1e-5)break}return z}
 export const BONES=[['root',null,[0,0,0]],['hip','root',[0,.46,0]],['chest','hip',[0,.80,0]],['head','chest',[0,1.24,0]],['armL','chest',[.33,1.07,0]],['armR','chest',[-.33,1.07,0]],['legL','hip',[.245,.42,0]],['legR','hip',[-.245,.42,0]]];
 // 式 F（中が−、外が＋）の表面に、網の目を張る
-function net(F,lo,w,s){const n=w.map(v=>Math.ceil(v/s)),X=n[0]+1,Y=n[1]+1,f=new Float32Array(X*Y*(n[2]+1)),id=(i,j,k)=>i+X*(j+Y*k);
+export function net(F,lo,w,s){const n=w.map(v=>Math.ceil(v/s)),X=n[0]+1,Y=n[1]+1,f=new Float32Array(X*Y*(n[2]+1)),id=(i,j,k)=>i+X*(j+Y*k);
   for(let k=0;k<=n[2];k++)for(let j=0;j<Y;j++)for(let i=0;i<X;i++)f[id(i,j,k)]=F(lo[0]+i*s,lo[1]+j*s,lo[2]+k*s);
   const vi=new Int32Array(f.length).fill(-1),pos=[],E=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
   for(let k=0;k<n[2];k++)for(let j=0;j<n[1];j++)for(let i=0;i<n[0];i++){const v=[];for(let c=0;c<8;c++)v.push(f[id(i+(c&1),j+(c>>1&1),k+(c>>2))]);
