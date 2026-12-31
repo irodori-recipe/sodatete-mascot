@@ -27,6 +27,6 @@ export const bedOf=({put,box,turn,pad})=>o=>{const g=new Group;g.add(contact(1.2
   put(g,pad(.86,.50,.24,o.pillow),0,TOP+.115,-.64,{r:[-PI/2+.30,0,0]});o.head(g);o.foot?.(g);
   const L=(b)=>{const q=new Group;q.userData.live=true;put(q,sheet(b?.055:-.34,1.06,o.quilt,{body:b,puff:o.puff??.012,uv:o.uv}));put(q,sheet(b?.04:-.355,b?.19:-.19,o.fold,{body:b,lift:(o.puff??.012)+.010,puff:.003,side:.185}));g.add(q);return q},flat=L(false),up=L(true);
   if(o.extra)o.extra(flat);up.visible=false;
-  // k：0 からっぽ、1 めめが入っている。breath は寝息のゆれ
+  // k：0 からっぽ、1 めめが入っている。breath は寝息のゆれ。low：パジャマが見えるように、ふとんをおなかまで下げる
   return tuck(g,flat,up)};
-export const tuck=(g,flat,up)=>{up.visible=false;g.userData.tuck=(k,breath=0)=>{flat.visible=!k;up.visible=!!k;const s=k?mix(.35,1,ease(k))+breath*.022:1;up.scale.y=s;up.position.y=(TOP+.05)*(1-s)};return g};
+export const tuck=(g,flat,up)=>{up.visible=false;g.userData.tuck=(k,breath=0,low=0)=>{flat.visible=!k;up.visible=!!k;const s=k?mix(.35,1-.10*low,ease(k))+breath*.022:1;up.scale.y=s;up.position.y=(TOP+.05)*(1-s);up.scale.z=1-.52*low;up.position.z=EZ*.52*low};return g};

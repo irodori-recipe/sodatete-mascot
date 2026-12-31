@@ -28,7 +28,7 @@ Object.assign(c,{enablePan:false,enableDamping:true,minDistance:3,maxDistance:60
 const opt={size:Z,night:0,auto:!calm,say(text,act,ph){say.textContent=NM+'：'+text;$$('[data-act]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act===act));if(ph==='do'&&st.cam==='near'&&!held&&!gaze)go=goal(side(act))}};
 let zm=0;const cam=v=>{st.cam=v;zm=v==='near'?1:0};
 let small=!!host.mini,turned=false,sv=0,W=0,H=0,till=0,last=0,fr=0,go=null,held=false,sun=0;
-const ar=arrange(rm,Z,host),L=life(M,rm,FT,opt,ar),kept=ar.settle(()=>{L.survey();return L.lost().length}),lamp=rm.it.lamp.userData.light,dawn=morning(rm);
+opt.pj=()=>WR.on.includes('std:outfit-roomwear');const ar=arrange(rm,Z,host),L=life(M,rm,FT,opt,ar),kept=ar.settle(()=>{L.survey();return L.lost().length}),lamp=rm.it.lamp.userData.light,dawn=morning(rm);
 const wake=()=>{till=performance.now()+3000},mix=(a,b,k)=>a+(b-a)*k;
 // 影は、動いた分だけ作り直す。ランプの影は重いので、めめが落ち着いた時だけ
 S.r.shadowMap.autoUpdate=false;S.k.shadow.autoUpdate=lamp.shadow.autoUpdate=false;

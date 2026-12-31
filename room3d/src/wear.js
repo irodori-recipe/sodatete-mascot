@@ -6,6 +6,7 @@ import {drape} from './drape.js';
 import {arm,cuff,lines,armRib,upRib,fold,sneaker,jeans,mic,c_fade,patch} from './tailor.js';
 import {D2} from './wear2.js';
 import {D3} from './wear3.js';
+import {D4} from './wear4.js';
 const {sin,cos,abs,min,max,hypot,PI}=Math;
 const D={
   // デニムサロペット：白いTシャツ＋デニム
@@ -85,6 +86,9 @@ const D={
     const cm=K.mat(bk,.85),wm=K.mat(wh,.8);for(const[y,o,m,r]of[[0,.010,cm,.030],[.034,.022,wm,.0115],[.060,.016,cm,.027],[.090,.020,wm,.0115],[.112,.004,cm,.023]])g.add(K.tube(K.neck(.985+y,1.115+y*.75,.415+o,.360+o,60).filter((_,i)=>i>3&&i<57),r,m,88,8));K.bits(g,{soft:1})},
   ...D2,
   ...D3,
+  ...D4,
 };
 // room.js の「テーマ」と同じ形でわたす。kind:'std'
-export const clothes={names:Object.keys(D),wear(n,M){const K=drape(kit(M),M);D[n](K);for(const m of K.out){const b=m.userData.bone;(b?M.B[b]:M.g).add(m);m.traverse(e=>{e.userData.of=n})}return{step({bed,s=0}){for(const m of K.out)m.visible=!bed;K.sit(s)},off(){K.end()}}}};
+// ベッドでは服をぬぐ。パジャマは着たまま、くつだけぬぐ
+const PJ=['outfit-roomwear'];
+export const clothes={names:Object.keys(D),wear(n,M){const K=drape(kit(M),M);D[n](K);for(const m of K.out){const b=m.userData.bone;(b?M.B[b]:M.g).add(m);m.traverse(e=>{e.userData.of=n})}return{step({bed,s=0}){for(const m of K.out)m.visible=!bed||(PJ.includes(n)&&!/^leg/.test(m.userData.bone||''));K.sit(s)},off(){K.end()}}}};

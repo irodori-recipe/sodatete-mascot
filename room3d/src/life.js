@@ -129,7 +129,7 @@ export function life(M,rm,FT,o,ar){
     sleep:{say:()=>o.night===1?'ぐっすりねむっています':o.morn?'もうちょっとだけ、ねむりたいみたいです':'お昼寝をしています',dur:34,az:.50,
       spot:()=>({near:[[1.02,.30],[1.02,.02],[1.02,.62],[-1.02,.30],[-1.02,.62],[.1,1.42],[-.4,1.42],[.5,1.42]].map(([x,z])=>at('bed',x,0,z)),seat:at('bed',0,AXIS,FEET),r:it.bed.rotation.y,lie:1}),
       on(){it.bed.userData.tuck(.01)},off(){it.bed.userData.tuck(0)},
-      pose(t,dt){const b=sin(t*1.5);it.bed.userData.tuck(min(1,.01+t/.5),b);if(!(hi>0)&&t>1)shut=1;if(t>2&&every(t,dt,1.9))pop('zz',at('bed',.24,1.12,-.42),[.12,.26,.05]);return{armL:[.22,-.36,.06],armR:[.22,-.36,.06],head:[.62+b*.012,.16+sin(t*.23)*.12,sin(t*.17)*.05]}}},
+      pose(t,dt){const b=sin(t*1.5);const pj=o.pj?.()?1:0;it.bed.userData.tuck(min(1,.01+t/.5),b,pj);if(!(hi>0)&&t>1)shut=1;if(t>2&&every(t,dt,1.9))pop('zz',at('bed',.24,1.12,-.42),[.12,.26,.05]);return{armL:[.22,pj?-.10:-.36,.06],armR:[.22,pj?-.10:-.36,.06],head:[.62+b*.012,.16+sin(t*.23)*.12,sin(t*.17)*.05]}}},
     // 冷蔵庫：扉をあけて、こっそりつまみ食い
     fridge:{say:()=>o.night===1?'こっそり夜食をさがしています':'つまみ食いをしています',dur:19,az:.66,
       spot:()=>({near:[[.16,.98],[.28,1.04],[.02,1.06]].map(([x,z])=>at('fridge',x,0,z).setY(0)),r:it.fridge.rotation.y+PI}),off(){it.fridge.userData.open(0);hold.berry.visible=false},
