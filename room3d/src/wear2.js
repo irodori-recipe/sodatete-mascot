@@ -5,19 +5,19 @@ import {step,smax,along,LOW,ONE} from './cloth.js';
 import {TAU,mix,FrontSide,BackSide,DoubleSide} from './drape.js';
 import {arm,cuff,lines,armRib,upRib,sneaker,patch} from './tailor.js';
 const {sin,cos,abs,min,max,hypot,PI}=Math;
-const GOLD=['#d9a441',.30,{metalness:.55}],gold=K=>K.mat(...GOLD);
+export const GOLD=['#d9a441',.30,{metalness:.55}],gold=K=>K.mat(...GOLD);
 // 金ボタン
-const button=(K,g,m,x,y,off,r=.024)=>{const b=K.group(),q=K.ball(r,m,18);q.scale.z=.55;b.add(q);const t=K.torus(r*.82,r*.20,m,20);t.position.z=r*.18;b.add(t);K.pin(g,b,x,y,off)};
+export const button=(K,g,m,x,y,off,r=.024)=>{const b=K.group(),q=K.ball(r,m,18);q.scale.z=.55;b.add(q);const t=K.torus(r*.82,r*.20,m,20);t.position.z=r*.18;b.add(t);K.pin(g,b,x,y,off)};
 // 白タイツ・手ぶくろなど、一色のうすい布
-const plain=(K,col,o)=>K.cloth({pic:K.paint(E=>{E.all(col);E.weave('knit',.03)},ONE),round:.02,...o});
+export const plain=(K,col,o)=>K.cloth({pic:K.paint(E=>{E.all(col);E.weave('knit',.03)},ONE),round:.02,...o});
 // セーラーえり。体の表面にのせる。edge(t)＝角度ごとの、すその高さ
-const sailor=(K,m,edge,{gap=.10,off=.075,rim,ruf,rm,U=84}={})=>{const V=8,F=(u,v)=>{const t=gap+u*(TAU-gap*2),y1=edge(t),y=mix(1.150-.03*cos(t),y1,v),p=K.skinPt(t,y,off+.012*sin(v*PI),1),k=min(1,.60+.62*v**.6),q=.30/max(.3,hypot(p.x,p.z));const c=1-.14*step(.55,.95,abs(sin(t)));return[p.x*max(k,q)*c,y+.020*(1-v),p.z*max(k,q)]};K.sheet(U,V,F,m,{arm:.55});
+export const sailor=(K,m,edge,{gap=.10,off=.075,rim,ruf,rm,U=84}={})=>{const V=8,F=(u,v)=>{const t=gap+u*(TAU-gap*2),y1=edge(t),y=mix(1.150-.03*cos(t),y1,v),p=K.skinPt(t,y,off+.012*sin(v*PI),1),k=min(1,.60+.62*v**.6),q=.30/max(.3,hypot(p.x,p.z));const c=1-.14*step(.55,.95,abs(sin(t)));return[p.x*max(k,q)*c,y+.020*(1-v),p.z*max(k,q)]};K.sheet(U,V,F,m,{arm:.55});
   if(ruf)K.sheet(U*2,3,(u,v)=>{const a=F(u,1),t=gap+u*(TAU-gap*2),w=cos(t*24);return[a[0]*(1+.075*v+.018*v*w),a[1]-.045*v-.014*v*w-.004,a[2]*(1+.075*v+.018*v*w)]},ruf,{arm:.55});
   if(rm)K.cord(U,t=>F(t,1),.0095,rm,{arm:.55});if(rim)for(const v of rim)K.cord(U,t=>{const p=F(t,v);return[p[0]*1.012,p[1]+.004,p[2]*1.012]},.0062,rm,{arm:.55})};
 // フリルのだん
-const tier=(K,o,m,{rm,r=.008,U=180,V=12}={})=>{const F=K.bell(o),f=(u,v,s)=>F(u*TAU,v,s);K.sheet(U,V,f,m,{ring:1});if(rm)K.cord(U,(t,s)=>f(t,1,s),r,rm);return F};
+export const tier=(K,o,m,{rm,r=.008,U=180,V=12}={})=>{const F=K.bell(o),f=(u,v,s)=>F(u*TAU,v,s);K.sheet(U,V,f,m,{ring:1});if(rm)K.cord(U,(t,s)=>f(t,1,s),r,rm);return F};
 // 袖口の輪
-const hoop=(K,t,r,w,m)=>{for(const s of[1,-1]){const g=K.group(),q=K.torus(r,w,m,48);q.quaternion.setFromUnitVectors(new Vector3(0,0,1),K.armDir(s));q.position.copy(K.armAt(s,t));g.add(q);K.on(s>0?'armL':'armR',g)}};
+export const hoop=(K,t,r,w,m)=>{for(const s of[1,-1]){const g=K.group(),q=K.torus(r,w,m,48);q.quaternion.setFromUnitVectors(new Vector3(0,0,1),K.armDir(s));q.position.copy(K.armAt(s,t));g.add(q);K.on(s>0?'armL':'armR',g)}};
 export const D2={
   // 星夜のステージスーツ
   'outfit-stage'(K){const bk='#23232d',d='#0b0b12',gd='#dfae4a';
