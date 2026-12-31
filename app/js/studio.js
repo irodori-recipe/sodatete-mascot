@@ -343,7 +343,7 @@ const giftRow=p=>`<div class="card"><h2>おまけの特典も入っているよ<
 async function takeGift(p,only){const{its,nw,room}=await getGift(p.addon),i=its[0],rk=room&&roomOn()?p.addon.room.key:'';p.addon.items.forEach(i=>URL.revokeObjectURL(i.u));
   // お部屋のセットが入っていたら、お部屋の見本を見せて、まとめて置けるようにする
   if(rk){if(only)close();open(`<h1>お部屋のセットGET！</h1>${rmzPic(rk)}<h2>${esc(p.addon.room.name)}</h2><p>模様がえで、いつでもえらべます。${its.length?`<br>服と小物も${its.length}点、きせかえに入りました。`:''}</p><div class="two"><button class="btn" data-a="close">しまっておく</button><button class="btn pri" data-a="rmzgo:${rk}">お部屋に置く</button></div>`,{mid:1,cls:'reward'});return burst(innerWidth/2,innerHeight*.4,30)}
-  if(!nw.length){if(only)close();return toast('もう受け取っているよ','きせかえの画面でいつでも着られるよ','nod')}
+  if(!nw.length){if(only)close();if(room)return toast('受け取ったよ','お部屋のセットを、しまっておいたよ','nod');return toast('もう受け取っているよ','きせかえの画面でいつでも着られるよ','nod')}
   open(`<h1>${only?'衣装':'特典'}GET！</h1><div class="fit">${mascot({cls:'happy',equip:{...S.equip,...Object.fromEntries((only?its:[i]).map(i=>[i.slot,i.id]))}})}</div><h2>${its.length>3?`${esc(p.addon.name)}<br>${its.length}点`:its.map(i=>esc(i.name)).join('<br>')}</h2><p>${only?'どの相棒にも着せられるよ':'素材のお迎え、ありがとう！'}</p><div class="two"><button class="btn" data-a="close">しまっておく</button><button class="btn pri" data-a="gwear:${(only?its:[i]).map(i=>i.id)}">このまま着る</button></div>`,{mid:1,cls:'reward'});act($('.sheet'),'spin',1);burst(innerWidth/2,innerHeight*.4,16)}
 // 素材ボックスで、いま並んでいる順のつぎの素材（自分で入れた画像だけ）
 const nextA=id=>{const L=[...st.querySelectorAll('[data-a^="sasset:"]')].map(e=>e.dataset.a.slice(7)).filter(x=>!assets.get(x)?.product);return L[L.indexOf(id)+1]};

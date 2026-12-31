@@ -19,7 +19,9 @@ export function open(buf){
   let n=0;const go=(e,l=0)=>{if(!e||typeof e!=='object'||typeof l!=='number'||l>12||++n>6000)no('部品');if(e.p)nums(e.p,3);if(e.q)nums(e.q,4,1.01);if(e.s)nums(e.s,3);if(e.shade)nums([e.shade[0],e.shade[1],e.shade[3],e.shade[4]],4,50);if(e.light)nums(e.light,4,2**24);if(e.lit)nums(e.lit,2,2**24);
     if(e.g!==undefined){int(e.g,h.geo.length);int(e.m,h.mat.length);if(e.skin&&h.geo[e.g].b===undefined)no('骨')}if(e.bone&&!BONE.includes(e.bone))no('骨');if(e.pin){if(!Array.isArray(e.pin)||e.pin.length!==2)no('かざり');e.pin.forEach(v=>nums(v,6))}
     if(e.k!==undefined&&!Array.isArray(e.k))no('部品');for(const k of e.k||[])go(k,l+1)};
-  for(const k of PARTS)go(h.parts?.[k]);for(const k of MATS)int(h.mats?.[k],h.mat.length);nums(h.nook,2,2**24);nums(h.stool,2,2**24);
+  for(const k of PARTS)go(h.parts?.[k]);
+  // 3Dのお部屋は、ランプの光を使って夜を作る。光のないランプは、ひらく前に断る（木の家具で代わりにする）
+  const lit=e=>e.lamp&&e.g!==undefined||(e.k||[]).some(lit);if(!lit(h.parts.lamp))no('ランプの光');for(const k of MATS)int(h.mats?.[k],h.mat.length);nums(h.nook,2,2**24);nums(h.stool,2,2**24);
   h.wear=h.wear&&typeof h.wear==='object'?h.wear:{};for(const k in h.wear){if(!/^[a-z0-9-]{1,24}$/.test(k)||!Array.isArray(h.wear[k])||h.wear[k].length>200)no('服');h.wear[k].forEach(e=>go(e))}
   return{h,buf,B}}
 // 絵を読みこんで、家具と服のもとを作る。d＝お部屋の道具 {lampOn, swing, picture, skyOf, view}
@@ -46,7 +48,8 @@ export async function theme(buf,d){const{h,B}=open(buf);
   const T={nook:h.nook,stool:h.stool,look:look(h.look),names:Object.keys(h.wear),window:o=>part('window',o),frame:i=>part('frame',i),cushion:g=>part('cushion','',g),mug:(g,y=0)=>{const q=part('mug');q.position.y=y;g.add(q)}};
   for(const k of PARTS)T[k]??=()=>part(k);for(const k of MATS)T[k]=()=>mat(h.mats[k]);
   // 服と小物。すわると形が変わる布（sit）、服の上のかざり（pin）、いつもまっすぐ下がる物（hang）
-  T.wear=(n,M)=>{const x={M,g:new Group,geo:{},night:[],swing:[],sit:[],pin:[]},L=h.wear[n].map(e=>make(e,x)),Z=new Vector3(0,0,1),a=new Quaternion,b=new Quaternion,c=new Quaternion;for(const m of L){const k=m.userData.bone;(k?M.B[k]:M.g).add(m);m.traverse(e=>{e.userData.of=n})}
+  T.wear=(n,M)=>{const x={M,g:new Group,geo:{},night:[],swing:[],sit:[],pin:[]},L=h.wear[n].map(e=>make(e,x)),Z=new Vector3(0,0,1),a=new Quaternion,b=new Quaternion,c=new Quaternion;for(const m of L){const k=m.userData.bone;(k?M.B[k]:M.g).add(m);// もこもこの頭の子は、ぼうしを頭のまんなかから外へ広げてのせる
+    if(k==='head'&&M.K?.wool){m.position.y-=.56;m.position.multiplyScalar(1.17);m.position.y+=.56;m.scale.multiplyScalar(1.17)}m.traverse(e=>{e.userData.of=n})}
     return{step({bed,busy,night=0,t=0,s}){for(const m of L)m.visible=!bed&&!(x.hang&&busy);for(const m of x.sit)m.morphTargetInfluences[0]=s;for(const[o,p,q,u,v]of x.pin){o.position.set(mix(p[0],q[0],s),mix(p[1],q[1],s),mix(p[2],q[2],s));o.quaternion.slerpQuaternions(u,v,s)}
         if(x.hang&&!bed&&!busy){const P=x.hang.parent;P.updateWorldMatrix(true,false);x.hang.quaternion.copy(P.getWorldQuaternion(a).invert()).multiply(M.g.getWorldQuaternion(b)).multiply(c.setFromAxisAngle(Z,sin(t*1.7)*.05));if(x.halo)x.halo.material.opacity=mix(.45,1,night)}},
       off(){for(const m of L){m.removeFromParent();m.traverse(e=>e.geometry?.dispose())}}}};

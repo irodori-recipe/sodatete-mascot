@@ -2,7 +2,7 @@
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {Raycaster,Vector2,Vector3,Plane,Box3} from 'three';
 import {stage} from './stage.js';
-import {meme} from './meme.js';
+import {mate} from './meme.js';
 import {room,SIZE,wearOf,addTheme} from './room.js';
 export {addTheme as theme};
 import {foot} from './pose.js';
@@ -21,7 +21,7 @@ const stop=new AbortController,on=(k,f,first)=>window.addEventListener(k,f,{sign
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,Z=SIZE.home;
 let S;
 try{S=stage(cv)}catch(e){console.warn(e);$('#msg').textContent='この端末では、3Dを表示できませんでした。';$('#home').onclick=()=>host.close();return{ok:false,mini(){},close(){root.replaceChildren()}}}
-const M=meme({line:1}),rm=room(true,['home'],host.deco,()=>wake?.()),FT=foot(),c=new OrbitControls(S.c,cv),st={time:(h=>h<5||h>=19?'night':h<10?'morn':h<16?'day':'eve')(new Date().getHours()),cam:'all'};
+const M=mate(host.mate,{line:1}),rm=room(true,['home'],host.deco,()=>wake?.()),FT=foot(),c=new OrbitControls(S.c,cv),st={time:(h=>h<5||h>=19?'night':h<10?'morn':h<16?'day':'eve')(new Date().getHours()),cam:'all'};
 M.line.forEach(l=>{l.visible=false});const WR=wearOf(M);WR.dress(host.wear||[]);
 S.s.add(M.g,rm.g,FT);
 Object.assign(c,{enablePan:false,enableDamping:true,minDistance:3,maxDistance:60,minPolarAngle:.5,maxPolarAngle:1.52,minAzimuthAngle:-.05,maxAzimuthAngle:Math.PI/2+.05,rotateSpeed:.7});
@@ -225,5 +225,5 @@ const close=()=>{if(dead)return;dead=true;stop.abort();clearTimeout(note);clearT
 const mini=on=>{small=on;if(edit)mode(false);if(gaze)watch(false);if(photo)camera(false);body.classList.toggle('r3s',on);cam('all');grip();marks();turned=false;W=0;wake()};
 mini(small);
 $('#pick').hidden=!host.pick;$('#pick').onclick=()=>host.pick();
-return{ok:true,mini,close,dress(l){WR.dress(l);wake();shade(true,true)},get wear(){return WR.on},near(on=zm<=.5){cam(on?'near':'all');turned=false;off.set(0,0,0);go=goal(L.phase==='do'?side(L.act):undefined);marks();wake();return on},get zoom(){return zm},L,ar,cam:now,at(k){const v=L.bx[k].getCenter(new Vector3).project(S.c),r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},me(){const v=new Vector3(...eye());v.project(S.c);const r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},get edit(){return edit},get gaze(){return gaze},get photo(){return photo}}
+return{ok:true,mini,close,talk(s){L.talk(s);wake()},dress(l){WR.dress(l);wake();shade(true,true)},get wear(){return WR.on},near(on=zm<=.5){cam(on?'near':'all');turned=false;off.set(0,0,0);go=goal(L.phase==='do'?side(L.act):undefined);marks();wake();return on},get zoom(){return zm},L,ar,cam:now,at(k){const v=L.bx[k].getCenter(new Vector3).project(S.c),r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},me(){const v=new Vector3(...eye());v.project(S.c);const r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},get edit(){return edit},get gaze(){return gaze},get photo(){return photo}}
 }

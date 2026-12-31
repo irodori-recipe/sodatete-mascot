@@ -136,7 +136,7 @@ function tsubo(el){const now=Date.now();if(now-tsAt>4000&&!tsOut)tsN=0;tsAt=now;
   const m=el.querySelector('.m'),laugh=()=>{act(el,'laugh',1);clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('happy'),3200)};
   if(!tsOut){tsN=!tsN&&Math.random()<.06?8:tsN+1;const s=TSUBO.filter(x=>x[0]<=tsN).at(-1);if(!s)return speak(fill(pick(L().tap)));if(s[0]===tsN)speak(s[1]);if(tsN<8)return act(el,s[2]);tsOut=true}
   laugh();clearTimeout(tsT);tsT=setTimeout(()=>{tsOut=false;tsN=0;if(tab==='home'&&pers()==='noa'&&!$('.ov')){speak(TSUBO_END);window.voSay?.(TSUBO_END);act($('#stage'),'nod')}},3800)}
-function speak(t){say=t;const b=$('#bub');if(b){b.innerHTML=bubIn(t);b.style.animation='none';b.offsetWidth;b.style.animation=''}}
+function speak(t){say=t;window.room3Now?.talk(Math.min(3.2,.5+String(t).length*.09));const b=$('#bub');if(b){b.innerHTML=bubIn(t);b.style.animation='none';b.offsetWidth;b.style.animation=''}}
 // ---- 入力欄。途中の内容は下書きに残す
 const F=(l,n,v,x='')=>`<label class="field">${l}<input name="${n}" value="${esc(v)}" ${x}></label>`;
 function draft(k,d){return {...d,...(S.draft[k]||{})}}
