@@ -20,8 +20,11 @@ const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 const okId=v=>/^[a-z0-9]{4,24}$/.test(v)?v:uid();
 // 読み込んだデータを、知っている形だけに整える
 // 3Dのお部屋の、家具の置き場所 {v, p:今の場所, last:しまう前の場所, out:しまった家具}。場所は [横, 高さ, 奥行き, 向き]
-function room3Norm(r){r=obj(r);const at=o=>Object.fromEntries(Object.entries(obj(o)).filter(([k,v])=>/^[a-z0-9]{2,20}$/.test(k)&&Array.isArray(v)&&v.length===4&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<20)).slice(0,200).map(([k,v])=>[k,v.map(n=>Math.round(n*1e4)/1e4)])),p=at(r.p);
-  return Object.keys(p).length?{v:1,p,last:at(r.last),out:[...new Set(Array.isArray(r.out)?r.out:[])].filter(k=>typeof k==='string'&&Object.hasOwn(p,k))}:null}
+function room3Norm(r){r=obj(r);const at=o=>Object.fromEntries(Object.entries(obj(o)).filter(([k,v])=>/^[a-z0-9]{2,20}$/.test(k)&&Array.isArray(v)&&v.length===4&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<20)).slice(0,200).map(([k,v])=>[k,v.map(n=>Math.round(n*1e4)/1e4)])),p=at(r.p),fin=finNorm(r.fin);
+  return Object.keys(p).length||fin?{v:1,...(fin&&{fin}),p,last:at(r.last),out:[...new Set(Array.isArray(r.out)?r.out:[])].filter(k=>typeof k==='string'&&Object.hasOwn(p,k))}:null}
+// 3Dのお部屋の、色と素材 {look:'real', p:{'家具@テーマ':{部分:'素材:色'}}}
+function finNorm(r){r=obj(r);const p={};for(const[k,v]of Object.entries(obj(r.p)).slice(0,300)){if(!/^[a-z0-9]{2,20}@[a-z0-9]{0,24}$/.test(k))continue;const e=Object.entries(obj(v)).filter(([i,c])=>/^[a-z]{2,8}\d?$/.test(i)&&typeof c==='string'&&/^[a-z]{2,12}(-[a-z]{2,12})?(:[0-9a-f]{6})?$/.test(c)).slice(0,8);if(e.length)p[k]=Object.fromEntries(e)}
+  return r.look==='real'||Object.keys(p).length?{...(r.look==='real'&&{look:'real'}),p}:null}
 function normalize(r){
   const f=FRESH(),s={...f}; r=obj(r);
   s.ready=!!r.ready; s.user=str(r.user,20); s.mname=str(r.mname,20);

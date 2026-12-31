@@ -43,15 +43,15 @@ let bisT;
 export const biscuit=()=>bisT??=(()=>{const a=noise(4,4),b=noise(24,24),c=noise(110,110);return paint(256,256,(u,v)=>mix([240,186,112],[204,134,62],Math.max(0,Math.min(1,.55*a(u,v)+.25*b(u,v)+.30*c(u,v)-.08))))})();
 const cache={};
 const keep=(k,f)=>cache[k]??=f();
-const std=(o,uv)=>{const m=new MeshStandardMaterial(o);m.userData.uv=uv;return m};
+const std=(o,uv,role)=>{const m=new MeshStandardMaterial(o);m.userData.uv=uv;if(role)m.userData.role=role;return m}; // role＝色と素材をえらぶ時の、部分の名前
 export const R={
-  wood:()=>keep('wood',()=>{const t=texOf(woodCanvas());return std({map:t,bumpMap:t,bumpScale:.7,roughness:.55},[1.3,.55])}),
-  dark:()=>keep('dark',()=>{const t=texOf(woodCanvas());return std({map:t,bumpMap:t,bumpScale:.7,roughness:.65,color:0x93715a},[1.3,.55])}),
-  cloth:c=>keep('cloth'+c,()=>std({map:cloth(),bumpMap:cloth(),bumpScale:.8,roughness:.96,color:c},[.42,.42])),
+  wood:()=>keep('wood',()=>{const t=texOf(woodCanvas());return std({map:t,bumpMap:t,bumpScale:.7,roughness:.55},[1.3,.55],'wood')}),
+  dark:()=>keep('dark',()=>{const t=texOf(woodCanvas());return std({map:t,bumpMap:t,bumpScale:.7,roughness:.65,color:0x93715a},[1.3,.55],'dark')}),
+  cloth:c=>keep('cloth'+c,()=>std({map:cloth(),bumpMap:cloth(),bumpScale:.8,roughness:.96,color:c},[.42,.42],'cloth')),
   plaid:()=>keep('plaid',()=>std({map:texOf(canvas(128,128,(x,w,h)=>{
     x.fillStyle='#efe5cd';x.fillRect(0,0,w,h);x.fillStyle='#7f9159';x.globalAlpha=.5;
     for(let i=0;i<w;i+=32){x.fillRect(i,0,16,h);x.fillRect(0,i,w,16)}
-  })),bumpMap:cloth(),bumpScale:.7,roughness:.96},[.30,.30])),
+  })),bumpMap:cloth(),bumpScale:.7,roughness:.96},[.30,.30],'plaid')),
   wall:()=>keep('wall',()=>std({map:plaster(),bumpMap:plaster(),bumpScale:.8,roughness:.95,color:0xf3e2c6},[1.7,1.7])),
   floor:()=>keep('floor',()=>{
     const t=texOf(canvas(2048,2048,(x,w,h)=>{
@@ -86,7 +86,7 @@ export const R={
         }
       }
     }));
-    return std({map:t,bumpMap:t,bumpScale:1.4,roughness:1});
+    return std({map:t,bumpMap:t,bumpScale:1.4,roughness:1},undefined,'rug');
   }),
   basket:()=>keep('basket',()=>{
     const t=texOf(canvas(256,256,(x,w,h)=>{

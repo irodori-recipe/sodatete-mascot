@@ -25,7 +25,7 @@ once('<title>そだててマスコット！ 試作版</title>',`<title>${title}�
 once('</body>','<script src="pwa.js"></script></body>');
 once('<body>','<body><noscript><p style="padding:24px">このアプリを使うには、ブラウザの設定でJavaScriptをオンにしてください。</p></noscript>');
 once('<link rel="stylesheet" href="https://fonts','<link rel="stylesheet" crossorigin href="https://fonts');
-once('</head>',`<link rel="stylesheet" href="pwa.css">${cfg.moving?'<script>window.MOVING=true</script>':''}${cfg.app_test?'<script>window.APP_TEST=true</script>':''}${cfg.link_test?'<script>window.LINK_TEST=true</script>':''}${cfg.room_test?'<script>window.ROOM_TEST=true</script>':''}${cfg.room3_test?'<script>window.ROOM3_TEST=true</script>':''}${cfg.drive_id?`<script>window.DRIVE_ID=${JSON.stringify(cfg.drive_id)}${cfg.drive_test?';window.DRIVE_TEST=true':''}</script>`:''}</head>`);
+once('</head>',`<link rel="stylesheet" href="pwa.css">${cfg.moving?'<script>window.MOVING=true</script>':''}${cfg.app_test?'<script>window.APP_TEST=true</script>':''}${cfg.link_test?'<script>window.LINK_TEST=true</script>':''}${cfg.room_test?'<script>window.ROOM_TEST=true</script>':''}${cfg.room3_test?'<script>window.ROOM3_TEST=true</script>':''}${cfg.dye_test?'<script>window.DYE_TEST=true</script>':''}${cfg.drive_id?`<script>window.DRIVE_ID=${JSON.stringify(cfg.drive_id)}${cfg.drive_test?';window.DRIVE_TEST=true':''}</script>`:''}</head>`);
 await writeFile(path.join(dist,'index.html'),html);
 // 説明書の検索よけも、お披露目（launched）に合わせて外す
 const gp=path.join(dist,'guide','index.html'),NO='<meta name="robots" content="noindex">';let gh=await readFile(gp,'utf8');

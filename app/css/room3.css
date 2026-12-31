@@ -119,3 +119,14 @@
 .r3h .rst{right:188px}@media(max-width:699px){.r3h .r3t{top:8px}.r3h .rst{right:184px;gap:5px}.r3h .rst:has(.wx) .dt b{display:none}.r3h .rst:has(.wx) .dt,.r3h .rst .wx{padding:2px 10px;gap:5px}.r3h .rst .wx b{font-size:16px}.r3h .rst .wx .ic{width:22px;height:22px}}
 @media(max-width:350px){.r3h .rst{right:112px}}
 @media(max-width:350px){.r3h .r3t button{font-size:0;gap:0}}
+/* 色と素材 */
+#room3 #r3-fin{display:none}#room3.dye #r3-fin{display:grid;gap:8px;width:100%;max-width:680px;margin:0 auto}
+#room3.dye .tools,#room3.dye #r3-bag,#room3.dye #r3-pop,#room3.dye footer>.tip{display:none}
+#room3 #r3-fin .r{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:3px}#room3 #r3-fin .r>*{flex:none}
+#room3 #r3-fin .h{justify-content:space-between}#room3 #r3-fin .h b{font-size:17px;flex:1}
+#room3 #r3-fin .m{display:grid;justify-items:center;gap:2px;width:86px;min-height:0;padding:4px 2px 5px;border-radius:14px;font-size:11px;line-height:1.2}
+#room3 #r3-fin .m canvas{position:static;width:46px;height:46px;border-radius:10px;cursor:pointer;touch-action:auto;-webkit-mask:none;mask:none}
+#room3 #r3-fin .m span{margin:0;font-size:11px;word-break:keep-all;overflow-wrap:anywhere;min-height:2.4em;display:grid;place-items:center;text-align:center}
+#room3 #r3-fin .c{width:44px;min-width:44px;height:44px;padding:0;border-radius:50%;border:3px solid #fffaf1;box-shadow:0 0 0 1.5px #b98352}#room3 #r3-fin .c[aria-pressed=true]{box-shadow:0 0 0 4px #4b7d2c}
+#room3 #r3-fin label.c{display:grid;place-items:center;position:relative;overflow:hidden;background:conic-gradient(#e88,#ec8,#ee8,#8d8,#8ce,#a8e,#e8c,#e88)}#room3 #r3-fin label.c input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#room3 #r3-fin label.c:focus-within{outline:3px solid #4b8a2a;outline-offset:2px}
+#room3 #r3-fin .off{visibility:hidden}

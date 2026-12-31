@@ -1,6 +1,8 @@
 // 3Dのお部屋。ホームの部屋の所に3Dを入れる「3Dのホーム」と、画面いっぱいの「お部屋」がある。重い部品（room3d/room3d.js）は、はじめて入る時にだけ読みこむ。中身の作り方は room3d/ を見る
 // ROOM3_TEST の間は、ためす端末だけに出す
 const room3On=()=>{if(!window.ROOM3_TEST)return true;try{return localStorage.getItem('sodatete-app-test')==='1'}catch{return false}};
+// 色と素材・リアルな見た目。DYE_TEST の間は、ためす端末だけに出す
+const dyeOn=()=>{if(!window.DYE_TEST)return true;try{return localStorage.getItem('sodatete-app-test')==='1'}catch{return false}};
 if(typeof A!=='undefined')(()=>{
   P.room3='<path d="M12 3 20.5 7.500v9L12 21l-8.500-4.500v-9ZM3.500 7.500 12 12l8.500-4.500M12 12v9"/>';
   // どちらのホームにするかは、端末ごとに覚える（3Dが重い端末もあるため、「端末をそろえる」には入れない）
@@ -21,7 +23,7 @@ if(typeof A!=='undefined')(()=>{
   const lib=()=>window.Room3D||new Promise((ok,no)=>{const s=document.createElement('script');s.src='room3d/room3d.js';s.onload=()=>window.Room3D?ok(window.Room3D):no(new Error('Room3D'));s.onerror=()=>{s.remove();no(new PackError('3Dのお部屋を読みこめませんでした。電波のよいところで、もう一度ためしてください'))};document.head.append(s)});
   const name=()=>mine()?nm():'めめ',drop=()=>{clearTimeout(bye);if(live3){live3.close();live3=window.room3Now=null}};
   async function start(){if(live3||busy)return;busy=true;box().innerHTML='<p class="r3w" role="status">お部屋のドアをあけています…</p>';
-    try{const L=await lib();await giftReady;await mineReady;await mate3(L,S.comp);const ver=mv();const n=name(),who=mate(),look=deco3(),wear=wear3();await roomThemes(L,JSON.parse(look),wear);live3=L.open(box(),{name:n,mate:who,mini:!room3Full,deco:JSON.parse(look),wear,load:()=>S.room3,save:v=>{S.room3=room3Norm(v);save();return saveOK},close:()=>A.room3x(),pick:typeof roomOn==='function'&&roomOn()?()=>room3Pick():null,
+    try{const L=await lib();await giftReady;await mineReady;await mate3(L,S.comp);const ver=mv();const n=name(),who=mate(),look=deco3(),wear=wear3();await roomThemes(L,JSON.parse(look),wear);live3=L.open(box(),{name:n,mate:who,mini:!room3Full,deco:JSON.parse(look),wear,load:()=>S.room3&&Object.keys(S.room3.p).length?S.room3:null,save:v=>{S.room3=room3Norm({...v,fin:S.room3?.fin});save();return saveOK},fin:dyeOn()?S.room3?.fin||{p:{}}:null,paint:v=>{S.room3=room3Norm({...S.room3,fin:v});save()},redo:()=>{drop();start()},close:()=>A.room3x(),pick:typeof roomOn==='function'&&roomOn()?()=>room3Pick():null,
         zoomed(on){if(on===nearNow)return;nearNow=on;const b=$('[data-a=r3zoom]');if(b){b.innerHTML=ic(on?'zout':'zin');b.setAttribute('aria-label',zlab())}},
         // 道具をひらいている間・配信モードの間は、絵をかくのを休む
         quiet:()=>!!$('.ov')||!room3Full&&!$('#studio').hidden,
@@ -44,4 +46,4 @@ if(typeof A!=='undefined')(()=>{
   room3x(){if(!room3Full)return;full(false);if(tab==='home')render(1);else room3Park();$('[data-a=room3]')?.focus({preventScroll:true})}});
   render(1);
 })();
-if(typeof module!=='undefined')Object.assign(module.exports,{room3On});
+if(typeof module!=='undefined')Object.assign(module.exports,{room3On,dyeOn});

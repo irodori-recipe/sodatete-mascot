@@ -8,20 +8,21 @@ import {studio} from './studio.js';
 import {bedOf} from './bed.js';
 import {theme as zipTheme} from './zip.js';
 import {kaden} from './kaden.js';
+import {paints} from './paint.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 const tex=(w,h,f,u=1,v=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;t.wrapS=t.wrapT=RepeatWrapping;t.repeat.set(u,v);t.anisotropy=4;return t};
 const grain=(x,w,h,a,b,n)=>{x.fillStyle=a;x.fillRect(0,0,w,h);x.strokeStyle=b;for(let i=0;i<n;i++){const y=rnd()*h,k=rnd()*6;x.globalAlpha=.10+rnd()*.22;x.lineWidth=.8+rnd()*2;x.beginPath();x.moveTo(0,y);for(let q=0;q<=w;q+=16)x.lineTo(q,y+Math.sin(q/w*6.283+k)*4);x.stroke()}x.globalAlpha=1};
 const weave=(a,b)=>tex(128,128,(x,w,h)=>{x.fillStyle=a;x.fillRect(0,0,w,h);x.fillStyle=b;for(let i=0;i<w;i+=4)for(let j=0;j<h;j+=4)if((i+j)/4%2<1){x.globalAlpha=.12+rnd()*.2;x.fillRect(i,j,4,4)}},3,2);
-let real=false;
+let real=false,edge=1; // edge＝かどの丸み（リアルな見た目では小さく）
 const M={},mat=(k,o)=>M[(real?'r:':'')+k]??=(()=>{const{userData,...p}=o(),m=new MeshStandardMaterial({roughness:.68,...p});if(userData)m.userData=userData;return m})();
 const wood=()=>real?Q.wood():mat('wood',()=>({map:tex(256,256,(x,w,h)=>grain(x,w,h,'#e2a257','#a8662a',46)),roughness:.5})),dark=()=>real?Q.dark():mat('dark',()=>({map:tex(128,128,(x,w,h)=>grain(x,w,h,'#94602f','#5f3a18',26))}));
 const col=(c,r=.62)=>mat(c+r,()=>({color:c,roughness:r}));
 const LN=[];export const roomLines=v=>LN.forEach(l=>l.visible=v);
 const lm={};const ink=(m,t=.012)=>{const w=lm[t]??=(()=>{const a=new MeshBasicMaterial({color:0x5a3218,side:BackSide});a.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position+normalize(normal)*${t};`)};a.customProgramCacheKey=()=>'ln'+t;return a})();const l=new Mesh(m.geometry,w);m.add(l);LN.push(l);return m};
 const put=(g,m,x=0,y=0,z=0,o={})=>{m.position.set(x,y,z);m.castShadow=!o.ns;m.receiveShadow=true;if(o.r)m.rotation.set(...o.r);if(real){const u=m.material.userData.uv;if(u)m.geometry=fitUV(m.geometry,u)}else if(!o.nl)ink(m,o.t);g.add(m);return m};
-const box=(w,h,d,r,m)=>new Mesh(new RoundedBoxGeometry(w,h,d,r<.016?1:r<.031?2:r<.05?3:5,Math.min(r,w/2.01,h/2.01,d/2.01)),m);
+const box=(w,h,d,r,m)=>(r*=edge,new Mesh(new RoundedBoxGeometry(w,h,d,r<.016?1:r<.031?2:r<.05?3:5,Math.min(r,w/2.01,h/2.01,d/2.01)),m));
 // 横顔の線をぐるっと回して作る。かどは自動で丸める
 const turn=(p,m,s=40)=>{const o=[];p.forEach(([x,y,r=0],i)=>{const a=p[i-1],b=p[i+1];if(!r||!a||!b)return o.push(new Vector2(x,y));const P=new Vector2(x,y),A=new Vector2(a[0],a[1]).sub(P),B=new Vector2(b[0],b[1]).sub(P);A.setLength(Math.min(r,A.length()/2));B.setLength(Math.min(r,B.length()/2));for(let t=0;t<=6;t++){const k=t/6,q=(1-k)*(1-k),e=k*k;o.push(new Vector2(x+A.x*q+B.x*e,y+A.y*q+B.y*e))}});return new Mesh(new LatheGeometry(o,s),m)};
 const tube=(p,r,m,n=24)=>new Mesh(new TubeGeometry(new CatmullRomCurve3(p.map(v=>new Vector3(...v))),n,r,10),m);
@@ -137,11 +138,29 @@ const HEADS=Object.create(null);export async function addMate(k,buf){const K=awa
 export const kindOf=k=>HEADS[k];
 // ZIPの服と小物を、めめに着せる。l＝['テーマ:品', …]
 export const wearOf=M=>{let on={},ids='',fit='';return{dress(l){const w=l.filter(n=>TH[n.split(':')[0]]?.names?.includes(n.split(':')[1]));if(w.join()===ids)return;ids=w.join();const of=w.filter(n=>!/:acc/.test(n)).join();for(const n in on)if(!w.includes(n)||of!==fit&&/:acc/.test(n)){on[n].off();delete on[n]}fit=of;for(const n of[...w].sort((a,b)=>/:acc/.test(a)-/:acc/.test(b))){const[k,i]=n.split(':');on[n]??=TH[k].wear(i,M)}},step(o){const a=Math.max(0,Math.min(1,-(M.B.legL.rotation.x+M.B.legR.rotation.x)/2/1.42)),s=a*a*(3-2*a);for(const n in on)on[n].step({...o,s})},get on(){return Object.keys(on)}}};
+// リアルな見た目の時の形。大きさ・すわる高さ・置く場所は、いつもの家具と同じ
+const iron=()=>mat('iron',()=>({color:0x2b2a29,roughness:.45,metalness:.55}));
+const FR={
+  sofa(){const g=new Group,c=Q.cloth(0xb9ab97),s=Q.cloth(0xc4b7a4);g.add(contact(2.3,.95,false,.6));put(g,box(2.16,.055,.84,.04,wood()),0,.145,0);for(const x of[-.98,.98])for(const z of[-.34,.34])put(g,turn([[0,0],[.016,0,.004],[.026,.12],[0,.12]],wood(),16),x,0,z);
+    put(g,box(2.12,.13,.82,.06,c),0,.235,0);put(g,box(2.16,.50,.16,.12,c),0,.47,-.36,{r:[-.05,0,0]});for(const x of[-1,1])put(g,box(.15,.40,.84,.11,c),x*1.03,.41,.0);
+    for(const x of[-1,1]){put(g,box(.945,.17,.70,.11,s),x*.476,SEAT-.085,.08);put(g,pad(.93,.50,.24,s),x*.475,.70,-.20,{r:[-.20,0,0]})}
+    put(g,pad(.44,.42,.17,Q.cloth(0x6f7a62)),-.74,.67,.03,{r:[-.30,.28,.10]});put(g,pad(.40,.38,.16,Q.cloth(0xa8583b)),.76,.66,.03,{r:[-.30,-.28,-.10]});return g},
+  table(){const g=new Group;g.add(contact(.86,.86,true,.42));put(g,turn([[0,.575],[.54,.575,.006],[.56,.60,.006],[.555,.61,.004],[0,.61]],wood(),72),0,0,0);for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4,q=Math.cos(a),r=Math.sin(a);put(g,tube([[q*.44,0,r*.44],[q*.34,.58,r*.34]],.019,wood(),4))}for(const a of[Math.PI/4,-Math.PI/4])put(g,box(.70,.05,.022,.01,wood()),0,.545,0,{r:[0,a,0]});return g},
+  lamp(){const g=new Group,m=iron();g.add(contact(.32,.32,true,.55,.14));put(g,turn([[0,0],[.15,0,.006],[.15,.018,.006],[.012,.024,.004],[.011,1.52],[0,1.52]],m,40),0,0,0);const s=turn([[.215,1.36],[.165,1.72],[.162,1.72],[.212,1.36],[.215,1.36]],Q.cloth(0xf6efe2).clone(),48);put(g,s,0,0,0);s.userData.live=true;s.material.side=DoubleSide;lampOn(g,s,true);return g},
+  shelf(){const g=new Group,W=.98,H=1.95,D=.36,o=g;o.add(contact(1.0,.38,false,.6));for(const x of[-1,1])for(const z of[-1,1])put(g,box(.026,H+.06,.026,.004,iron()),x*(W/2-.013),(H+.06)/2,z*(D/2-.013));const Y=[.12,.62,1.10,1.55,1.98];for(const y of Y)put(g,box(W-.01,.032,D,.006,wood()),0,y,0);
+    const books=(x,y,L)=>{for(const[w,h,c]of L){put(g,box(w,h,.21,.006,col(c,.75)),x+w/2,y+.016+h/2,-.03);x+=w+.002}};books(-.44,1.10,[[.034,.27,'#6f7a62'],[.045,.30,'#c9bda6'],[.028,.26,'#a8583b'],[.05,.31,'#3f4a52'],[.036,.28,'#d9cfbb'],[.03,.25,'#8a7a5c'],[.044,.29,'#6f7a62']]);books(.02,1.55,[[.04,.29,'#c9bda6'],[.03,.26,'#3f4a52'],[.046,.31,'#a8583b'],[.034,.27,'#e4dccb'],[.04,.3,'#8a7a5c']]);
+    ['#c9bda6','#3f4a52','#e4dccb'].forEach((c,i)=>put(g,box(.27-.02*i,.034,.20,.005,col(c,.75)),.25,1.133+i*.035,.0,{r:[0,i*.09,0]}));put(g,turn([[0,0],[.05,0,.02],[.085,.09,.05],[.035,.18,.03],[.04,.22,.005],[.032,.22],[.025,.17],[0,.12]],col('#ded5c6',.7),36),-.26,1.566,0);cup(g,-.24,.638,.04,'#ded5c6',1.05);cup(g,-.04,.638,.04,'#6f7a62',1.05);put(g,box(.28,.20,.24,.012,Q.cloth(0xcbbfa9)),.24,.74,0);
+    put(g,turn([[0,0],[.06,0,.01],[.075,.11,.01],[.066,.11],[.055,.09],[0,.09]],col('#a96f4e',.85),28),-.10,1.996,0);sprig(g,-.10,2.08,0,8,.19,'#6d8455');const b=new Group;b.position.y=-.024;basket(b);b.scale.set(1,.92,1);g.add(b);return g},
+  window(out){const g=new Group,W=1.45,H=1.5,T=.05,pic=picture(out),wd=wood(),sky=new Mesh(new PlaneGeometry(W-.06,H-.06),new MeshBasicMaterial({map:pic||skyOf(false),toneMapped:false}));sky.position.set(0,H/2,.012);g.add(sky);g.userData.real=true;TH.sweets.view(g,sky,pic);
+    for(const x of[-1,1])put(g,box(T,H,.09,.012,wd),x*(W/2-T/2),H/2,.045);for(const y of[T/2,H-T/2])put(g,box(W,T,.09,.012,wd),0,y,.045);put(g,box(.03,H-.08,.05,.008,wd),0,H/2,.035);put(g,box(W-.08,.03,.05,.008,wd),0,H/2,.036);put(g,box(W+.10,.032,.17,.01,wd),0,-.012,.085);return g},
+  frame(art){const g=F.frame(art),L=[];const p=g.children[1],W=.8,H=1,T=.028;for(const o of[...g.children.slice(2)])g.remove(o);p.scale.set(.82,.86,1);p.position.z=.016;put(g,box(W-.03,H-.03,.012,.003,col('#f7f4ee',.95)),0,0,.008);for(const x of[-1,1])put(g,box(T,H,.035,.005,wood()),x*(W/2-T/2),0,.02);for(const y of[-1,1])put(g,box(W,T,.035,.005,wood()),0,y*(H/2-T/2),.02);return g},
+  bed(){const w=wood(),l=Q.cloth(0xf2ede3);return bed({frame:w,leg:w,quilt:Q.cloth(0x8d9a86),uv:[.42,.42],fold:l,linen:l,pillow:l,head(g){put(g,box(1.20,.80,.055,.02,w),0,.62,-.955);for(const x of[-.55,.55])put(g,box(.045,.24,.045,.008,w),x,.12,-.95)},foot(g){put(g,box(1.20,.16,.04,.012,w),0,.30,.95);for(const x of[-.55,.55])put(g,box(.045,.24,.045,.008,w),x,.12,.94)},extra(g){put(g,pad(.42,.30,.14,Q.cloth(0xb98d6a)),.18,TOPB+.17,-.43,{r:[-1.02,0,.12]})}})},
+};
 // 2Dにない家具は、対になる家具のテーマに合わせる
 export const SLOT={nook:'cushion',yarn:'cushion',stool:'table',stool2:'table',desk:'shelf',chair:'shelf',chest:'trophy',flowers:'plant',bed:'sofa',fridge:'trophy',kitchen:'trophy',tv:'shelf',washer:'plant'};
 // 家電。色は、入れかわりにしまう家具（本棚・トロフィー棚・植物）のテーマに合わせる
 const KD=kaden({put,box,turn,tube,ball,mat,col,tex,wood,pad,look:k=>TH[k]?.look});
-const make=(k,d)=>{const s=SLOT[k]||k,T=themeOf(d,s),id=d?.[s]||'';if(KD[k])return KD[k](T?id.split('-')[0]:'');if(k==='nook')return F.nook(T);if(/^stool/.test(k)){const c=T?.stool;return c?F.stool(c[k==='stool'?0:1],T.stoolLeg()):F[k]()}if(k==='window')return(T||F).window(/^(out-\w+|\w+-out)$/.test(d?.out)?d.out:'');if(k==='frame')return T?T.frame(id):MONO.test(id)?TH.studio.frame(id):F.frame(/^art-/.test(id)?id:'');return(T?.[k]||F[k])()};
+const make=(k,d)=>{const s=SLOT[k]||k,T=themeOf(d,s),id=d?.[s]||'';if(KD[k])return KD[k](T?id.split('-')[0]:'');if(edge<1&&!T&&FR[k]&&!(k==='frame'&&MONO.test(id)))return FR[k](k==='window'?(/^(out-\w+|\w+-out)$/.test(d?.out)?d.out:''):k==='frame'&&/^art-/.test(id)?id:'');if(k==='nook')return F.nook(T);if(/^stool/.test(k)){const c=T?.stool;return c?F.stool(c[k==='stool'?0:1],T.stoolLeg()):F[k]()}if(k==='window')return(T||F).window(/^(out-\w+|\w+-out)$/.test(d?.out)?d.out:'');if(k==='frame')return T?T.frame(id):MONO.test(id)?TH.studio.frame(id):F.frame(/^art-/.test(id)?id:'');return(T?.[k]||F[k])()};
 // 天井の高さ H。お部屋の広さは W（幅）× D（奥行）。家具の大きさはどの広さでも同じで、置く場所だけ変わる
 const H=2.95;
 // 置く場所 [x,y,z,向き]
@@ -157,7 +176,7 @@ export const PLACE=SIZE.now.place;
 // 家具1つの中の、同じ材質の部品をまとめて、描く回数をへらす（家具どうしはまとめない＝1つずつ動かせる）
 function pack(g){const by=new Map,out=[];g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert();
   const walk=o=>{for(const c of o.children){if(c.userData.live)continue;if(c.isMesh&&!c.material.transparent&&!c.children.length){const k=c.material.uuid+c.castShadow;(by.get(k)??by.set(k,[]).get(k)).push(c)}else walk(c)}};walk(g);
-  for(const list of by.values()){if(list.length<2)continue;const geo=list.map(m=>{let q=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();for(const n in q.attributes)if(!['position','normal','uv'].includes(n))q.deleteAttribute(n);return q.applyMatrix4(inv.clone().multiply(m.matrixWorld))});
+  for(const list of by.values()){if(list.length<2)continue;const geo=list.map(m=>{let q=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();for(const n in q.attributes)if(!['position','normal','uv','uv1'].includes(n))q.deleteAttribute(n);return q.applyMatrix4(inv.clone().multiply(m.matrixWorld))});
     const m=new Mesh(mergeGeometries(geo),list[0].material);m.castShadow=list[0].castShadow;m.receiveShadow=true;list.forEach(o=>o.removeFromParent());out.push(m)}
   out.forEach(m=>g.add(m))}
 // めめが手に持つ物（カップ・絵本・じょうろ）
@@ -171,15 +190,17 @@ function hands(mug,pack){const c=new Group;if(mug)mug(c,-.06);else cup(c,0,-.06,
   const cu=new Group;put(cu,pad(.62,.52,.30,{sweets:()=>Q.cloth(0xf3a9b8),studio:()=>Q.cloth(0x3a4670)}[pack]?.()||TH[pack]?.hug?.()||plaid()));
   return{cup:c,book:b,can:k,ladle:la,berry:be,cushion:cu}}
 // 床と壁だけの箱
-function shell(W,D,d){const g=new Group,Tw=themeOf(d,'wall'),Tf=themeOf(d,'floor'),sk=Tf?Tf.skirt():wood(),wall=Tw?Tw.wall():real?Q.wall():col('#f4e0be',.95),fl=Tf?Tf.floor():real?Q.floor():mat('floor',()=>({roughness:.7,map:tex(1024,1024,(x,w,h)=>{const n=13,q=h/n;for(let i=0;i<n;i++){let a=-rnd()*300;while(a<w){const L=300+rnd()*200;x.save();x.beginPath();x.rect(a,i*q,L,q);x.clip();x.translate(a,i*q);grain(x,L,q,['#e6b97d','#e0b073','#ebc28a'][rnd()*3|0],'#b67e40',7);x.restore();x.strokeStyle='#a9713a';x.lineWidth=2.5;x.strokeRect(a,i*q,L,q);a+=L}}})}));const s=.12,f=box(W+s,.16,D+s,.03,fl);put(g,f,-s/2,-.08,-s/2);const u=f.geometry.attributes.uv,p=f.geometry.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/5+.5,p.getZ(i)/5+.5);
-  const w1=box(W+s,H,s,.03,wall),w2=box(s,H,D+s,.03,wall);put(g,w1,-s/2,H/2-.001,-D/2-s/2);put(g,w2,-W/2-s/2,H/2-.001,-s/2);
+function shell(W,D,d){const g=new Group,Tw=themeOf(d,'wall'),Tf=themeOf(d,'floor'),sk=Tf?Tf.skirt():wood(),wall=Tw?Tw.wall():real?Q.wall():col('#f4e0be',.95),fl=Tf?Tf.floor():real?Q.floor():mat('floor',()=>({roughness:.7,map:tex(1024,1024,(x,w,h)=>{const n=13,q=h/n;for(let i=0;i<n;i++){let a=-rnd()*300;while(a<w){const L=300+rnd()*200;x.save();x.beginPath();x.rect(a,i*q,L,q);x.clip();x.translate(a,i*q);grain(x,L,q,['#e6b97d','#e0b073','#ebc28a'][rnd()*3|0],'#b67e40',7);x.restore();x.strokeStyle='#a9713a';x.lineWidth=2.5;x.strokeRect(a,i*q,L,q);a+=L}}})}));const s=.12,f=box(W+s,.16,D+s,.03,fl);f.userData.part='floor';put(g,f,-s/2,-.08,-s/2);const u=f.geometry.attributes.uv,p=f.geometry.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/5+.5,p.getZ(i)/5+.5);
+  const w1=box(W+s,H,s,.03,wall),w2=box(s,H,D+s,.03,wall);w1.userData.part=w2.userData.part='wall';put(g,w1,-s/2,H/2-.001,-D/2-s/2);put(g,w2,-W/2-s/2,H/2-.001,-s/2);
   if(Tw)for(const[m,a]of[[w1,'getX'],[w2,'getZ']]){const u=m.geometry.attributes.uv,p=m.geometry.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p[a](i)/1.2,p.getY(i)/H+.5)}
-put(g,box(W,.14,.05,.02,sk),0,.07,-D/2+.02,{t:.008});put(g,box(.05,.14,D,.02,sk),-W/2+.02,.07,0,{t:.008});if(real)corners(g,W,D);if(real){const c=contact(W+.3,D+.3,false,.34,.9);c.position.set(-.05,-.156,.12);g.add(c)}return g}
-export function room(isReal=false,keys=['now'],deco=null,redraw){real=isReal;anew=redraw||(()=>{});const g=new Group,sh={};for(const k of keys)g.add(sh[k]=shell(SIZE[k].W,SIZE[k].D,deco));
-  const it={};for(const k in SIZE[keys[0]].place)g.add(it[k]=make(k,deco));const hand=isReal?hands(themeOf(deco,'snack')?.mug,(deco?.sofa||'').split('-')[0]):null;real=false;
-  if(isReal)for(const k in it)pack(it[k]);if(isReal)for(const k in sh)pack(sh[k]);
+put(g,box(W,.14,.05,.02,sk),0,.07,-D/2+.02,{t:.008}).userData.part='skirt';put(g,box(.05,.14,D,.02,sk),-W/2+.02,.07,0,{t:.008});if(real)corners(g,W,D);if(real){const c=contact(W+.3,D+.3,false,.34,.9);c.position.set(-.05,-.156,.12);g.add(c)}return g}
+export function room(isReal=false,keys=['now'],deco=null,redraw,fin=null){real=isReal;edge=fin?.look==='real'?.4:1;anew=redraw||(()=>{});const g=new Group,sh={};for(const k of keys)g.add(sh[k]=shell(SIZE[k].W,SIZE[k].D,deco));
+  const it={};for(const k in SIZE[keys[0]].place)g.add(it[k]=make(k,deco));const hand=isReal?hands(themeOf(deco,'snack')?.mug,(deco?.sofa||'').split('-')[0]):null;real=false;edge=1;
+  const pack0=k=>{const d=(deco?.[SLOT[k]||k]||'').split('-')[0];return Object.hasOwn(TH,d)?d:''};
+  const paint=fin?paints({...it,walls:sh[keys[0]]},fin,k=>k==='walls'?pack0('wall')+pack0('floor'):pack0(k)):null;
+  if(isReal)for(const k in it)pack(it[k]);if(isReal)for(const k in sh)pack(sh[k]);paint?.ready();
   const size=n=>{for(const k in sh)sh[k].visible=k===n;for(const k in it){const[a,b,c,r]=SIZE[n].place[k];it[k].position.set(a,b,c);it[k].rotation.y=r}};size(keys[0]);
-  return{g,it,sh,hand,size,night(n){for(const k in it)it[k].userData.night?.(k==='window'?+n:Math.max(0,+n))},sway(t){for(const k in it)it[k].userData.sway?.(t)}}}
+  return{g,it,sh,hand,size,paint,night(n){for(const k in it)it[k].userData.night?.(k==='window'?+n:Math.max(0,+n))},sway(t){for(const k in it)it[k].userData.sway?.(t)}}}
 const real2=g=>g.userData.real;
 // 床と壁・壁と壁のすみに、うすいかげ
 function corners(g,W,D){const c=document.createElement('canvas');c.width=4;c.height=64;const x=c.getContext('2d'),q=x.createLinearGradient(0,0,0,64);q.addColorStop(0,'rgba(60,36,20,0)');q.addColorStop(.6,'rgba(60,36,20,.10)');q.addColorStop(1,'rgba(60,36,20,.34)');x.fillStyle=q;x.fillRect(0,0,4,64);const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;
