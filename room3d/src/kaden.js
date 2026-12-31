@@ -6,11 +6,12 @@ const {sin,cos,PI,max,min}=Math;
 const LOOK={
   '':{body:'#f5ead3',tint:'#a9bd92',trim:'#fff8e8',pot:'#d9785a',towel:['#f3d9a0','#e79a7c','#a9bd92']},
   sweets:{body:'#fdeef0',tint:'#f3b3c0',trim:'#fffaf2',pot:'#f08ba0',towel:['#bfe6dc','#f7c3cd','#fbe3a8']},
+  real:{body:'#efeeea',tint:'#e3e1dc',trim:'#f7f6f3',pot:'#3b4145',towel:['#d9cfbb','#8d9a86','#efe9dd']}, // リアルな見た目
   studio:{body:'#4a4a55',tint:'#33333c',trim:'#c9ccd4',pot:'#3a4670',towel:['#c9ccd4','#3a4670','#8fc3e0']},
 };
 export const kaden=({put,box,turn,tube,ball,mat,col,tex,wood,pad,look=()=>null})=>{
   const steel=()=>mat('kd-steel',()=>({color:0xc4c8cf,roughness:.28,metalness:.65})),white=()=>col('#fffdf6',.5);
-  const kit=id=>{const z=LOOK[id]?null:look(id),l=z||LOOK[id]||LOOK[''],s=id==='studio';return{...l,zip:!!z,id:z||LOOK[id]?id:'',B:col(l.body,.32),T:col(l.tint,.32),R:col(l.trim,.4),top:z?col(z.top,.3):s?col('#26262d',.3):id==='sweets'?col('#e6b06a',.6):wood(),grip:s?steel():z||id==='sweets'?mat('kd-gold',()=>({color:0xd9a95c,roughness:.35,metalness:.5})):wood(),leg:s?steel():z?col(z.leg,.42):wood()}};
+  const kit=id=>{const z=LOOK[id]?null:look(id),l=z||LOOK[id]||LOOK[''],s=id==='studio',r=id==='real';return{...l,zip:!!z,id:z||LOOK[id]?id:'',B:col(l.body,.32),T:col(l.tint,.32),R:col(l.trim,.4),top:z?col(z.top,.3):s?col('#26262d',.3):id==='sweets'?col('#e6b06a',.6):wood(),grip:s||r?steel():z||id==='sweets'?mat('kd-gold',()=>({color:0xd9a95c,roughness:.35,metalness:.5})):wood(),leg:s||r?steel():z?col(z.leg,.42):wood()}};
   const feet=(g,l,W,D,h=.09)=>{for(const x of[-1,1])for(const z of[-1,1])put(g,turn([[0,0],[.024,0,.008],[.036,h],[0,h]],l.leg,16),x*(W/2-.08),0,z*(D/2-.08))};
   const live=(g,x=0,y=0,z=0)=>{const q=new Group;q.userData.live=true;q.position.set(x,y,z);g.add(q);return q};
   return{
@@ -38,7 +39,7 @@ export const kaden=({put,box,turn,tube,ball,mat,col,tex,wood,pad,look=()=>null})
       put(g,box(.30,.13,.22,.02,l.id==='studio'?col('#2b2b33',.5):col('#e9cfa2',.9)),-.12,H+.065,-.05);put(g,turn([[0,0],[.055,0,.01],[.062,.10,.01],[.054,.10],[.05,.02],[0,.02]],col(l.pot,.4),24),.18,H,-.05);
       g.userData.open=k=>{q.rotation.y=-1.95*k;inn.emissiveIntensity=k*.55};return g},
     // キッチン：左にコンロとお鍋、右に流し
-    kitchen(id){const l=kit(id),g=new Group,W=1.26,D=.58,H=.74,P=-.32,pz=.07;g.add(contact(W,D,false,.6));put(g,box(W-.06,.09,D-.10,.01,col(l.id==='studio'?'#26262d':'#8a6a48',.8)),0,.045,-.02);put(g,box(W,H-.13,D-.04,.03,l.B),0,.085+(H-.13)/2,-.02);
+    kitchen(id){const l=kit(id),g=new Group,W=1.26,D=.58,H=.74,P=-.32,pz=.07;g.add(contact(W,D,false,.6));put(g,box(W-.06,.09,D-.10,.01,col(l.id==='studio'?'#26262d':l.id==='real'?'#3a3937':'#8a6a48',.8)),0,.045,-.02);put(g,box(W,H-.13,D-.04,.03,l.B),0,.085+(H-.13)/2,-.02);
       const T=H,sx=.36;// 天板は流しの穴をあけて4枚
       const sw=.36,sd=.30,sz=.02;put(g,box(sx-sw/2+W/2+.02,.05,D+.02,.014,l.top),(-W/2-.02+sx-sw/2)/2,T-.025,0);put(g,box(W/2+.02-sx-sw/2,.05,D+.02,.014,l.top),(W/2+.02+sx+sw/2)/2,T-.025,0);put(g,box(sw+.01,.05,D/2+.01-sz-sd/2,.012,l.top),sx,T-.025,(D/2+.01+sz+sd/2)/2);put(g,box(sw+.01,.05,D/2+.01+sz-sd/2,.012,l.top),sx,T-.025,(-D/2-.01+sz-sd/2)/2);
       put(g,box(sw+.02,.012,sd+.02,.004,steel()),sx,T-.115,sz);for(const s of[-1,1]){put(g,box(.014,.11,sd+.02,.004,steel()),sx+s*sw/2,T-.06,sz);put(g,box(sw+.02,.11,.014,.004,steel()),sx,T-.06,sz+s*sd/2)}
@@ -61,10 +62,10 @@ export const kaden=({put,box,turn,tube,ball,mat,col,tex,wood,pad,look=()=>null})
       for(const[x,c,h]of[[-.58,'#f6ecd6',.10],[-.50,'#cf6f50',.085]]){put(g,turn([[0,0],[.030,0,.006],[.030,h,.008],[0,h]],col(c,.4),18),x,T,-.21);put(g,turn([[0,h],[.026,h,.004],[.024,h+.028,.008],[0,h+.028]],l.grip,18),x,T,-.21)}
       g.userData.pot=[P,Y+.12,pz];g.userData.cook=v=>{fl.visible=v>0;on.visible=!v;off.visible=!!v;gl.emissiveIntensity=v?.8:0};g.userData.stir=a=>{soup.rotation.y=a};return g},
     // テレビ：低い台の上の、レトロな形
-    tv(id){const l=kit(id),s=l.id==='studio',g=new Group,W=1.10,D=.40,h=.40;g.add(contact(W,D,false,.55));for(const x of[-1,1])for(const z of[-1,1])put(g,turn([[0,0],[.017,0,.006],[.028,.14],[0,.14]],l.leg,16),x*(W/2-.09),0,z*(D/2-.07));put(g,box(W,h-.13,D,.03,s?l.B:l.zip||l.id==='sweets'?l.T:wood()),0,.13+(h-.13)/2,0);
-      for(const x of[-1,1]){put(g,box(W/2-.06,h-.20,.024,.016,l.id===''?l.B:l.R),x*(W/4-.008),.265,D/2);put(g,ball(.017,l.grip,14),x*.055,.265,D/2+.018)}
-      const w=.92,H=.60,y=h+.045,b=s?col('#26262d',.3):l.id==='sweets'?l.B:l.T;for(const x of[-1,1])put(g,box(.10,.05,.20,.012,l.leg),x*.28,h+.022,0);put(g,box(w,H,.20,s?.025:.075,b),0,y+H/2,-.02);put(g,box(.56,.40,.10,.05,b),-.03,y+H/2,-.14);
-      const sx=s?0:-.085,sw=s?.86:.66,sh=s?.52:.47;put(g,box(sw+.035,sh+.035,.03,s?.012:.05,l.R),sx,y+H/2,.077);
+    tv(id){const l=kit(id),r=l.id==='real',s=l.id==='studio'||r,g=new Group,W=1.10,D=.40,h=.40;g.add(contact(W,D,false,.55));for(const x of[-1,1])for(const z of[-1,1])put(g,turn([[0,0],[.017,0,.006],[.028,.14],[0,.14]],l.leg,16),x*(W/2-.09),0,z*(D/2-.07));put(g,box(W,h-.13,D,.03,s&&!r?l.B:l.zip||l.id==='sweets'?l.T:wood()),0,.13+(h-.13)/2,0);
+      for(const x of[-1,1]){put(g,box(W/2-.06,h-.20,.024,.016,r?wood():l.id===''?l.B:l.R),x*(W/4-.008),.265,D/2);put(g,ball(.017,l.grip,14),x*.055,.265,D/2+.018)}
+      const w=.92,H=.60,y=h+.045,b=s?col('#26262d',.3):l.id==='sweets'?l.B:l.T;for(const x of[-1,1])put(g,box(.10,.05,.20,.012,l.leg),x*.28,h+.022,0);put(g,r?box(w,H,.045,.02,b):box(w,H,.20,s?.025:.075,b),0,y+H/2,r?.058:-.02);put(g,box(.56,.40,r?.05:.10,.05,b),-.03,y+H/2,r?.02:-.14);
+      const sx=s?0:-.085,sw=s?.86:.66,sh=s?.52:.47;put(g,box(sw+.035,sh+.035,.03,s?.012:.05,r?b:l.R),sx,y+H/2,.077);
       const t=tex(1280,200,(x,W2,h2)=>{for(let i=0;i<4;i++){x.save();x.translate(i*320,0);x.beginPath();x.rect(0,0,320,200);x.clip();const q=x.createLinearGradient(0,0,0,200);q.addColorStop(0,'#8fd0ea');q.addColorStop(1,'#fdf0c8');x.fillStyle=q;x.fillRect(0,0,320,200);x.fillStyle='#fff';for(const[a,b2,r]of[[50+i*7,44,17],[72+i*7,38,22],[96+i*7,46,16],[238-i*5,62,13],[255-i*5,57,17]]){x.beginPath();x.arc(a,b2,r,0,7);x.fill()}x.fillStyle='#a5cf7c';x.beginPath();x.ellipse(80,214,170,66,0,0,7);x.fill();x.fillStyle='#86b862';x.beginPath();x.ellipse(260,222,150,62,0,0,7);x.fill();
           // おどる、星の子
           const j=[0,-14,0,-14][i],a=[-.16,0,.16,0][i];x.translate(160,112+j);x.rotate(a);x.fillStyle='#ffd257';x.strokeStyle='#e09a34';x.lineWidth=5;x.lineJoin='round';x.beginPath();for(let k=0;k<10;k++){const r=k%2?33:58,u=k*PI/5-PI/2;x.lineTo(cos(u)*r,sin(u)*r)}x.closePath();x.stroke();x.fill();x.fillStyle='#5a3218';for(const e of[-13,13]){x.beginPath();x.ellipse(e,-5,4.5,6.5,0,0,7);x.fill()}x.fillStyle='#f2937f';for(const e of[-24,24]){x.beginPath();x.arc(e,8,6,0,7);x.fill()}x.strokeStyle='#5a3218';x.lineWidth=4;x.beginPath();x.arc(0,5,8,.2,PI-.2);x.stroke();

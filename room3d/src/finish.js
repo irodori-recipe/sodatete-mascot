@@ -51,6 +51,25 @@ const FLOOR={
   tatami(){seed(163);const a=noise(6,256),b=noise(5,5),c=noise(256,30);return bake(1024,1024,1.6,(u,v,i,j)=>{const L=i<512===j<512,X=L?j:i,Y=L?i:j,p=X%512,q=(X/5.0197),s=sin((q-floor(q))*PI),k=.86+.14*sin(Y/1024*2*PI*32),e=min(p,512-p),t=S(clamp(e/2.5)),g=(L?1:.955)*(196+30*s*k+26*((L?a(u,v):a(v,u))-.5)+14*(b(u,v)-.5));return[g*t*.98,g*t,g*t*.80,s*k*.7*t,.86-.06*s]})},
   concrete(){seed(167);const a=noise(3,3),b=noise(9,9),c=noise(40,40),d=noise(256,256);return bake(1024,1024,1.4,(u,v)=>{const s=.5*a(u,v)+.32*b(u,v)+.18*c(u,v),p=d(u,v)>.93?.6:0;return g3(196+66*(s-.5)+10*(d(u,v)-.5)-26*p,.5-.4*p+.1*c(u,v),.62+.26*(s-.5))})},
 };
+// ---- お菓子 ----
+const SWEET={
+  biscuit(){seed(173);const a=noise(5,5),b=noise(26,26),c=noise(120,120);return bake(512,512,2,(u,v,i,j)=>{const t=clamp(.55*a(u,v)+.25*b(u,v)+.3*c(u,v)-.1),X=i%128-64,Y=j%128-64,h=S(clamp((sqrt(X*X+Y*Y)-6)/4)),g=(236-52*t)*(.55+.45*h);return g3(g,.35*h+.25*c(u,v)+.2*b(u,v),.84)})},
+  waffle(){seed(179);const a=noise(6,6),c=noise(120,120);return bake(512,512,3.2,(u,v,i,j)=>{const X=abs(i%128-64),Y=abs(j%128-64),e=max(X,Y),h=S(clamp((e-40)/12)),g=172+58*h+22*(a(u,v)-.5)+10*(c(u,v)-.5);return g3(g,h*.9+.06*c(u,v),.82-.1*h)})},
+  chocobar(){seed(181);const a=noise(5,5);return bake(512,512,3.4,(u,v,i,j)=>{const X=(i%256)/256,Y=(j%128)/128,ex=min(X,1-X)*256,ey=min(Y,1-Y)*128,e=min(ex,ey),h=S(clamp((e-3)/13)),k=S(clamp((e-30)/5));return g3(176+48*h-8*k+10*(a(u,v)-.5),h-.16*k,.34)})},
+  sprinkle(){seed(191);const n=18,P=[],C=['f58ca4','f9cf58','7fd0bd','8fb8f0','c79be8','ffffff'].map(hex);for(let j=0;j<n;j++)for(let i=0;i<n;i++)P.push([(i+.2+rnd()*.6)*512/n,(j+.2+rnd()*.6)*512/n,rnd()*PI,floor(rnd()*6)]);
+    return bake(512,512,2.6,(u,v,i,j)=>{const I=floor(i/512*n),J=floor(j/512*n);for(let y=-1;y<2;y++)for(let x=-1;x<2;x++){const p=P[((J+y+n)%n)*n+(I+x+n)%n];let X=i-p[0],Y=j-p[1];X-=round(X/512)*512;Y-=round(Y/512)*512;const s=cos(p[2]),t=sin(p[2]),q=max(0,abs(X*s+Y*t)-7),d=sqrt(q*q+(Y*s-X*t)**2);if(d<4.4){const h=sqrt(1-(d/4.4)**2);return[...C[p[3]].map(c=>c*(.84+.16*h)),.35+.55*h,.35]}}return[246,246,246,.3,.5]})},
+  candy(){return bake(256,256,.6,(u,v)=>{const t=(((u+v)*2)%1+1)%1,e=S(clamp((abs(t-.5)-.25)*24+.5)),g=255;return[g,g*(.62+.38*e)+0,g*(.66+.34*e),.4,.24]})},
+  berry(){seed(193);const a=noise(6,6);return bake(512,512,3,(u,v,i,j)=>{const r=floor(j/64),X=((i+(r&1)*32)%64)-32,Y=j%64-32,d=sqrt((X/7)**2+(Y/11)**2),s=S(clamp((1.15-d)*4)),p=S(clamp((d-1)*.9)),g=196+34*p+12*(a(u,v)-.5);return[g*(1-s)+250*s,g*(1-s)+226*s,g*(1-s)+150*s,.2+.6*p+.25*s,.34]})},
+  dots(){return bake(256,256,.3,(u,v,i,j)=>{const r=floor(j/64),X=((i+(r&1)*32)%64)-32,Y=j%64-32,s=S(clamp((15-sqrt(X*X+Y*Y))/2+.5));return[...[0,1,2].map(()=>196+59*s),.5,.7]})},
+};
+// ---- スタジオ ----
+const STUDIO={
+  foam(){seed(197);const c=noise(200,200);return bake(512,512,3.4,(u,v,i,j)=>{const o=(floor(i/256)+floor(j/256))&1,t=((o?i:j)%64)/64,h=1-abs(t*2-1),e=min(i%256,255-i%256,j%256,255-j%256),k=S(clamp(e/5));return g3((104+112*h+12*(c(u,v)-.5))*(.6+.4*k),h*k*1.6+.05*c(u,v),.97)})},
+  carbon(){return bake(256,256,1.4,(u,v,i,j)=>{const X=floor(i/16),Y=floor(j/16),o=((X+Y)%4+4)%4<2,t=((o?i:j)%16)/16,h=sin(t*PI),s=((o?j:i)%4)/4;return g3((o?150:206)+34*h-10*s,h*.5+(o?.2:.4),.30)})},
+  hairline(){seed(199);const a=noise(6,512),b=noise(20,300);return bake(512,512,.5,(u,v)=>{const h=.6*a(u,v)+.4*b(u,v);return g3(204+58*(h-.5),h,.30+.22*h)})},
+  punch(){return bake(256,256,2.6,(u,v,i,j)=>{const r=floor(j/32),X=((i+(r&1)*16)%32)-16,Y=j%32-16,h=S(clamp((sqrt(X*X+Y*Y)-7)/2.5));return g3(52+168*h,h,.9-.55*h)})},
+  quilt(){seed(211);const a=noise(6,6),c=noise(160,160);return bake(512,512,3.2,(u,v,i,j)=>{const p=((i+j)%128+128)%128,q=((i-j)%128+128)%128,x=min(p,128-p),y=min(q,128-q),e=min(x,y),h=pow(clamp(e/54),.55),s=e<3?.72:1;return g3((186+42*h+14*(a(u,v)-.5)+6*(c(u,v)-.5))*s,h*1.5+.03*c(u,v),.44)})},
+};
 // 一覧。size＝絵1枚が何メートル分か
 const def={},add=(id,name,size,make,o={})=>def[id]={id,name,size,make,...o};
 const WN={oak:'オーク',walnut:'ウォルナット',cherry:'チェリー',ash:'アッシュ',white:'白い木',gray:'グレーの木',black:'黒い木'};
@@ -60,6 +79,9 @@ for(const k in WN){add(k,WN[k],[1.5,.62],()=>lumber(k),{ns:.55,dot:WOOD[k][0]});
 add('linen','リネン',[.55,.55],CLOTH.linen,{ns:.9,tint:1});add('boucle','ブークレ',[.42,.42],CLOTH.boucle,{ns:1.3,tint:1});add('velvet','ベルベット',[.7,.7],CLOTH.velvet,{ns:.4,tint:1,sheen:1});add('leather','革',[.42,.42],CLOTH.leather,{ns:.55,tint:1});add('knit','ニット',[.46,.46],CLOTH.knit,{ns:1.2,tint:1});
 add('plaster','塗り壁',[2.2,2.2],WALL.plaster,{ns:.55,tint:1});add('stucco','しっくい',[1.6,1.6],WALL.stucco,{ns:.6,tint:1});add('fabric','布クロス',[.7,.7],WALL.fabric,{ns:.7,tint:1});add('brick','れんが',[1.0,1.0],WALL.brick,{ns:1.2,tint:1});
 add('tile','タイル',[1.2,1.2],FLOOR.tile,{ns:.8,tint:1});add('carpet','カーペット',[.6,.6],FLOOR.carpet,{ns:1.2,tint:1});add('tatami','たたみ',[1.8,1.8],FLOOR.tatami,{ns:.6,tint:1});add('concrete','コンクリート',[2.6,2.6],FLOOR.concrete,{ns:.4,tint:1});
+add('biscuit','ビスケット',[.62,.62],SWEET.biscuit,{ns:.9,tint:1,c:'e8b06c'});add('waffle','ワッフル',[.56,.56],SWEET.waffle,{ns:1,tint:1,c:'e6ad62'});add('chocobar','板チョコ',[.56,.56],SWEET.chocobar,{ns:1,tint:1,c:'8a5236'});add('sprinkle','カラースプレー',[.62,.62],SWEET.sprinkle,{ns:.8,tint:1,c:'fff3dd'});add('candy','しまキャンディ',[.30,.30],SWEET.candy,{ns:.2,tint:1,c:'ffffff'});add('berry','つぶつぶいちご',[.42,.42],SWEET.berry,{ns:.9,tint:1,c:'ef6f7c'});add('dots','水玉',[.40,.40],SWEET.dots,{ns:.1,tint:1,c:'f6b3c0'});
+add('foam','吸音材',[.60,.60],STUDIO.foam,{ns:1,tint:1,c:'4a4a55'});add('carbon','カーボン',[.18,.18],STUDIO.carbon,{ns:.7,tint:1,c:'4a4c55',me:.35});add('hairline','ヘアライン',[.7,.7],STUDIO.hairline,{ns:.4,tint:1,c:'c9ccd4',me:.7});add('punch','パンチング',[.24,.24],STUDIO.punch,{ns:.8,tint:1,c:'8a8d96',me:.4});add('quilt','キルティング',[.44,.44],STUDIO.quilt,{ns:1,tint:1,c:'43434e'});
+add('glow','光る',null,null,{tint:1,ro:.5,glow:1,c:'7fdcff'});
 add('matte','つやなし',null,null,{tint:1,ro:.82});add('gloss','つやあり',null,null,{tint:1,ro:.22});add('metal','金属',null,null,{tint:1,ro:.34,me:.85});
 export const FIN=def;
 const TX={},MT=new Map;
@@ -68,6 +90,7 @@ export const parse=v=>{const[i,c]=String(v||'').split(':'),d=Object.hasOwn(def,i
 // 素材1つ。目もりが1メートルの貼り方（uv1）に合わせる。side＝もとの素材の、裏も見せるか。同じ物は使いまわす
 export function finish(v,side=0){const p=parse(v);if(!p)return null;const key=v+'|'+side;let m=MT.get(key);if(m)return m;const{d,c}=p,o={side,roughness:d.ro??1,metalness:d.me||0,color:new Color(c?'#'+c:'#ffffff')};
   if(d.make){const T=set(d.id);for(const n in T){const t=o[n]=T[n].clone();t.channel=1;t.repeat.set(1/d.size[0],1/d.size[1]);if(d.rot)t.rotation=d.rot;t.needsUpdate=true}o.normalScale=new Vector2(d.ns,d.ns)}
+  if(d.glow){o.emissive=new Color(o.color);o.emissiveIntensity=.85}
   if(d.sheen){m=new MeshPhysicalMaterial(o);m.sheen=1;m.sheenRoughness=.42;m.sheenColor=new Color(o.color).lerp(new Color(0xffffff),.35)}else m=new MeshStandardMaterial(o);
   m.userData.fin=v;MT.set(key,m);return m}
 // 使わなくなった素材を片づける（絵は大きいので、ためておかない）。use＝いま使っている素材
@@ -78,4 +101,4 @@ const CH={},Z=60;
 export const chip=id=>CH[id]??=(()=>{const c=canvas(Z,Z),x=c.getContext('2d'),d=def[id];if(!d.make)return c;const w=/^(?:(st|hb|pn)-)?(\w+)$/.exec(id);
   if(WOOD[w[2]]){const G=rings(),I=x.createImageData(Z,Z),k=w[2],W=10,N=3;for(let j=0,n=0;j<Z;j++)for(let i=0;i<Z;i++,n++){let b=0,X=i*5,Y=j*2,e=9;if(w[1]==='st'||w[1]==='pn'){const[p,q]=w[1]==='st'?[i,j]:[j,i],r=floor(q/12);b=r*7+floor((p+r*23)/44);X=p*5;Y=(q%12)*6;e=min(q%12,(p+r*23)%44)}else if(w[1]==='hb'){const p=(i+j)*.7071+60,q=(j-i)*.7071+120,a=floor(p/W),o=floor(q/W),m=2*N,g=((a-o)%m+m)%m;if(g<N){b=o*3+floor((a-o)/m)*5;X=(g*W+p%W)*5;Y=(q%W)*6;e=min(q%W,g*W+p%W)}else{b=a*5+floor((a-o)/m)*3+1;X=((m-1-g)*W+q%W)*5;Y=(p%W)*6;e=min(p%W,(m-1-g)*W+q%W)}}
       const s=w[1]?(.84+((b*37%11+11)%11)/11*.30)*(e<1?.55:1):1,v=woodPix(k,((floor(Y)+b*61+4096)%G.H)*G.W+(floor(X)+b*97+8192)%G.W);for(let q=0;q<3;q++)I.data[n*4+q]=v[q]*s;I.data[n*4+3]=255}x.putImageData(I,0,0);return c}
-  const had=TX[id],s=set(id).map.image,k=min(s.width,s.height)*(/tile|brick|tatami/.test(id)?.55:/plaster|concrete/.test(id)?.9:.3);x.drawImage(s,8,8,k,k,0,0,Z,Z);if(!had)drop(id);return c})();
+  const had=TX[id],s=set(id).map.image,k=min(s.width,s.height)*(/tile|brick|tatami|biscuit|waffle|chocobar|foam|quilt|sprinkle|berry/.test(id)?.55:/dots|candy|punch|carbon/.test(id)?.9:/plaster|concrete/.test(id)?.9:.3);x.drawImage(s,8,8,k,k,0,0,Z,Z);if(!had)drop(id);return c})();

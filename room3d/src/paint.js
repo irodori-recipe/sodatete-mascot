@@ -2,7 +2,10 @@
 // fin = {look:'real'（リアルな見た目）, p:{'sofa@テーマ':{部分:'linen:5f7a94'}}}。テーマごとに覚えるので、模様がえをしても混ざらない
 import {Box3,Vector3,BufferAttribute} from 'three';
 import {finish,parse,tidy} from './finish.js';
+import {dyes,redye,sweep,first} from './dye.js';
 const NAME={wood:'木',dark:'奥の木',cloth:'布',plaid:'チェックの布',rug:'ラグ',wall:'壁',floor:'床',skirt:'はば木',etc:'色'};
+// お菓子・スタジオなどの部分の名前。素材の名前か、もとの色で見分ける
+const CALL={bis:'ビスケット',waffle:'ワッフル',mintw:'台のしま',stcane:'しまの棒',swroll:'うずまき',stbar:'しまの棒',steel:'銀色',skin:'革',rugs:'敷物',conc:'鉢',leaf:'葉',leafs:'葉',ficus:'葉',iron:'黒い金具',brass:'金色',gold:'金色','kd-steel':'ステンレス',navy:'クッション',mesh:'マイク',f2a3ae:'いちご',fff3dd:'クリーム',a5d6cb:'ミント','834e34':'チョコ','653b28':'ココア',d9363c:'赤いつぶ','3a3a44':'黒','2b2b33':'こい黒','43434e':'黒','30303a':'黒','26262d':'黒','3a4670':'紺','8fc3e0':'水色',e9e2d2:'生成り',d8dbe2:'うすい銀'},call=m=>CALL[m.name]||(/^sw/.test(m.name)?'うずまき':CALL[m.map?'':m.color.getHexString()]);
 // リアルな見た目の時の、はじめの素材（木のカフェの家具だけ）
 const REAL={wood:()=>'oak',dark:()=>'oak',cloth:m=>'linen:'+m.color.getHexString(),plaid:()=>'linen:97a07c',rug:()=>'boucle:e8dcc6',wall:()=>'plaster:f8f1e6',floor:()=>'st-oak',skirt:()=>'white'};
 let sd=23;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -13,22 +16,32 @@ function metre(m,shell){let g=m.geometry;if(g.index)g=m.geometry=g.toNonIndexed(
     for(let k=0;k<3;k++){const v=P(i+k);u[(i+k)*2]=v[a]+ox;u[(i+k)*2+1]=v[c]+oy}}
   g.setAttribute('uv1',new BufferAttribute(u,2));return D}
 const areaOf=m=>{const p=m.geometry.attributes.position,a=new Vector3,b=new Vector3,c=new Vector3,S=m.scale;let s=0;for(let i=0;i<p.count;i+=3){a.fromBufferAttribute(p,i).multiply(S);b.fromBufferAttribute(p,i+1).multiply(S).sub(a);c.fromBufferAttribute(p,i+2).multiply(S).sub(a);s+=b.cross(c).length()/2}return s};
-export function paints(it,fin,themeOf){
+// themeOf＝家具のテーマ（壁と床はつないだ名前）、one＝場所ごとのテーマ
+export function paints(it,fin,themeOf,one){
   const T={},data=fin.p||{};
   for(const k in it){const by=new Map,shell=k==='walls';let sum=0;
     const walk=(o,live)=>{live=live||!!o.userData.live;if(o===it[k].userData.book)return;for(const c of o.children)walk(c,live);if(!o.isMesh||!o.geometry.attributes.normal)return;const D=metre(o,shell),m=o.material;
       if(Array.isArray(m)||m.transparent||!m.isMeshStandardMaterial||m.emissiveMap||Math.min(...D)<1e-4)return;const a=areaOf(o);sum+=a;const e=by.get(m)??by.set(m,{m,a:0,live}).get(m);e.a+=a;if(o.userData.part)e.role=o.userData.part;e.live=e.live||live};walk(it[k],false);
     let L=[...by.values()].sort((a,b)=>b.a-a.a);
     if(shell){const O=['wall','floor','skirt'];L=L.filter(e=>e.role).sort((a,b)=>O.indexOf(a.role)-O.indexOf(b.role))}else L=L.filter((e,i)=>i===0||e.a>sum*.025).slice(0,5);
-    const seen={},ord={};for(const e of L){const r=e.role??=e.m.userData.role||'etc',n=seen[r]=(seen[r]||0)+1;e.id=r+(n>1?n:'');e.color='#'+e.m.color.getHexString()}for(const e of L){const r=e.role,n=ord[r]=(ord[r]||0)+1;e.name=NAME[r]+(seen[r]>1?n:'')}
-    T[k]={key:k+'@'+themeOf(k),list:L}}
-  const def=(k,e)=>fin.look==='real'&&!themeOf(k==='walls'?e.role==='wall'?'wall':'floor':k)&&REAL[e.role]?.(e.m)||'';
-  const now=(k,e)=>data[T[k].key]?.[e.id]||'';
-  const show=(k,e)=>{const v=now(k,e)||def(k,e),old=e.own;let m=v&&finish(v,e.m.side)||e.m;if(m!==e.m&&e.live)m=e.own=m.clone();else e.own=null;e.base=v&&finish(v,e.m.side);for(const o of e.on)o.material=m;old?.dispose();e.shown=m};
-  const clean=()=>{const u=new Set;for(const k in T)for(const e of T[k].list)if(e.base)u.add(e.base);tidy(u)};
+    const seen={},ord={};for(const e of L){const r=e.role??=e.m.userData.role||'etc',n=seen[r]=(seen[r]||0)+1;e.id=r+(n>1?n:'');e.color='#'+e.m.color.getHexString()}for(const e of L)e.name=e.role==='etc'&&call(e.m)||NAME[e.role];for(const e of L)seen['#'+e.name]=(seen['#'+e.name]||0)+1;for(const e of L){const r='#'+e.name,n=ord[r]=(ord[r]||0)+1;if(seen[r]>1)e.name+=n}
+    T[k]={key:k+'@'+themeOf(k),list:L,all:[...by.values()]}}
+  const def=(k,e)=>fin.look==='real'&&!themeOf(k==='walls'?e.role==='wall'?'wall':'floor':k)&&REAL[e.role]?.(e.m)||'',
+    // いろちがい。壁と床は、それぞれのテーマの色を使う
+    kin=(k,e)=>one(k==='walls'?e.role==='wall'?'wall':'floor':k),dyed=(k,e)=>{const id=data[T[k].key]?.pal;return id?redye(e.m,kin(k,e),id):e.m};
+  const now=(k,e)=>e.id&&data[T[k].key]?.[e.id]||'';
+  const show=(k,e)=>{const v=now(k,e)||def(k,e),old=e.own;let m=v&&finish(v,e.m.side)||(e.dye=dyed(k,e));if(v)e.dye=null;if(m!==e.m&&e.live)m=e.own=m.clone();else e.own=null;e.base=v&&finish(v,e.m.side);for(const o of e.on)o.material=m;old?.dispose();e.shown=m};
+  const clean=()=>{const u=new Set,d=new Set;for(const k in T)for(const e of T[k].all){if(e.base)u.add(e.base);if(e.dye)d.add(e.dye)}for(const m of hold())d.add(m);tidy(u);sweep(d)};
+  // 手に持つ物も、おなじ色にする
+  let H=null;const hold=()=>{const L=[];if(H)for(const h in H.of){const k=H.of[h],id=T[k]&&data[T[k].key]?.pal;H.g[h].traverse(o=>{if(!o.isMesh)return;const m=o.userData.m0??=o.material;o.material=id?redye(m,one(k),id):m;L.push(o.material)})}return L};
   return{T,has:k=>!!T[k]?.list.length,
     // 部品をまとめたあとで、どの部品がどの部分かを覚える
-    ready(){for(const k in T){for(const e of T[k].list)e.on=[];it[k].traverse(o=>{if(o.isMesh)T[k].list.find(e=>e.m===o.material)?.on.push(o)});for(const e of T[k].list)show(k,e)}clean()},
+    ready(){for(const k in T){const by=new Map;for(const e of T[k].all){e.on=[];by.set(e.m,e)}it[k].traverse(o=>{if(o.isMesh)by.get(o.material)?.on.push(o)});for(const e of T[k].all)show(k,e)}clean()},
+    held(of,g){H={of,g};clean()},
+    // いろちがいの一覧と、いまの色
+    dyes(k){const L=k==='walls'?[one('wall'),one('floor')]:[one(k)],t=L.find(t=>dyes(t).length);return t?{theme:t,first:first(t),list:dyes(t),now:data[T[k].key]?.pal||''}:null},
+    // いろちがいにする。all＝おなじテーマの家具ぜんぶ
+    dye(k,id,all){const t=this.dyes(k)?.theme;if(!t)return;for(const n in T){if(n!==k&&!(all&&this.dyes(n)?.theme===t))continue;const key=T[n].key,o=data[key]??={};if(id)o.pal=id;else delete o.pal;if(!Object.keys(o).length)delete data[key];for(const e of T[n].all)show(n,e)}fin.p=data;clean()},
     // おなじ種類の部分（木・布）を、お部屋ぜんぶの家具でそろえる
     same(role,v){for(const k in T)for(const e of T[k].list)if(e.role===role||role==='wood'&&e.role==='dark')this.set(k,e.id,v)},
     list:k=>T[k].list.map(e=>({id:e.id,role:e.role,name:e.name,color:e.color,now:now(k,e),shown:now(k,e)||def(k,e)})),
