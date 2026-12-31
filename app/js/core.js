@@ -51,8 +51,11 @@ function normalize(r){
   return s;
 }
 let S,saveOK=true;
-try{S=normalize(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{S=FRESH()}
+// 動作チェックをオフにした時は、オンにする前の服・部屋に戻す（オンにした時に ALLBK へ控える）
+const ALLBK='sodatete-all-back';let allBack=false;
+try{const r=JSON.parse(localStorage.getItem(KEY)||'{}');if(!ALL){try{const b=JSON.parse(localStorage.getItem(ALLBK)||'null');if(b){r.equip=b.equip;r.deco=b.deco;r.room3=b.room3;allBack=true}}catch{}}S=normalize(r)}catch{S=FRESH()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveOK=true}catch{saveOK=false}window.onSaved?.()}
+if(allBack){save();if(saveOK)try{localStorage.removeItem(ALLBK)}catch{}}
 
 // ---- レベル（balance.md の曲線）
 const ANCHOR=[[1,0],[5,150],[10,450],[20,1400],[50,6000],[100,20000]];
