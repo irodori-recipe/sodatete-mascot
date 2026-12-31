@@ -8,7 +8,7 @@ export const studio=({bed,desk,flowers,sprig,flower,put,box,turn,tube,ball,star,
   const skin=()=>mat('skin',()=>({color:0x43434e,roughness:.40,bumpScale:.5,bumpMap:tex(256,256,(x,w,h)=>{x.fillStyle='#808080';x.fillRect(0,0,w,h);let s=9;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<900;i++){x.strokeStyle=r()<.5?'#6a6a6a':'#989898';x.lineWidth=1.2;x.beginPath();const a=r()*w,b=r()*h,t=r()*7;x.moveTo(a,b);x.quadraticCurveTo(a+cos(t)*8,b+sin(t)*8,a+cos(t+.8)*16,b+sin(t+.8)*16);x.stroke()}}),userData:{uv:[.5,.5]}}));
   const face=m=>{const p=m.geometry.attributes.position,u=m.geometry.attributes.uv;m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;for(let i=0;i<u.count;i++)u.setXY(i,(p.getX(i)-b.min.x)/(b.max.x-b.min.x),(p.getY(i)-b.min.y)/(b.max.y-b.min.y));return m};
   // 三角のケーキ
-  const slice=(g,x,y,z,r,h,c)=>{const s=new Shape;s.moveTo(0,0);s.absarc(0,0,r,-.42,.42,false);s.closePath();const e=new ExtrudeGeometry(s,{depth:h-.008,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:2});e.rotateX(-PI/2);put(g,new Mesh(e,col(c,.75)),x,y+.004,z,{r:[0,-.5,0]})};
+  const slice=(g,x,y,z,r,h,c)=>{const s=new Shape;s.moveTo(0,0);s.lineTo(r*Math.cos(-.42),r*Math.sin(-.42));s.absarc(0,0,r,-.42,.42,false);s.closePath();const e=new ExtrudeGeometry(s,{depth:h-.008,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:2});e.rotateX(-PI/2);put(g,new Mesh(e,col(c,.75)),x,y+.004,z,{r:[0,-.5,0]})};
   // 立てかける・つるす時計回りの板（正面向きのまるい板）
   const disc=(g,x,y,z,r,d,m)=>put(g,turn([[0,-d/2],[r,-d/2,d*.3],[r,d/2,d*.3],[0,d/2]],m,40),x,y,z,{r:[PI/2,0,0]});
   const T={
