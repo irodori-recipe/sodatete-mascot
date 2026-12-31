@@ -1,6 +1,6 @@
 // もようがえ：家具をつかんで動かす・回す・しまう・もどす・覚えておく
 import {Raycaster,Vector2,Vector3,Matrix4,Ray,Plane,Box3,Mesh,PlaneGeometry,MeshBasicMaterial,CanvasTexture} from 'three';
-import {plan,NAME,WALL,FLAT,LOW,ON} from './plan.js';
+import {plan,NAME,WALL,FLAT,LOW,ON,OPT} from './plan.js';
 const {abs,hypot,PI,round,max,min}=Math,AWAY=-500; // しまった家具は、うんと下へ（灯りの数が変わると描き直しで止まるので、消さない）
 const TURN=PI/4;
 // ベッドが入る前の、はじめの置き場所。ここから動かしていない家具は、今のはじめの場所へうつす
@@ -8,7 +8,7 @@ const WAS={sofa:[-.50,0,-2.10,0],shelf:[-3.37,0,-.35,PI/2],window:[-.50,1.25,-2.
 // box = {load(), save(記録)→保存できたか}
 export function arrange(rm,size,box){
   const it=rm.it,K=Object.keys(it).filter(k=>!ON[k]),first=Object.fromEntries(K.map(k=>[k,[...size.place[k]]])),pl=plan(it,size);
-  let P=structuredClone(first),last=structuredClone(first),out=new Set,back=[],fwd=[];
+  let P=structuredClone(first),last=structuredClone(first),out=new Set,back=[],fwd=[];const later=()=>new Set(K.filter(k=>OPT[k]));out=later();
   const copy=()=>JSON.stringify({p:P,last,out:[...out]});
   const here=()=>Object.fromEntries(K.filter(k=>!out.has(k)).map(k=>[k,P[k]]));
   // ラグの上に置いたら、ラグの厚みだけ上げる
@@ -16,16 +16,16 @@ export function arrange(rm,size,box){
   const set=(k,p,up=0)=>{const g=it[k];g.position.set(p[0],p[1]+up,p[2]);g.rotation.y=p[3];if(k==='table'){const s=it.snack;s.position.set(p[0],p[1]+up+.61,p[2]);s.rotation.y=p[3]+.5}};
   const apply=()=>{for(const k of K){if(out.has(k))set(k,[0,AWAY,0,0]);else{if(!WALL[k])P[k][1]=lift(k,P[k]);set(k,P[k])}}};
   let fresh=[];const load=s=>{const d=JSON.parse(s),good=a=>Array.isArray(a)&&a.length===4&&a.every(v=>Number.isFinite(v)&&abs(v)<20);out=new Set((d.out??[]).filter(k=>K.includes(k)));fresh=[];for(const k of K){if(!good(d.p?.[k])&&!out.has(k)&&!WALL[k]&&!FLAT[k])fresh.push(k);P[k]=pl.keep(k,good(d.p?.[k])?d.p[k]:first[k]);last[k]=good(d.last?.[k])?d.last[k]:[...P[k]]}
-    for(const k of fresh)out.add(k);apply()};
+    for(const k of fresh)out.add(k);apply()};let news=[];
   // あとから増えた家具：ほかの家具の前をふさがない所をさがして、壁ぎわから順に置く。なければ「しまった家具」に入れておく。lost()＝めめが行けない所の数
-  const settle=lost=>{const some=fresh.length>0,add=[...fresh];if(fresh.includes('bed')){const n=lost(),b=copy(),c=check().length;const U=Object.keys(WAS).filter(k=>!out.has(k)&&WAS[k].every((v,i)=>abs(v-P[k][i])<.03));let fit=true;U.forEach(k=>out.add(k));for(const k of['bed',...U]){const q=pl.near(k,first[k],ok(k),.6);if(!q){fit=false;break}P[k]=last[k]=q;out.delete(k)}apply();if(fit&&check().length<=c&&lost()<=n)fresh=fresh.filter(k=>k!=='bed');else{const f=fresh;load(b);fresh=f}}
+  const settle=lost=>{const some=fresh.length>0;news=fresh.filter(k=>OPT[k]);fresh=fresh.filter(k=>!OPT[k]);const add=[...fresh];if(fresh.includes('bed')){const n=lost(),b=copy(),c=check().length;const U=Object.keys(WAS).filter(k=>!out.has(k)&&WAS[k].every((v,i)=>abs(v-P[k][i])<.03));let fit=true;U.forEach(k=>out.add(k));for(const k of['bed',...U]){const q=pl.near(k,first[k],ok(k),.6);if(!q){fit=false;break}P[k]=last[k]=q;out.delete(k)}apply();if(fit&&check().length<=c&&lost()<=n)fresh=fresh.filter(k=>k!=='bed');else{const f=fresh;load(b);fresh=f}}
     for(const k of fresh){const n=lost(),W=size.W/2,D=size.D/2,b=pl.box[k],L=[first[k]];
       for(let x=-W+.7;x<W;x+=.5)L.push([x,0,-D-b.min.z+.03,0]);for(let z=-D+.7;z<D;z+=.5)L.push([-W-b.min.z+.03,0,z,PI/2]);
       for(const p of L){const q=pl.near(k,p,ok(k),.25);if(!q)continue;out.delete(k);P[k]=last[k]=q;apply();if(lost()<=n)break;out.add(k);apply()}}
     fresh=[];lost();if(some)save();return add.filter(k=>out.has(k)).map(k=>NAME[k])}; // 置けなかった家具の名前
   let saved=true;const save=()=>{saved=box.save(JSON.parse(copy()))!==false};
   const ok=(k,m)=>p=>{const H=here();if(pl.hit(k,p,H,m?{chair:1}:{}))return false;if(!m)return true;const c=seat(p,m);return pl.inside('chair',c)&&!pl.hit('chair',c,{...H,desk:p})};
-  try{const s=box.load();if(s)load(JSON.stringify(s))}catch{P=structuredClone(first);out=new Set}
+  try{const s=box.load();if(s)load(JSON.stringify(s))}catch{P=structuredClone(first);out=later()}
   apply();
   const did=b=>{if(b===copy())return false;back.push(b);if(back.length>60)back.shift();fwd=[];save();return true};
   const step=(a,b)=>{if(!a.length)return false;b.push(copy());load(a.pop());save();return true};
@@ -62,8 +62,10 @@ export function arrange(rm,size,box){
   const stow=k=>{const b=copy();last[k]=[...P[k]];out.add(k);apply();show(null);did(b)};
   // しまった家具を出す：前の場所、だめなら真ん中の近く
   const fetch=k=>{const b=copy();out.delete(k);for(const p of[last[k],first[k],WALL[k]?first[k]:[0,0,.9,first[k][3]]]){const q=pl.near(k,p,ok(k),p===last[k]?.6:4);if(q){P[k]=q;apply();did(b);return true}}out.add(k);return false};
-  const reset=()=>{const b=copy();P=structuredClone(first);last=structuredClone(first);out=new Set;apply();return did(b)};
+  const reset=()=>{const b=copy();P=structuredClone(first);last=structuredClone(first);out=later();apply();return did(b)};
+  // くらしの配置：家電を出して、かわりに本棚などをしまう
+  const life=()=>{const b=copy(),s=size.life;P=structuredClone(first);for(const k in s.place)P[k]=[...s.place[k]];last=structuredClone(P);out=new Set(s.out);apply();return did(b)};
   // 決まりをぜんぶ守れているか（確認用）
   const check=()=>{const H=here(),bad=[];for(const k in H){if(!pl.inside(k,H[k]))bad.push(k+' はみ出し');const n=pl.hit(k,H[k],H);if(n&&k<n)bad.push(k+'×'+n)}return bad};
-  return{pl,K,NAME,settle,get P(){return P},has:k=>!out.has(ON[k]??k),get out(){return K.filter(k=>out.has(k))},get saved(){return saved},get drag(){return drag},pick,grab,move,drop,spin,nudge,stow,fetch,reset,show,check,apply,load,copy,undo:()=>step(back,fwd),redo:()=>step(fwd,back),get canUndo(){return back.length>0},get canRedo(){return fwd.length>0},first};
+  return{pl,K,NAME,settle,get P(){return P},has:k=>!out.has(ON[k]??k),get out(){return K.filter(k=>out.has(k))},get saved(){return saved},get drag(){return drag},pick,grab,move,drop,spin,nudge,stow,fetch,reset,life,get news(){return news},show,check,apply,load,copy,undo:()=>step(back,fwd),redo:()=>step(fwd,back),get canUndo(){return back.length>0},get canRedo(){return fwd.length>0},first};
 }

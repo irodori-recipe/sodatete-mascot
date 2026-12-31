@@ -46,7 +46,10 @@
 #room3.edit .tools{display:flex}
 #room3.edit #r3-bag{display:flex;flex-wrap:nowrap;justify-content:safe center;max-width:100%;height:46px;overflow-x:auto;gap:6px}
 #room3 #r3-bag>*{flex:none}
-#room3.edit .tools{flex-wrap:nowrap;gap:5px}
+#room3.edit .tools{flex-wrap:wrap;gap:6px}
+#room3 .tools i{flex-basis:100%;height:0;margin-top:-6px}
+@media(min-width:760px){#room3 .tools i{display:none}
+}
 #room3.edit .tip{min-height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #room3 button:disabled{opacity:.45;cursor:default}
 #room3 #r3-edit,#room3 #r3-done{background:#4b7d2c;border-color:#4b7d2c;color:#fff}

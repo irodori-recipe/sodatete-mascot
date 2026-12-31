@@ -33,7 +33,7 @@ const wake=()=>{till=performance.now()+3000},mix=(a,b,k)=>a+(b-a)*k;
 S.r.shadowMap.autoUpdate=false;S.k.shadow.autoUpdate=lamp.shadow.autoUpdate=false;
 const shade=(day,lit)=>{if(day)S.k.shadow.needsUpdate=true;if(lit)lamp.shadow.needsUpdate=dawn.light.shadow.needsUpdate=true;S.r.shadowMap.needsUpdate=true};
 // 家具の向きが変わったら、見る向きもいっしょに変える
-const A0={sofa:.12,tea:0,desk:-Math.PI/2,nook:.65,flowers:0,trophy:Math.PI,stars:Math.PI-.55,shelf:Math.PI*1.5,sun:Math.PI,sleep:0};
+const A0={sofa:.12,tea:0,desk:-Math.PI/2,nook:.65,flowers:0,trophy:Math.PI,stars:Math.PI-.55,shelf:Math.PI*1.5,sun:Math.PI,sleep:0,fridge:Math.PI,kitchen:Math.PI,tv:Math.PI*1.5,washer:Math.PI};
 const side=a=>{const b=L.A[a].az;if(!(a in A0)||!L.spot)return b;let d=(L.spot.r-A0[a])%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return Math.max(.05,Math.min(1.52,b+(a==='tea'?0:d)))};
 // 写真では、指で動かした位置を覚えて、めめが動いてもその構図のままついていく（離したあとの余韻も入れる）
 const off=new Vector3;let photo=false,loose=0;const free=()=>photo&&st.cam==='near'&&!go&&(held||performance.now()<loose);
@@ -154,7 +154,7 @@ let edit=false,sel=null,moved=false,note=0,seen=null;
 const st0=$('.st'),pop=$('#pop'),bag=$('#bag'),tip=$('#tip'),fingers=new Set;let grab=null;
 const HELP='つかんで動かす。押すと、回す・しまう。';
 const tell=(t,keep)=>{tip.textContent=t;clearTimeout(note);if(!keep)note=setTimeout(()=>{tip.textContent=edit?HELP:tip.dataset.t},4200)};
-const JP={sofa:'ソファ',tea:'お茶のテーブル',desk:'配信デスク',nook:'絵本コーナー',flowers:'お花の木箱',trophy:'トロフィー棚',stars:'星のモビール',shelf:'本棚',sun:'窓',sleep:'ベッド'};
+const JP={sofa:'ソファ',tea:'お茶のテーブル',desk:'配信デスク',nook:'絵本コーナー',flowers:'お花の木箱',trophy:'トロフィー棚',stars:'星のモビール',shelf:'本棚',sun:'窓',sleep:'ベッド',fridge:'冷蔵庫',kitchen:'キッチン',tv:'テレビ',washer:'洗濯機'};
 const draw=()=>{
   $('#undo').disabled=!ar.canUndo;$('#redo').disabled=!ar.canRedo;$('#reset').disabled=false;
   bag.replaceChildren();const o=ar.out,l=document.createElement('span');l.textContent=o.length?'しまった家具':'しまった家具はありません';bag.append(l);
@@ -188,7 +188,7 @@ const turnIt=()=>{if(!sel||WALL[sel])return;if(ar.spin(sel)){seen=sel;after();co
 const stowIt=()=>{if(!sel)return;const k=sel;ar.stow(k);choose(null);after();tell(NAME[k]+'をしまいました')};
 $('#turn').onclick=turnIt;$('#stow').onclick=stowIt;$('#shut').onclick=()=>choose(null);
 const hist=f=>{if(!f())return;const k=sel;choose(null);after();if(k&&ar.has(k))choose(k)};
-$('#undo').onclick=()=>hist(ar.undo);$('#redo').onclick=()=>hist(ar.redo);$('#reset').onclick=()=>{hist(ar.reset);tell('はじめの配置にしました。「もどす」で戻せます。')};
+$('#undo').onclick=()=>hist(ar.undo);$('#redo').onclick=()=>hist(ar.redo);$('#reset').onclick=()=>{hist(ar.reset);tell('はじめの配置にしました。「もどす」で戻せます。')};$('#life').onclick=()=>{hist(ar.life);tell('家電を置いて、本棚などをしまいました。')};
 // パソコンのキー
 on('keydown',e=>{if(!edit)return;const k=e.key,z=(e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z';
   if(z){e.preventDefault();return hist(e.shiftKey?ar.redo:ar.undo)}if(k==='Escape'){e.preventDefault();return sel?choose(null):mode(false)}if(!sel||e.target.closest?.('button'))return;
@@ -216,7 +216,7 @@ $('#shot').onclick=async()=>{if(shooting||!fr||S.r.getContext().isContextLost())
     if(!dead)await host.photo?.(pic)}catch(e){console.warn(e);$('#pt').textContent='うまく撮れませんでした。もう一度ためしてください。'}finally{shooting=false}};
 on('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||host.quiet?.())return;if(photo){e.preventDefault();return camera(false)}if(!small&&!edit&&!gaze)host.close()},true); // 投稿の画面が閉じるより先に見る（いっしょに閉じてしまわないように）
 $('#home').onclick=()=>host.close();
-say.textContent=NM+'：'+L.A.rest.say();marks();light();if(kept.length)tell('新しい家具「'+kept.join('・')+'」がふえました。置く所が足りないので「しまった家具」に入れてあります。「家具を動かす」から出せます。',true);
+say.textContent=NM+'：'+L.A.rest.say();marks();light();if(kept.length)tell('新しい家具「'+kept.join('・')+'」がふえました。置く所が足りないので「しまった家具」に入れてあります。「家具を動かす」から出せます。',true);else if(ar.news.length)tell('冷蔵庫・キッチン・テレビ・洗濯機が使えるようになりました。「家具を動かす」の「くらしの配置」で、まとめて置けます。',true);
 requestAnimationFrame(tick);
 // 閉じる時は、絵をかく道具をぜんぶ返す（ほかの配信アプリのじゃまをしないように）
 const close=()=>{if(dead)return;dead=true;stop.abort();clearTimeout(note);clearTimeout(bye);clearTimeout(hintT);c.dispose();cv.removeEventListener('webglcontextlost',lost);S.s.traverse(o=>{o.geometry?.dispose();o.shadow?.dispose?.()});S.s.environment?.dispose();S.r.dispose();S.r.forceContextLoss();root.replaceChildren();root.className='';delete root.dataset.ready};

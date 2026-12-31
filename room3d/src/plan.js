@@ -1,7 +1,8 @@
 // 家具の足もとの形と、「置ける・置けない」のきまり。もようがえ（arrange.js）と、めめの道さがし（life.js）の両方で使う
 import {Box3,Matrix4} from 'three';
 const {sin,cos,hypot,max,min,abs,PI}=Math;
-export const NAME={rug:'ラグ',sofa:'ソファ',table:'お茶のテーブル',shelf:'本棚',window:'窓',frame:'額の絵',lamp:'フロアランプ',plant:'観葉植物',trophy:'トロフィー棚',mobile:'星のモビール',chest:'チェスト',desk:'配信デスク',chair:'いす',stool:'赤いスツール',stool2:'白いスツール',nook:'絵本コーナー',bed:'ベッド',yarn:'毛糸のかご',flowers:'お花の木箱'};
+export const NAME={rug:'ラグ',sofa:'ソファ',table:'お茶のテーブル',shelf:'本棚',window:'窓',frame:'額の絵',lamp:'フロアランプ',plant:'観葉植物',trophy:'トロフィー棚',mobile:'星のモビール',chest:'チェスト',desk:'配信デスク',chair:'いす',stool:'赤いスツール',stool2:'白いスツール',nook:'絵本コーナー',bed:'ベッド',yarn:'毛糸のかご',flowers:'お花の木箱',fridge:'冷蔵庫',kitchen:'キッチン',tv:'テレビ',washer:'洗濯機'};
+export const OPT={fridge:1,kitchen:1,tv:1,washer:1}; // えらんで置く家具。はじめは「しまった家具」に入っている
 export const WALL={window:1,frame:1,trophy:1,mobile:1},FLAT={rug:1},LOW={rug:1,nook:1},ON={snack:'table'};
 // 丸い物の半径（置く時・めめがよける時）
 const ROUND={table:[.56,.56],stool:[.23,.22],stool2:[.23,.22],lamp:[.27,.20],plant:[.36,.27],yarn:[.23,.22],chair:[.25,.25]};
