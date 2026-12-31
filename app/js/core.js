@@ -1,5 +1,7 @@
 // 保存・経験値・コイン・リマインダーの計算（画面には触らない）
 const KEY='sodatete-v1';
+// 動作チェック用：服・小物・家具を、ぜんぶ持っている扱いにする（隠しの設定を出した端末だけ）。記録の owned・furn とガチャは、本当のまま変えない
+const ALLK='sodatete-all-own',ALL=(()=>{try{return !!window.APP_TEST&&localStorage.getItem('sodatete-app-test')==='1'&&localStorage.getItem(ALLK)==='1'}catch{return false}})();
 const p2=n=>String(n).padStart(2,'0');
 const dayKey=(d=new Date())=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
 const localDT=d=>`${dayKey(d)}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
@@ -33,7 +35,7 @@ function normalize(r){
   const has=id=>ITEMS.some(i=>i.id===id)||/^(outfit|head|acc)-gift-[a-z0-9-]{1,60}$/.test(id);
   s.owned=[...new Set(['outfit-salopette',...(Array.isArray(r.owned)?r.owned.filter(has):[])])];
   s.seen=Array.isArray(r.seen)?r.seen.filter(has):[];
-  for(const k of ['outfit','head','acc']){const id=obj(r.equip)[k]; s.equip[k]=s.owned.includes(id)&&id.startsWith(k+'-')?id:'';}
+  for(const k of ['outfit','head','acc']){const id=obj(r.equip)[k]; s.equip[k]=(s.owned.includes(id)||ALL&&ITEMS.some(i=>i.id===id))&&id.startsWith(k+'-')?id:'';}
   s.streams=list(r.streams).filter(x=>okDT(x.at)).map(x=>({id:okId(x.id),title:str(x.title,20)||'配信',at:x.at,weekly:!!x.weekly,memo:str(x.memo,500),thumb:str(x.thumb,40),bgm:str(x.bgm,40),done:!!x.done,checks:Array.isArray(x.checks)?x.checks.filter(c=>PREP.some(p=>p[0]===c)):[]}));
   s.reminders=list(r.reminders).filter(x=>okDT(x.at)).map(x=>({id:okId(x.id),title:str(x.title,40)||'リマインド',at:x.at,repeat:['none','daily','weekly'].includes(x.repeat)?x.repeat:'none',done:!!x.done}));
   s.reflections=list(r.reflections).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.date)).map(x=>({id:okId(x.id),date:x.date,title:str(x.title,40),hi:str(x.hi,1000),next:str(x.next,1000),fol:x.fol===''||x.fol==null?'':num(x.fol)}));
@@ -58,6 +60,7 @@ const needXP=lv=>{for(let i=1;i<ANCHOR.length;i++){const[a,x]=ANCHOR[i-1],[b,y]=
 const levelOf=xp=>{let l=1;while(l<100&&xp>=needXP(l+1))l++;return l};
 const level=()=>levelOf(S.xp);
 const stageOf=lv=>STAGES.filter(s=>s[0]<=lv).at(-1)[1];
+const owns=id=>ALL||S.owned.includes(id);
 const item=id=>ITEMS.find(i=>i.id===id)||window.MYPV?.find(i=>i.id===id);
 const unlocksAt=lv=>[...STAGES.filter(s=>s[0]===lv).map(s=>`称号「${s[1]}」`),...ROOM.filter(r=>r[0]===lv).map(r=>r[1]),...ITEMS.filter(i=>i.how==='level'&&i.n===lv).map(i=>i.name)];
 const nextUnlock=()=>{for(let l=level()+1;l<=100;l++){const u=unlocksAt(l);if(u.length)return{lv:l,names:u,xp:needXP(l)-S.xp}}return null};

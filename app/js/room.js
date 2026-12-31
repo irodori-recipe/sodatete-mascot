@@ -26,8 +26,9 @@ const RMDEF={wall:'wall-cafe',floor:'floor-cafe'};
 const RMWALL={'wall-cafe':['#faf3e2','#f7eed9','#d3dac0','#b7c19e','#f1e3c4','#b7c19e'],'sweets-wall':['#fdf0ee','#fbe8e6','#f3d5cf','#e8bfb8','#fffaf2','',1],'studio-wall':['#dfe1e5','#d9dbe0','#aeb3bd','#969ca8','#4a4e58','#969ca8']};
 // 床：[絵, 巾木の色, 巾木の線]
 const RMFLOOR={'floor-cafe':['floor-wood','#e8cda8','#5c2a12'],'sweets-floor':['floor-biscuit','#f3d9b0','#8a4b22'],'studio-floor':['','#c9ccd2','#5a5d66']};
+const rmAll=typeof ALL!=='undefined'&&ALL; // 動作チェック用（core.js）
 // 知らない番号の家具は、記録には残し、置くのはお休みにする（絵がないため）
-const rmHas=id=>isBed(id)?RMBED.some(b=>b.id===id&&(!b.pack||rmHas(b.pack+'-sofa'))):RMFREE.some(f=>f.id===id)||FURN.some(f=>f.id===id&&(f.zip||typeof S!=='undefined'&&(S?.furn||[]).includes(id)));
+const rmHas=id=>isBed(id)?RMBED.some(b=>b.id===id&&(!b.pack||rmHas(b.pack+'-sofa'))):RMFREE.some(f=>f.id===id)||FURN.some(f=>f.id===id&&(f.zip||rmAll||typeof S!=='undefined'&&(S?.furn||[]).includes(id)));
 const rmNow=()=>{const d=typeof S!=='undefined'&&S?.deco||{};return Object.fromEntries(Object.entries(d).filter(([,v])=>v==='off'||rmHas(v)))};
 let rmN=0;
 function rmWall(id){const w=RMWALL[id];if(!w)return'';const[A,B,Q,L,H,E,cream]=w;let o=`<path d="M-900 -900H1300V350H-900Z" fill="${A}"/><path d="`;for(let x=-900;x<1300;x+=80)o+=`M${x} -900h40V240h-40Z`;o+=`" fill="${B}"/><path d="M-900 238H1300V350H-900Z" fill="${Q}"/><path d="`;for(let x=-873;x<1300;x+=74)o+=`M${x} 258h58v78h-58Z`;
@@ -39,7 +40,7 @@ function rmFloor(id,n,F,Y,joints){const f=RMFLOOR[id];if(!f)return`<path d="M-90
 // put は [番号, レベル, x, y, 幅, 高さ, 影]。テーマの家具は、同じ場所に、比をくずさず置く
 function rmBox(id,[k,,x,y,w,h]){if(isBed(id)){x-=8;w+=16;y=y+h-w/RMP.bed;h=w/RMP.bed}const r=isBed(id)?RMP.bed:RMW[id]?.[0]||RMR[id]||RMP[k],W=Math.min(w,h*r),H=W/r;return[x+(w-W)/2,k==='mobile'?y:['window','frame','trophy'].includes(k)?y+(h-H)/2:y+h-H,W,H]}
 function roomWood(lv,D=rmNow(),tap,front){
-  const nt=['evening','late'].includes(slot()),dk=mode()==='dark',has=n=>lv>=n,on=(k,n)=>D[k]?D[k]!=='off':has(n),N=++rmN,own=k=>D[k]&&D[k]!=='off'?D[k]:'',wall=own('wall')||RMDEF.wall,cool=wall==='studio-wall',F=dk?['#7a573d','#6b4a33','#8a6446']:['#dcba90','#cfa97c','#e8cda8'];
+  const nt=['evening','late'].includes(slot()),dk=mode()==='dark',has=n=>rmAll||lv>=n,on=(k,n)=>D[k]?D[k]!=='off':has(n),N=++rmN,own=k=>D[k]&&D[k]!=='off'?D[k]:'',wall=own('wall')||RMDEF.wall,cool=wall==='studio-wall',F=dk?['#7a573d','#6b4a33','#8a6446']:['#dcba90','#cfa97c','#e8cda8'];
   const P=[[165,127,1.5],[181,142,1.1],[172,153,2],[190,126,1.8],[211,130,1.2],[209,152,1.7],[236,155,1.3],[166,170,1.3],[184,174,2],[173,190,1.6],[191,193,1.1],[212,171,2],[231,168,1.3],[222,185,1.6],[238,192,1.1],[208,195,1.3]];
   const stars=n=>P.slice(0,n).map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffe9a3"/>`).join(''),cloud=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="#fff"><circle cx="-9" cy="0" r="6"/><circle cx="0" cy="-4" r="8"/><circle cx="9" cy="0" r="6"/><rect x="-15" y="-1" width="30" height="7" rx="3.5"/></g>`,twk=(x,y,k)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2Z" fill="#fffbe0"/>`;
   const Y=[355,373,396,426,480];let joints='';for(let r=0;r<4;r++)for(let x=-880+r*47;x<1300;x+=128+r*16)joints+=`M${x} ${Y[r]}V${Y[r+1]}`;
