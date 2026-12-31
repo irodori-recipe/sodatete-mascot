@@ -11,7 +11,7 @@ export const ell=(x,y,z,rx,ry,rz)=>{const a=hypot(x/rx,y/ry,z/rz),b=hypot(x/rx/r
 export const cap=(x,y,z,{a,b,ra,rb})=>{const bx=b[0]-a[0],by=b[1]-a[1],bz=b[2]-a[2],px=x-a[0],py=y-a[1],pz=z-a[2],t=max(0,min(1,(px*bx+py*by+pz*bz)/(bx*bx+by*by+bz*bz)));return hypot(px-bx*t,py-by*t,pz-bz*t)-(ra+(rb-ra)*t)};
 export const smin=(a,b,k)=>{const h=max(k-abs(a-b),0)/k;return min(a,b)-h*h*k*.25};
 export function parts(P,x,y,z){const h=P.head,t=P.torso,ax=abs(x);
-  let H=ell(x,y-h.y,z,h.rx,y>h.y?h.up:h.dn,h.rz);if(P.puff){const[a,b,c,rx,ry,rz]=P.puff;H=smin(H,ell(ax-a,y-b,z-c,rx,ry,rz),.10)}
+  let H=ell(x,y-h.y,z,h.rx,y>h.y?h.up:h.dn,h.rz);if(P.puff){const[a,b,c,rx,ry,rz]=P.puff;H=smin(H,ell(ax-a,y-b,z-c,rx,ry,rz),.10)}if(P.nub){const[b,c,rx,ry,k]=P.nub;H=smin(H,ell(x,y-b,z-c,rx,ry,.105),k)}
   return[H,ell(x,y-t.y,z,t.rx,y>t.y?t.up:t.dn,t.rz),cap(ax,y,z,P.arm),cap(ax,y,z,P.leg)]}
 export function sdf(P,x,y,z){const[h,t,a,l]=parts(P,x,y,z);return smin(smin(smin(t,l,.09),a,.12),h,.085)}
 export function grad(P,x,y,z,o){const e=.0015;o.set(sdf(P,x+e,y,z)-sdf(P,x-e,y,z),sdf(P,x,y+e,z)-sdf(P,x,y-e,z),sdf(P,x,y,z+e)-sdf(P,x,y,z-e));return o.normalize()}

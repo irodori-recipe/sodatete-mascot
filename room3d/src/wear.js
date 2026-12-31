@@ -7,7 +7,7 @@ import {arm,cuff,lines,armRib,upRib,fold,sneaker,jeans,mic,c_fade,patch} from '.
 import {D2} from './wear2.js';
 import {D3} from './wear3.js';
 import {D4} from './wear4.js';
-import {D5} from './wear5.js';
+import {D5} from './wear5.js';import {D6} from './wear6.js';
 const {sin,cos,abs,min,max,hypot,PI}=Math;
 const D={
   // デニムサロペット：白いTシャツ＋デニム
@@ -89,6 +89,7 @@ const D={
   ...D3,
   ...D4,
   ...D5,
+  ...D6,
 };
 // room.js の「テーマ」と同じ形でわたす。kind:'std'
 // ベッドでは服をぬぐ。パジャマは着たまま、くつだけぬぐ

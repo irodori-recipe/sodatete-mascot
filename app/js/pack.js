@@ -74,7 +74,7 @@ const checkSize=(s,p)=>{if(!(s.w>0&&s.h>0)||s.w>LIMIT.side||s.h>LIMIT.side||s.w*
 async function dims(u,mime){try{const b=await createImageBitmap(new Blob([u],{type:mime})),r={w:b.width,h:b.height};b.close();return r}catch{throw new PackError('画像がこわれているようです')}}
 // ---- 端末の中の保存場所
 // Safariは、保存した画像を上書きすると、先に読み出しておいた画像が読めなくなる。保存の前に中身を写しとっておく
-async function solid(v){for(const o of[v,...(Array.isArray(v.items)?v.items:[]),...(v.room?.img?[v.room,v.room.img]:[])])for(const k in o)if(o[k]instanceof Blob)o[k]=new Blob([await o[k].arrayBuffer()],{type:o[k].type});return v}
+async function solid(v){for(const o of[v,...(Array.isArray(v.items)?v.items:[]),...(v.room?.img?[v.room,v.room.img]:[]),...(v.model?[v.model]:[])])for(const k in o)if(o[k]instanceof Blob)o[k]=new Blob([await o[k].arrayBuffer()],{type:o[k].type});return v}
 const DB=(()=>{let p;const con=()=>p??=new Promise((ok,ng)=>{const r=indexedDB.open('sodatete-studio',3);r.onupgradeneeded=()=>{for(const s of['assets','works','packs','addons','files'])if(!r.result.objectStoreNames.contains(s))r.result.createObjectStore(s,{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>{p=null;ng(r.error)}});
   const tx=async(ss,m,f)=>{if(DB.mem)return[];let d;try{d=await con()}catch(e){console.warn(e);DB.mem=true;return[]}return new Promise((ok,ng)=>{const t=d.transaction(ss,m);let q;try{q=f(t)}catch(e){return ng(e)}t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>ng(t.error||new Error('保存できませんでした'))})};
   return{get:(s,id)=>tx(s,'readonly',t=>t.objectStore(s).get(id)),all:s=>tx(s,'readonly',t=>t.objectStore(s).getAll()),put:async(s,v)=>{if(!DB.mem)await solid(v);return tx(s,'readwrite',t=>t.objectStore(s).put(v))},del:(s,id)=>tx(s,'readwrite',t=>t.objectStore(s).delete(id)),

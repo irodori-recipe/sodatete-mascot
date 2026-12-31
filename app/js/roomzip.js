@@ -16,9 +16,20 @@ function useRoom(r){const k=r.key;if(!/^[a-z0-9]{3,16}$/.test(k)||RMZNG.includes
   for(let n=FURN.length;n--;)if(FURN[n].pack===k)FURN.splice(n,1);FURN.push(...r.furn.map(([s,n])=>({id:k+'-'+s,pack:k,slot:s,name:esc(n),r:1,zip:true})));
   const b=RMBED.findIndex(x=>x.pack===k),B={id:k+'-bed',slot:'sofa',pack:k,name:esc(r.bed)};b<0?RMBED.push(B):RMBED[b]=B;
   RMWALL[k+'-wall']=[...r.wall,...(r.cream?[1]:[])];RMFLOOR[k+'-floor']=[k+'-floor',...r.skirt];RMW[k+'-window']=r.glass;r.lit?RMLIT.add(k+'-out'):RMLIT.delete(k+'-out')}
+// ZIPで受け取った3D。W3＝特典の服（特典のid→{bin, wear, ver}）、M3＝もらった相棒の頭（相棒のid→{bin, ver}）
+const W3=Object.create(null),M3=Object.create(null);
+// 3Dのデータの頭だけを読む。くわしい検査は、3Dの部品（room3d/src/zip.js）がする
+async function read3(z,root,n,kind,no){const f=z.entries.find(x=>x.name===(root+str(n,200)).normalize('NFC'));if(!f)no(`「${str(n,60)}」が見つかりません`);if(f.us>40*MB)no('3Dのデータが大きすぎます');const u=await z.read(f);let h;
+  try{if(String.fromCharCode(...u.slice(0,4))!=='SDR1')throw 0;h=JSON.parse(new TextDecoder().decode(u.subarray(12,12+new DataView(u.buffer,u.byteOffset).getUint32(4,true))));if(h.kind!==kind)throw 0}catch{no('3Dのデータを読めませんでした')}
+  return{name:f.name,h,bin:new Blob([u],{type:'application/octet-stream'})}}
 // 3Dのお部屋へわたす：いま着ている服のうち、3Dの形もあるもの
-// はじめからアプリに入っている服は「std:アイテムのid」。3Dの形がまだない物は、3Dの側で読み飛ばす
-const roomWear=()=>Object.values(S.equip||{}).flatMap(id=>typeof id==='string'&&/^(outfit|head|acc)-[a-z]+$/.test(id)?['std:'+id]:Object.values(RMZ).flatMap(z=>{const m=typeof id==='string'&&id.split('-'+z.addon+'-');return m&&m.length===2&&z.wear.includes(m[1])?[z.key+':'+m[1]]:[]}));
+// はじめからアプリに入っている服と、前に配った特典は「std:アイテムのid」、3D入りのZIPの服は「特典のid:スロット-アイテム」。3Dの形がまだない物は、3Dの側で読み飛ばす
+const roomWear=()=>Object.values(S.equip||{}).flatMap(id=>typeof id==='string'&&/^(outfit|head|acc)-[a-z]+$/.test(id)?['std:'+id]:typeof id==='string'&&id?wearOf3(id):[]);
+function wearOf3(id){for(const k in W3)for(const w of W3[k].wear)if(w.replace('-',`-${k}-`)===id)return[k+':'+w];
+  const l=Object.values(RMZ).flatMap(z=>{const m=id.split('-'+z.addon+'-');return m.length===2&&z.wear.includes(m[1])?[z.key+':'+m[1]]:[]});return l.length?l:/^(outfit|head|acc)-gift-/.test(id)?['std:'+id]:[]}
 // 使うテーマだけを、3Dの部品に読みこませる。こわれていて読めない時は、木のカフェの家具で代わりにする
 async function roomThemes(L,deco,wear){const want=new Set([...Object.values(deco).map(v=>String(v).split('-')[0]),...wear.map(w=>w.split(':')[0])]);
+  for(const k of want)if(W3[k]&&W3[k].in3!==W3[k].ver){const q=W3[k];q.in3=q.ver;try{await L.wear(k,await q.bin.arrayBuffer())}catch(e){console.warn(e);delete W3[k];toast('服の3Dを読みこめなかったよ','もう一度、ZIPを読みこんでみてね','tilt')}}
   for(const k of want){const z=RMZ[k];if(!z||z.in3===z.ver)continue;z.in3=z.ver;try{await L.theme(k,await z.model.arrayBuffer(),{[k+'-out']:{src:z.src[k+'-out'],lit:z.lit},[k+'-frame']:{src:z.src[k+'-frame'],crop:z.crop}})}catch(e){console.warn(e);toast('3Dの家具を読みこめなかったよ','もう一度、ZIPを読みこんでみてね。それまでは、木の家具を置いておくね','tilt')}}}
+// もらった相棒の頭を、3Dの部品に読みこませる。読めない時は、いままでどおり、めめのお部屋に遊びに来た形にする
+async function mate3(L,id){const q=M3[id];if(!q||q.in3===q.ver)return;q.in3=q.ver;try{await L.mate(id,await q.bin.arrayBuffer())}catch(e){console.warn(e);delete M3[id];toast('相棒の3Dを読みこめなかったよ','もう一度、相棒のZIPを読みこんでみてね','tilt')}}

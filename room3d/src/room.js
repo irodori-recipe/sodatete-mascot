@@ -131,8 +131,12 @@ const MONO=/^art-(mic|moon)$/; // スタジオのガチャの絵は、銀の額
 export const themeOf=(d,s)=>{const k=(d?.[s]||'').split('-')[0];return Object.hasOwn(TH,k)?TH[k]:undefined};
 // ZIPで受け取ったテーマを足す。pics＝{番号:{src, crop 中の絵の場所, lit 夜も暗くしない}}
 export async function addTheme(k,buf,pics={}){for(const i in pics){PICS[i]=pics[i];PIC[i]?.dispose();delete PIC[i]}const T=await zipTheme(buf,{lampOn,swing,picture,skyOf,view:(g,s,m)=>TH.sweets.view(g,s,m)});TH[k]?.end?.();TH[k]=T;return T.names}
+// ZIPで受け取った服（k＝特典の番号）と、相棒の頭（k＝相棒の番号）
+export async function addWear(k,buf){const T=await zipTheme(buf,{},'wear');TH[k]?.end?.();TH[k]=T;return T.names}
+const HEADS=Object.create(null);export async function addMate(k,buf){const K=await zipTheme(buf,{},'mate');HEADS[k]?.end();HEADS[k]=K}
+export const kindOf=k=>HEADS[k];
 // ZIPの服と小物を、めめに着せる。l＝['テーマ:品', …]
-export const wearOf=M=>{let on={},ids='',fit='';return{dress(l){const w=l.filter(n=>TH[n.split(':')[0]]?.names?.includes(n.split(':')[1]));if(w.join()===ids)return;ids=w.join();const of=w.filter(n=>/:outfit/.test(n)).join();for(const n in on)if(!w.includes(n)||of!==fit&&/:acc/.test(n)){on[n].off();delete on[n]}fit=of;for(const n of[...w].sort((a,b)=>/:acc/.test(a)-/:acc/.test(b))){const[k,i]=n.split(':');on[n]??=TH[k].wear(i,M)}},step(o){const a=Math.max(0,Math.min(1,-(M.B.legL.rotation.x+M.B.legR.rotation.x)/2/1.42)),s=a*a*(3-2*a);for(const n in on)on[n].step({...o,s})},get on(){return Object.keys(on)}}};
+export const wearOf=M=>{let on={},ids='',fit='';return{dress(l){const w=l.filter(n=>TH[n.split(':')[0]]?.names?.includes(n.split(':')[1]));if(w.join()===ids)return;ids=w.join();const of=w.filter(n=>!/:acc/.test(n)).join();for(const n in on)if(!w.includes(n)||of!==fit&&/:acc/.test(n)){on[n].off();delete on[n]}fit=of;for(const n of[...w].sort((a,b)=>/:acc/.test(a)-/:acc/.test(b))){const[k,i]=n.split(':');on[n]??=TH[k].wear(i,M)}},step(o){const a=Math.max(0,Math.min(1,-(M.B.legL.rotation.x+M.B.legR.rotation.x)/2/1.42)),s=a*a*(3-2*a);for(const n in on)on[n].step({...o,s})},get on(){return Object.keys(on)}}};
 // 2Dにない家具は、対になる家具のテーマに合わせる
 export const SLOT={nook:'cushion',yarn:'cushion',stool:'table',stool2:'table',desk:'shelf',chair:'shelf',chest:'trophy',flowers:'plant',bed:'sofa',fridge:'trophy',kitchen:'trophy',tv:'shelf',washer:'plant'};
 // 家電。色は、入れかわりにしまう家具（本棚・トロフィー棚・植物）のテーマに合わせる

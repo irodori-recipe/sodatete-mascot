@@ -39,4 +39,4 @@ export function drape(K,M){const pins=[];
     // ブーツのはき口の、小さなフリル
     frill(g,m,y,r){const n=96,p=[],ix=[];for(let j=0;j<=3;j++)for(let i=0;i<=n;i++){const t=i/n*TAU,v=j/3,q=r+.018+.012*sin(v*PI)+.010*v*cos(t*11);p.push(sin(t)*q,y+.030-.050*v-.008*v*cos(t*11),cos(t)*q+.022)}for(let j=0;j<3;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+n+1;ix.push(a,b,a+1,a+1,b,b+1)}const G=new BufferGeometry;G.setAttribute('position',new Float32BufferAttribute(p,3));G.setAttribute('uv',new Float32BufferAttribute(new Float32Array(p.length/3*2),2));G.setIndex(ix);G.computeVertexNormals();g.add(new Mesh(G,m))},
     sit(s){for(const m of K.out)if(m.morphTargetInfluences)m.morphTargetInfluences[0]=s;for(const{g,a,b}of pins){g.position.lerpVectors(a[0],b[0],s);g.quaternion.slerpQuaternions(a[1],b[1],s)}},
-  });Q.sit(0);return Q}
+  });Q.sit(0);Q.pins=pins;return Q}

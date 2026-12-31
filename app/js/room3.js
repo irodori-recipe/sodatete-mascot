@@ -4,10 +4,10 @@ const room3On=()=>{if(!window.ROOM3_TEST)return true;try{return localStorage.get
 if(typeof A!=='undefined')(()=>{
   P.room3='<path d="M12 3 20.5 7.500v9L12 21l-8.500-4.500v-9ZM3.500 7.500 12 12l8.500-4.500M12 12v9"/>';
   // どちらのホームにするかは、端末ごとに覚える（3Dが重い端末もあるため、「端末をそろえる」には入れない）
-  const KIND='sodatete-home',box=()=>$('#room3'),mine=()=>Object.hasOwn(COMPANION_GEO,S.comp)&&!S.mine.some(m=>m.id===S.comp),mate=()=>mine()?S.comp:'jolly-green';
+  const KIND='sodatete-home',box=()=>$('#room3'),mine=()=>!!M3[S.comp]||Object.hasOwn(COMPANION_GEO,S.comp)&&!S.mine.some(m=>m.id===S.comp),mv=()=>M3[S.comp]?.ver,mate=()=>mine()?S.comp:'jolly-green';
   let live3=null,busy=false,broken=false,kind='',bye=0,later=0;try{kind=localStorage.getItem(KIND)||''}catch{}
   window.room3Full=false;
-  // はじめからいる相棒は、みんな3Dになる（room3d/src/kinds.js）。自分でむかえた相棒の時は、めめのお部屋へ遊びに来た形（visit）にする
+  // はじめからいる相棒（room3d/src/kinds.js）と、3D入りのZIPでもらった相棒は、その子の姿になる。ほかの、自分でむかえた相棒の時は、めめのお部屋へ遊びに来た形（visit）にする
   window.room3Home=()=>kind==='3d'&&!broken&&room3On()?mine()?'mine':'visit':'';
   window.room3Btn=()=>room3On()?`<button class="sc" data-a="home3" aria-label="${room3Home()?'絵本のホームに切りかえる':'3Dのホームに切りかえる'}">${ic(room3Home()?'img':'room3')}${room3Home()?'2D':'3D'}</button>`:'';
   window.room3Big=()=>`<button class="sc" data-a="room3" aria-label="お部屋を大きくひらく。家具を動かすのや、眺める画面もここから">${ic('home')}お部屋</button>`;
@@ -21,14 +21,14 @@ if(typeof A!=='undefined')(()=>{
   const lib=()=>window.Room3D||new Promise((ok,no)=>{const s=document.createElement('script');s.src='room3d/room3d.js';s.onload=()=>window.Room3D?ok(window.Room3D):no(new Error('Room3D'));s.onerror=()=>{s.remove();no(new PackError('3Dのお部屋を読みこめませんでした。電波のよいところで、もう一度ためしてください'))};document.head.append(s)});
   const name=()=>mine()?nm():'めめ',drop=()=>{clearTimeout(bye);if(live3){live3.close();live3=window.room3Now=null}};
   async function start(){if(live3||busy)return;busy=true;box().innerHTML='<p class="r3w" role="status">お部屋のドアをあけています…</p>';
-    try{const L=await lib();await giftReady;const n=name(),who=mate(),look=deco3(),wear=wear3();await roomThemes(L,JSON.parse(look),wear);live3=L.open(box(),{name:n,mate:who,mini:!room3Full,deco:JSON.parse(look),wear,load:()=>S.room3,save:v=>{S.room3=room3Norm(v);save();return saveOK},close:()=>A.room3x(),pick:typeof roomOn==='function'&&roomOn()?()=>room3Pick():null,
+    try{const L=await lib();await giftReady;await mineReady;await mate3(L,S.comp);const ver=mv();const n=name(),who=mate(),look=deco3(),wear=wear3();await roomThemes(L,JSON.parse(look),wear);live3=L.open(box(),{name:n,mate:who,mini:!room3Full,deco:JSON.parse(look),wear,load:()=>S.room3,save:v=>{S.room3=room3Norm(v);save();return saveOK},close:()=>A.room3x(),pick:typeof roomOn==='function'&&roomOn()?()=>room3Pick():null,
         zoomed(on){if(on===nearNow)return;nearNow=on;const b=$('[data-a=r3zoom]');if(b){b.innerHTML=ic(on?'zout':'zin');b.setAttribute('aria-label',zlab())}},
         // 道具をひらいている間・配信モードの間は、絵をかくのを休む
         quiet:()=>!!$('.ov')||!room3Full&&!$('#studio').hidden,
         // 撮った写真は、いつもの「画像を保存・ポスト」の画面へわたす
         photo:c=>postSheet({title:'写真が撮れたよ',name:`${n}のお部屋_${dayKey()}`,text:()=>[`${pSafe(n)}のお部屋で、写真を撮りました📷`,'#そだマス'+(S.ptag&&S.ptag!=='#そだマス'?' '+S.ptag:'')].join('\n\n'),make:async()=>[c]}),
         poke(){if(room3Full||!mine())return;speak(fill(pick(L_().tap)));window.voSay?.(say)}});
-      if(!live3.ok)throw new PackError('この端末では、3Dを表示できませんでした');live3.name=n;live3.mate=who;live3.deco=look;window.room3Now=live3;if(!room3Full)$('#r3slot')?room3Place():room3Park()}
+      if(!live3.ok)throw new PackError('この端末では、3Dを表示できませんでした');live3.name=n;live3.mate=who;live3.mv=ver;live3.deco=look;window.room3Now=live3;if(!room3Full)$('#r3slot')?room3Place():room3Park()}
     catch(e){drop();box().innerHTML='';broken=true;full(false);if(tab==='home')render(1);oops(e,'3Dのお部屋をひらけませんでした')}finally{busy=false}}
   // 大きくひらいたお部屋から、家具をえらぶ。閉じたら、新しい家具でひらき直す
   function room3Pick(){A.moyou();const t=setInterval(()=>{if($('.ov'))return;clearInterval(t);if(room3Full&&live3&&live3.deco!==deco3()){drop();start().then(()=>$('#r3-pick')?.focus({preventScroll:true}))}},250)}
@@ -37,7 +37,7 @@ if(typeof A!=='undefined')(()=>{
   // ホームを描き直す時は、3Dの画面をいったん外へよけて、新しいホームへもどす
   window.room3Park=()=>{if(room3Full)return;const b=box();if(b.parentNode!==$('#app'))$('#studio').after(b);b.hidden=true;clearTimeout(bye);if(live3)bye=setTimeout(drop,6e4)};
   window.room3Place=()=>{const s=$('#r3slot');if(room3Full||!s)return;clearTimeout(bye);// 模様がえの画面をひらいている間は待って、閉じてから新しい家具に置きかえる
-    if(live3&&(live3.name!==name()||live3.mate!==mate()))drop();if(live3&&live3.deco!==deco3()){if($('.ov')){clearTimeout(later);later=setTimeout(()=>{if(live3)room3Place()},300)}else drop()}s.append(box());box().hidden=false;if(live3)suit(live3);start()};
+    if(live3&&(live3.name!==name()||live3.mate!==mate()||live3.mv!==mv()))drop();if(live3&&live3.deco!==deco3()){if($('.ov')){clearTimeout(later);later=setTimeout(()=>{if(live3)room3Place()},300)}else drop()}s.append(box());box().hidden=false;if(live3)suit(live3);start()};
   Object.assign(A,{home3(){kind=room3Home()?'2d':'3d';broken=false;try{localStorage.setItem(KIND,kind)}catch{}if(kind==='2d')drop();render(1);$('[data-a=home3]')?.focus({preventScroll:true})},
   r3zoom(){live3?.near()},
   room3(){if(room3Full||!room3On())return;window.voStop?.();full(true);start();$('#r3-home')?.focus({preventScroll:true})},

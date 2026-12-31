@@ -37,6 +37,15 @@ function easel(V){const{w,h,y,u,rows}=V,W=Math.round(w*u),H=Math.round(h*u),mk=(
     star(X,Y,r,col,rot=0,fat=.50){let d='';for(let i=0;i<10;i++){const a=rot+PI/2+i*PI/5,q=i%2?r*fat:r;d+=(i?'L':'M')+(X+cos(a)*q).toFixed(4)+' '+(Y+sin(a)*q).toFixed(4)}E.fill(d+'Z',col,.35);E.line(d+'Z',col,r*.22)},
     dot(X,Y,r,col,lift=0){const q=new Path2D;q.ellipse(X,Y,r,r,0,0,7);E.fill(q,col,lift)}};
   E.done=()=>{const t=new CanvasTexture(c.canvas),n=new CanvasTexture(b.canvas);t.colorSpace=SRGBColorSpace;t.anisotropy=8;n.anisotropy=4;return[t,n,V,E.base]};return E}
+// 布の材質。pic＝[色の絵, でこぼこの絵, 絵の範囲, 地の色]
+export function clothMat(pic,{fade=0,rough=.9,bump=1,...m}={}){const V=pic[2];
+  const mt=new MeshStandardMaterial({color:0xffffff,roughness:rough,...m});mt.customProgramCacheKey=()=>'cloth'+fade+Object.values(V).join();mt.onBeforeCompile=S=>{S.uniforms.uC={value:pic[0]};S.uniforms.uH={value:pic[1]};S.uniforms.uB={value:bump*.010};S.uniforms.uK={value:new Color(pic[3])};
+        S.vertexShader=S.vertexShader.replace('#include <common>','#include <common>\nattribute float aP;varying vec3 vB;varying float vP,vF;').replace('#include <begin_vertex>','#include <begin_vertex>\nvB=position;vP=aP;vF=abs(normal.z);');
+        const f=v=>v.toFixed(4);S.fragmentShader=S.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vB;varying float vP,vF;uniform vec3 uK;uniform sampler2D uC,uH;uniform float uB;vec2 cu(vec3 p){return vec2((p.x/${f(V.w)}+.5)*.5+(p.z<0.?.5:0.),(clamp((p.y-(${f(V.y)}))/${f(V.h)},.004,.996)${V.rows===2?'+(vP>0.?0.:1.)':''})/${f(V.rows)});}`)
+          .replace('#include <color_fragment>',('#include <color_fragment>\n{vec2 a=cu(vec3(vB.xy,1.)),b=cu(vec3(vB.xy,-1.)),gx=dFdx(vB.xy)*GS,gy=dFdy(vB.xy)*GS;vec3 q=mix(textureGrad(uC,b,gx,gy).rgb,textureGrad(uC,a,gx,gy).rgb,smoothstep(-.012,.012,vB.z));diffuseColor.rgb*='+(fade?'mix(uK,q,smoothstep(.18,.42,vF))':'q')+';}').replaceAll('GS',`vec2(${f(.5/V.w)},${f(1/V.h/V.rows)})`))
+          .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+            {vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec2 u=cu(vB),ux=dFdx(vB.xy)/vec2(${f(V.w*2)},${f(V.h*V.rows)}),uy=dFdy(vB.xy)/vec2(${f(V.w*2)},${f(V.h*V.rows)});float h=texture2D(uH,u).r,hx=(texture2D(uH,u+ux).r-h)*uB*S0,hy=(texture2D(uH,u+uy).r-h)*uB*S0;vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(hx*r1+hy*r2);normal=normalize(abs(dt)*normal-gr);}`.replaceAll('S0',f(1.32/2.0)))};
+  return mt}
 export function kit(M){const out=[],bin=[],skel=q=>{q.bind(M.body.skeleton,M.body.bindMatrix);q.frustumCulled=false;q.castShadow=q.receiveShadow=true;out.push(q);return q};
   const K={out,bin,skel,grain,
     paint(f,V=TOP){const E=easel(V);f(E);const t=E.done();bin.push(t[0],t[1]);return t},
@@ -53,12 +62,7 @@ export function kit(M){const out=[],bin=[],skel=q=>{q.bind(M.body.skeleton,M.bod
       const G=new BufferGeometry;G.setAttribute('position',new BufferAttribute(new Float32Array(pos),3));G.setAttribute('normal',new BufferAttribute(nor,3));G.setAttribute('skinIndex',new Uint16BufferAttribute(o.i,4));G.setAttribute('skinWeight',new BufferAttribute(new Float32Array(o.w),4));G.setIndex(ix);
       // 袖の部分は、2段目の絵を使う（境目が、そのまま袖つけの線になる）
       const V=pic[2],AP=new Float32Array(N);if(V.rows===2&&arm!==undefined&&torso!==undefined)for(let i=0;i<N;i++){const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2],[,t0,a,l]=parts(P,x,y,z),t=smin(t0,l,.09);AP[i]=(t-T(torso,x,y,z))-(a-T(arm,x,y,z))+(abs(x)-.375)*.35}else AP.fill(-1);G.setAttribute('aP',new BufferAttribute(AP,1));
-      const mt=new MeshStandardMaterial({color:0xffffff,roughness:rough,...m});bin.push(mt);mt.customProgramCacheKey=()=>'cloth'+fade+Object.values(V).join();mt.onBeforeCompile=S=>{S.uniforms.uC={value:pic[0]};S.uniforms.uH={value:pic[1]};S.uniforms.uB={value:bump*.010};S.uniforms.uK={value:new Color(pic[3])};
-        S.vertexShader=S.vertexShader.replace('#include <common>','#include <common>\nattribute float aP;varying vec3 vB;varying float vP,vF;').replace('#include <begin_vertex>','#include <begin_vertex>\nvB=position;vP=aP;vF=abs(normal.z);');
-        const f=v=>v.toFixed(4);S.fragmentShader=S.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vB;varying float vP,vF;uniform vec3 uK;uniform sampler2D uC,uH;uniform float uB;vec2 cu(vec3 p){return vec2((p.x/${f(V.w)}+.5)*.5+(p.z<0.?.5:0.),(clamp((p.y-(${f(V.y)}))/${f(V.h)},.004,.996)${V.rows===2?'+(vP>0.?0.:1.)':''})/${f(V.rows)});}`)
-          .replace('#include <color_fragment>',('#include <color_fragment>\n{vec2 a=cu(vec3(vB.xy,1.)),b=cu(vec3(vB.xy,-1.)),gx=dFdx(vB.xy)*GS,gy=dFdy(vB.xy)*GS;vec3 q=mix(textureGrad(uC,b,gx,gy).rgb,textureGrad(uC,a,gx,gy).rgb,smoothstep(-.012,.012,vB.z));diffuseColor.rgb*='+(fade?'mix(uK,q,smoothstep(.18,.42,vF))':'q')+';}').replaceAll('GS',`vec2(${f(.5/V.w)},${f(1/V.h/V.rows)})`))
-          .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-            {vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec2 u=cu(vB),ux=dFdx(vB.xy)/vec2(${f(V.w*2)},${f(V.h*V.rows)}),uy=dFdy(vB.xy)/vec2(${f(V.w*2)},${f(V.h*V.rows)});float h=texture2D(uH,u).r,hx=(texture2D(uH,u+ux).r-h)*uB*S0,hy=(texture2D(uH,u+uy).r-h)*uB*S0;vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(hx*r1+hy*r2);normal=normalize(abs(dt)*normal-gr);}`.replaceAll('S0',f(1.32/2.0)))};
+      const mt=clothMat(pic,{fade,rough,bump,...m});mt.userData.cloth={pic,fade,rough,bump};bin.push(mt);
       return skel(new SkinnedMesh(G,mt))},
     mat:(c,r=.7,o={})=>{const m=new MeshStandardMaterial({color:c,roughness:r,...o});bin.push(m);return m},
     // こまかい部品：同じ材質ごとに1つにまとめ、部品のまん中（soft の時は点ごと）の重みで骨につける

@@ -21,12 +21,14 @@ const rgb=h=>new Color(h).toArray(),at=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),step=
 export const fur=(o={})=>new MeshPhysicalMaterial({color:0xffffff,vertexColors:true,roughness:.58,clearcoat:.14,clearcoatRoughness:.45,...o});
 // 体の色ともよう。正面（左半分）と背中（右半分）の絵を1まいに描いて、体に前後から映す
 export const SKIN={w:1.9,h:2.7,y:-.06};
-export function paint(K){if(!K.b&&!K.m&&!K.st&&!K.pc&&!K.face&&!K.smile)return null;const u=360,W=SKIN.w*u,H=SKIN.h*u,c=document.createElement('canvas');c.width=W*2;c.height=H;const x=c.getContext('2d');x.fillStyle=K.c;x.fillRect(0,0,W*2,H);
+export function paint(K){if(!K.b&&!K.m&&!K.st&&!K.pc&&!K.face&&!K.smile&&!K.draw)return null;const u=360,W=SKIN.w*u,H=SKIN.h*u,c=document.createElement('canvas');c.width=W*2;c.height=H;const x=c.getContext('2d');x.fillStyle=K.c;x.fillRect(0,0,W*2,H);
   const side=(s,f)=>{x.save();x.beginPath();x.rect(s*W,0,W,H);x.clip();x.setTransform(u,0,0,-u,(s+.5)*W,H+SKIN.y*u);f();x.restore()},el=(X,Y,a,b,col,soft=.012)=>{x.save();x.filter=soft&&'filter'in x?`blur(${soft*u}px)`:'none';x.fillStyle=col;x.beginPath();x.ellipse(X,Y,a,b,0,0,7);x.fill();x.restore()};
   // しま：先が細い筆の線
   const bar=(X,Y,X2,Y2,w,cy=0)=>{x.fillStyle=K.st;x.beginPath();const n=14,L=[],R=[];for(let i=0;i<=n;i++){const t=i/n,q=1-t,mx=(X+X2)/2,my=(Y+Y2)/2+cy,px=q*q*X+2*q*t*mx+t*t*X2,py=q*q*Y+2*q*t*my+t*t*Y2,dx=2*q*(mx-X)+2*t*(X2-mx),dy=2*q*(my-Y)+2*t*(Y2-my),l=hypot(dx,dy)||1,h=w/2*Math.pow(max(0,1-Math.pow(t,3)),.6);L.push([px-dy/l*h,py+dx/l*h]);R.unshift([px+dy/l*h,py-dx/l*h])}L.concat(R).forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fill()};
   side(0,()=>{if(K.face)el(0,1.70,.80,.57,K.face,0);if(K.pc)for(const s of[-1,1])el(.66*s,1.50,.27,.27,K.pc,.02);if(K.b)el(0,K.b[1],K.b[2],K.b[3],K.b[0]);if(K.m)el(0,1.585,.235,.18,K.m);
     if(K.smile){for(const s of[-1,1]){el(.50*s,1.575,.145,.115,'#f9bd9c',.004);x.strokeStyle='#ee8468';x.lineWidth=.018;x.lineCap='round';for(const d of[-.055,0,.055]){x.beginPath();x.moveTo(.50*s+d-.018,1.545);x.lineTo(.50*s+d+.018,1.605);x.stroke()}}}});
+  // もらった相棒：顔の色づけと、服の下に着ているもの。draw(絵を描く道具, まるを描く, 0=前 1=うしろ)
+  if(K.draw)for(const s of[0,1])side(s,()=>K.draw(x,el,s));
   if(K.st)for(const s of[0,1])side(s,()=>{for(const[X,Y,w]of[[-.20,2.20,.115],[0,2.13,.125],[.20,2.20,.115]])bar(X*1.12,2.68,X,Y,w);
     for(const m of[-1,1]){for(const[Y,l,w]of[[1.98,.17,.085],[1.80,.22,.095],[1.62,.18,.085]])if(!s||Y!==1.62)bar(m*.90,Y-.01,m*(.80-l),Y+.015,w);for(const[Y,X,w]of[[.72,.24,.08],[.55,.22,.08],[.36,.27,.075],[.19,.27,.07]])bar(m*.56,Y-.02,m*X,Y,w);for(const[Y,l]of[[.97,.10],[.86,.10]])bar(m*.72,Y-.10,m*(.42+l*.2),Y+.02,.06)}
     if(s)for(const Y of[1.02,.84,.66,.48]){bar(-.02,Y,.30,Y+.03,.085);bar(.02,Y,-.30,Y+.03,.085)}else for(const[Y,l]of[[1.03,.27],[.91,.21]]){bar(-.02,Y-.025,l,Y+.02,.06,-.01);bar(.02,Y-.025,-l,Y+.02,.06,-.01)}});
