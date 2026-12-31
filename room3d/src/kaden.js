@@ -8,9 +8,9 @@ const LOOK={
   sweets:{body:'#fdeef0',tint:'#f3b3c0',trim:'#fffaf2',pot:'#f08ba0',towel:['#bfe6dc','#f7c3cd','#fbe3a8']},
   studio:{body:'#4a4a55',tint:'#33333c',trim:'#c9ccd4',pot:'#3a4670',towel:['#c9ccd4','#3a4670','#8fc3e0']},
 };
-export const kaden=({put,box,turn,tube,ball,mat,col,tex,wood,pad})=>{
+export const kaden=({put,box,turn,tube,ball,mat,col,tex,wood,pad,look=()=>null})=>{
   const steel=()=>mat('kd-steel',()=>({color:0xc4c8cf,roughness:.28,metalness:.65})),white=()=>col('#fffdf6',.5);
-  const kit=id=>{const l=LOOK[id]||LOOK[''],s=id==='studio';return{...l,id:LOOK[id]?id:'',B:col(l.body,.32),T:col(l.tint,.32),R:col(l.trim,.4),top:s?col('#26262d',.3):id==='sweets'?col('#e6b06a',.6):wood(),grip:s?steel():id==='sweets'?mat('kd-gold',()=>({color:0xd9a95c,roughness:.35,metalness:.5})):wood(),leg:s?steel():wood()}};
+  const kit=id=>{const z=LOOK[id]?null:look(id),l=z||LOOK[id]||LOOK[''],s=id==='studio';return{...l,zip:!!z,id:z||LOOK[id]?id:'',B:col(l.body,.32),T:col(l.tint,.32),R:col(l.trim,.4),top:z?col(z.top,.3):s?col('#26262d',.3):id==='sweets'?col('#e6b06a',.6):wood(),grip:s?steel():z||id==='sweets'?mat('kd-gold',()=>({color:0xd9a95c,roughness:.35,metalness:.5})):wood(),leg:s?steel():z?col(z.leg,.42):wood()}};
   const feet=(g,l,W,D,h=.09)=>{for(const x of[-1,1])for(const z of[-1,1])put(g,turn([[0,0],[.024,0,.008],[.036,h],[0,h]],l.leg,16),x*(W/2-.08),0,z*(D/2-.08))};
   const live=(g,x=0,y=0,z=0)=>{const q=new Group;q.userData.live=true;q.position.set(x,y,z);g.add(q);return q};
   return{
@@ -61,7 +61,7 @@ export const kaden=({put,box,turn,tube,ball,mat,col,tex,wood,pad})=>{
       for(const[x,c,h]of[[-.58,'#f6ecd6',.10],[-.50,'#cf6f50',.085]]){put(g,turn([[0,0],[.030,0,.006],[.030,h,.008],[0,h]],col(c,.4),18),x,T,-.21);put(g,turn([[0,h],[.026,h,.004],[.024,h+.028,.008],[0,h+.028]],l.grip,18),x,T,-.21)}
       g.userData.pot=[P,Y+.12,pz];g.userData.cook=v=>{fl.visible=v>0;on.visible=!v;off.visible=!!v;gl.emissiveIntensity=v?.8:0};g.userData.stir=a=>{soup.rotation.y=a};return g},
     // テレビ：低い台の上の、レトロな形
-    tv(id){const l=kit(id),s=l.id==='studio',g=new Group,W=1.10,D=.40,h=.40;g.add(contact(W,D,false,.55));for(const x of[-1,1])for(const z of[-1,1])put(g,turn([[0,0],[.017,0,.006],[.028,.14],[0,.14]],l.leg,16),x*(W/2-.09),0,z*(D/2-.07));put(g,box(W,h-.13,D,.03,s?l.B:l.id==='sweets'?l.T:wood()),0,.13+(h-.13)/2,0);
+    tv(id){const l=kit(id),s=l.id==='studio',g=new Group,W=1.10,D=.40,h=.40;g.add(contact(W,D,false,.55));for(const x of[-1,1])for(const z of[-1,1])put(g,turn([[0,0],[.017,0,.006],[.028,.14],[0,.14]],l.leg,16),x*(W/2-.09),0,z*(D/2-.07));put(g,box(W,h-.13,D,.03,s?l.B:l.zip||l.id==='sweets'?l.T:wood()),0,.13+(h-.13)/2,0);
       for(const x of[-1,1]){put(g,box(W/2-.06,h-.20,.024,.016,l.id===''?l.B:l.R),x*(W/4-.008),.265,D/2);put(g,ball(.017,l.grip,14),x*.055,.265,D/2+.018)}
       const w=.92,H=.60,y=h+.045,b=s?col('#26262d',.3):l.id==='sweets'?l.B:l.T;for(const x of[-1,1])put(g,box(.10,.05,.20,.012,l.leg),x*.28,h+.022,0);put(g,box(w,H,.20,s?.025:.075,b),0,y+H/2,-.02);put(g,box(.56,.40,.10,.05,b),-.03,y+H/2,-.14);
       const sx=s?0:-.085,sw=s?.86:.66,sh=s?.52:.47;put(g,box(sw+.035,sh+.035,.03,s?.012:.05,l.R),sx,y+H/2,.077);

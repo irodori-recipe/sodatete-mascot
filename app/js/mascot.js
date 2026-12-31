@@ -9,7 +9,7 @@ const neckOnly=(g,comp)=>{const l=pc(g.cx-75),r=pc(g.cx+75),y=pc(g.neck+60),t=pc
 const wornBox=(g,q)=>{const top=g.neck-(q.full?45:40),h=(q.full?1130:1098)-top,w=Math.min(h*q.ratio*(q.full?.95:1.18),590);return{top,h,w}};
 function handBox(i,g,q,geo){
   let x,y;if(q?.full){const b=wornBox(g,q),[fx,fy]=HAND_AT[geo]||HAND_DEF;x=g.cx-b.w/2+fx*b.w;y=b.top+fy*b.h}else{const k=Math.min((1138-g.neck)*1.278,590)/590;x=g.cx-232*k;y=g.neck+178*k}
-  const G=GRIP[i.id.slice(4)];if(!G)return[x+45,y-10,210,-6];const[w,r,ox,oy]=G,a=r*Math.PI/180;return[x-(ox*Math.cos(a)-oy*Math.sin(a))*w,y-(ox*Math.sin(a)+oy*Math.cos(a))*w,w,r]}
+  const G=i.grip||GRIP[i.id.slice(4)];if(!G)return[x+45,y-10,210,-6];const[w,r,ox,oy]=G,a=r*Math.PI/180;return[x-(ox*Math.cos(a)-oy*Math.sin(a))*w,y-(ox*Math.sin(a)+oy*Math.cos(a))*w,w,r]}
 // 目の高さから頭のてっぺんまで（kを1としたとき）。書いていない相棒は327
 const TOPS={'cat-black':312,'dog-black':304,'hamster-white':318,'rabbit-gray':318,'jolly-green':340,'sheep-gray':367,'sheep-pink':424,'sheep-white':398,'iromaru-rainbow':307};
 // オリジナル相棒は、頭のてっぺん（crown）と頭の幅（sz）に合わせて帽子やヘッドホンを動かす。nkは、服を着たときに頭がずれる分

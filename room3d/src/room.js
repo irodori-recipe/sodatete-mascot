@@ -5,6 +5,7 @@ import {PointLight,TextureLoader} from 'three';
 import {sweets} from './sweets.js';
 import {studio} from './studio.js';
 import {bedOf} from './bed.js';
+import {theme as zipTheme} from './zip.js';
 import {kaden} from './kaden.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -31,8 +32,8 @@ const plaid=()=>real?Q.plaid():mat('plaid',()=>({map:tex(128,128,(x,w,h)=>{x.fil
 // 灯り（夜につく）
 function lampOn(g,m,real,tint){const l=g.userData.light=new PointLight(tint||(real?0xffb469:0xffc48a),real?10:3.6,12,1.45),w=glow(real?2.1:1.7);l.position.set(0,1.58,.02);w.position.copy(l.position);l.shadow.mapSize.set(1024,1024);l.shadow.radius=6;l.shadow.bias=-.002;l.shadow.normalBias=.03;l.shadow.camera.near=.12;l.castShadow=true;l.visible=w.visible=false;g.add(l,w);const L0=l.intensity;g.userData.night=n=>{l.visible=w.visible=!!n;l.intensity=L0*n;w.material.opacity=n;m.castShadow=!n;m.material.emissive.set(n?0xffb866:0);m.material.emissiveIntensity=.85*n;m.material.needsUpdate=true}};
 // 模様がえで選んだ絵。端末にある img/room/ の絵を使う。額に入っている絵は、中の絵だけ切り取る
-const PIC={};let anew=()=>{};
-function picture(id,sky){if(!id)return null;return PIC[id]??=(()=>{const t=new TextureLoader().load(`img/room/${id}.webp`,()=>anew());t.colorSpace=SRGBColorSpace;t.anisotropy=8;const c={'sweets-frame':[.165,.125,.67,.75],'studio-frame':[.105,.085,.79,.83]}[id];if(c){t.offset.set(c[0],c[1]);t.repeat.set(c[2],c[3])}return t})()}
+const PIC={},PICS={};let anew=()=>{};
+function picture(id,sky){if(!id)return null;return PIC[id]??=(()=>{const t=new TextureLoader().load(PICS[id]?.src||`img/room/${id}.webp`,()=>anew());t.colorSpace=SRGBColorSpace;t.anisotropy=8;t.userData={lit:!!PICS[id]?.lit};const c=PICS[id]?.crop||{'sweets-frame':[.165,.125,.67,.75],'studio-frame':[.105,.085,.79,.83]}[id];if(c){t.offset.set(c[0],c[1]);t.repeat.set(c[2],c[3])}return t})()}
 const leafTex=(a,b)=>tex(128,256,(x,w,h)=>{x.fillStyle=a;x.fillRect(0,0,w,h);x.strokeStyle=b;x.lineWidth=5;x.beginPath();x.moveTo(64,0);x.lineTo(64,h);x.stroke();x.lineWidth=2.5;for(let y=30;y<h;y+=30)for(const s of[-1,1]){x.beginPath();x.moveTo(64,y);x.lineTo(64+s*60,y-34);x.stroke()}});
 export const SEAT=.47;
 const TOPB=.44,abs2=i=>i*i,bed=o=>bedOf({put,box,turn,pad})(o);
@@ -72,7 +73,8 @@ const flower=(g,x,y,z,h,c,tilt=.12,a=0)=>{const f=new Group;f.position.set(x,y,z
 const cup1=(g,x,k,gd=gold(),dk=dark())=>{const c=new Group;c.position.set(x,.042,.16);c.scale.setScalar(k);put(c,box(.20,.055,.16,.012,dk),0,.028,0);put(c,box(.15,.035,.12,.01,dk),0,.07,0);put(c,turn([[0,.085],[.062,.085,.01],[.055,.105,.01],[.018,.135,.02],[.018,.165,.01],[.032,.175,.01],[.030,.19,.01],[.075,.215,.03],[.125,.30,.03],[.133,.40],[.142,.408,.006],[.136,.418,.006],[.122,.41],[.11,.30],[0,.24]],gd,36));for(const q of[-1,1])put(c,tube([[q*.128,.385,0],[q*.185,.40,0],[q*.205,.345,0],[q*.165,.285,0],[q*.10,.262,0]],.0125,gd,20));const t=star(.042,.012,gd);put(c,t,0,.33,.128,{r:[-.12,0,0]});g.add(c)};
 // 壁から出た棒に、3つつるす
 const hang=(m,make)=>{const g=new Group;for(const x of[-.42,.42])put(g,tube([[x,.0,0],[x,0,.36]],.018,m,4));put(g,tube([[-.64,0,.36],[0,0,.36],[.64,0,.36]],.028,m,8));for(const x of[-.64,.64])put(g,ball(.036,m,14),x,0,.36);
-    const it=[[-.42,.62],[0,.92],[.42,.46]].map(([x,l],i)=>{const h=new Group;h.userData.live=true;h.position.set(x,-.02,.36);make(h,l,i);h.rotation.y=[.35,-.25,.5][i];g.add(h);return h});g.userData.wind=0;g.userData.sway=t=>{const w=g.userData.wind;it.forEach((h,i)=>{h.rotation.z=Math.sin(t*.8+i*1.7)*.035+Math.sin(t*4.2+i*.9)*.16*w;h.rotation.y=[.35,-.25,.5][i]+Math.sin(t*.5+i*2.1)*.35+Math.sin(t*2.6+i)*.7*w})};return g};
+    const it=[[-.42,.62],[0,.92],[.42,.46]].map(([x,l],i)=>{const h=new Group;h.userData.live=true;h.position.set(x,-.02,.36);make(h,l,i);h.rotation.y=[.35,-.25,.5][i];g.add(h);return h});swing(g,it);return g};
+function swing(g,it){g.userData.wind=0;g.userData.sway=t=>{const w=g.userData.wind;it.forEach((h,i)=>{h.rotation.z=Math.sin(t*.8+i*1.7)*.035+Math.sin(t*4.2+i*.9)*.16*w;h.rotation.y=[.35,-.25,.5][i]+Math.sin(t*.5+i*2.1)*.35+Math.sin(t*2.6+i)*.7*w})}}
 Object.assign(F,{
   // 壁のトロフィーの棚
   trophy(){const g=new Group;const s=contact(1.5,.16,false,.34,.12);s.rotation.set(0,0,0);s.position.set(0,-.05,.004);g.add(s);put(g,box(1.55,.085,.30,.04,wood()),0,0,.15);for(const x of[-.55,.55])put(g,box(.05,.15,.18,.02,wood()),x,-.10,.10);
@@ -125,12 +127,16 @@ Object.assign(F,{
 // テーマの家具。選んでいない場所と、まだ3Dのないテーマは、木のカフェのまま
 const TH={sweets:sweets({bed,pad,desk:o=>F.desk(o),flowers:o=>F.flowers(o),sprig,flower,put,box,turn,tube,ball,star,mat,col,tex,cup1,lampOn,hang,picture}),studio:studio({bed,desk:o=>F.desk(o),flowers:o=>F.flowers(o),sprig,flower,put,box,turn,tube,ball,star,pad,mat,col,tex,cup1,lampOn,hang,leafTex,plant:o=>F.plant(o),window:(o,m)=>F.window(o,m),frame:(a,m)=>F.frame(a,m)})};
 const MONO=/^art-(mic|moon)$/; // スタジオのガチャの絵は、銀の額
-export const themeOf=(d,s)=>TH[(d?.[s]||'').split('-')[0]];
+export const themeOf=(d,s)=>{const k=(d?.[s]||'').split('-')[0];return Object.hasOwn(TH,k)?TH[k]:undefined};
+// ZIPで受け取ったテーマを足す。pics＝{番号:{src, crop 中の絵の場所, lit 夜も暗くしない}}
+export async function addTheme(k,buf,pics={}){for(const i in pics){PICS[i]=pics[i];PIC[i]?.dispose();delete PIC[i]}const T=await zipTheme(buf,{lampOn,swing,picture,skyOf,view:(g,s,m)=>TH.sweets.view(g,s,m)});TH[k]?.end?.();TH[k]=T;return T.names}
+// ZIPの服と小物を、めめに着せる。l＝['テーマ:品', …]
+export const wearOf=M=>{let on={},ids='';return{dress(l){const w=l.filter(n=>TH[n.split(':')[0]]?.names?.includes(n.split(':')[1]));if(w.join()===ids)return;ids=w.join();for(const n in on)if(!w.includes(n)){on[n].off();delete on[n]}for(const n of w){const[k,i]=n.split(':');on[n]??=TH[k].wear(i,M)}},step(o){const a=Math.max(0,Math.min(1,-(M.B.legL.rotation.x+M.B.legR.rotation.x)/2/1.42)),s=a*a*(3-2*a);for(const n in on)on[n].step({...o,s})},get on(){return Object.keys(on)}}};
 // 2Dにない家具は、対になる家具のテーマに合わせる
 export const SLOT={nook:'cushion',yarn:'cushion',stool:'table',stool2:'table',desk:'shelf',chair:'shelf',chest:'trophy',flowers:'plant',bed:'sofa',fridge:'trophy',kitchen:'trophy',tv:'shelf',washer:'plant'};
 // 家電。色は、入れかわりにしまう家具（本棚・トロフィー棚・植物）のテーマに合わせる
-const KD=kaden({put,box,turn,tube,ball,mat,col,tex,wood,pad});
-const make=(k,d)=>{const s=SLOT[k]||k,T=themeOf(d,s),id=d?.[s]||'';if(KD[k])return KD[k](T?id.split('-')[0]:'');if(k==='nook')return F.nook(T);if(/^stool/.test(k)){const c=T?.stool;return c?F.stool(c[k==='stool'?0:1],T.stoolLeg()):F[k]()}if(k==='window')return(T||F).window(/^out-/.test(d?.out)?d.out:'');if(k==='frame')return T?T.frame(id):MONO.test(id)?TH.studio.frame(id):F.frame(/^art-/.test(id)?id:'');return(T?.[k]||F[k])()};
+const KD=kaden({put,box,turn,tube,ball,mat,col,tex,wood,pad,look:k=>TH[k]?.look});
+const make=(k,d)=>{const s=SLOT[k]||k,T=themeOf(d,s),id=d?.[s]||'';if(KD[k])return KD[k](T?id.split('-')[0]:'');if(k==='nook')return F.nook(T);if(/^stool/.test(k)){const c=T?.stool;return c?F.stool(c[k==='stool'?0:1],T.stoolLeg()):F[k]()}if(k==='window')return(T||F).window(/^(out-\w+|\w+-out)$/.test(d?.out)?d.out:'');if(k==='frame')return T?T.frame(id):MONO.test(id)?TH.studio.frame(id):F.frame(/^art-/.test(id)?id:'');return(T?.[k]||F[k])()};
 // 天井の高さ H。お部屋の広さは W（幅）× D（奥行）。家具の大きさはどの広さでも同じで、置く場所だけ変わる
 const H=2.95;
 // 置く場所 [x,y,z,向き]
@@ -157,7 +163,7 @@ function hands(mug,pack){const c=new Group;if(mug)mug(c,-.06);else cup(c,0,-.06,
   // 家電の時の物：おたま・いちご・だっこするクッション
   const la=new Group,sm=mat('ladle',()=>({color:0xc4c8cf,roughness:.3,metalness:.6}));put(la,tube([[0,0,-.12],[0,.0,.20],[0,-.02,.42],[0,-.16,.56]],.016,sm,20));put(la,tube([[0,0,-.20],[0,0,.02]],.026,wood(),6));const bw=turn([[0,0],[.055,.012,.01],[.075,.055],[.066,.055],[.048,.02],[0,.012]],sm,24);bw.material.side=DoubleSide;put(la,bw,0,-.21,.575);
   const be=new Group;put(be,turn([[0,-.10],[.03,-.085,.01],[.085,.02,.04],[.06,.075,.03],[0,.085]],col('#e2495a',.4),26));for(let i=0;i<5;i++){const a=i*1.257;put(be,ball(.028,col('#7fae57',.7),10),Math.cos(a)*.035,.085,Math.sin(a)*.035).scale.set(1.2,.4,.8)}for(let i=0;i<10;i++){const a=i*2.4;put(be,ball(.007,col('#fbe3a8',.6),6),Math.cos(a)*.070,-.03+(i%4)*.022,Math.sin(a)*.070,{ns:1})}
-  const cu=new Group;put(cu,pad(.62,.52,.30,{sweets:()=>Q.cloth(0xf3a9b8),studio:()=>Q.cloth(0x3a4670)}[pack]?.()||plaid()));
+  const cu=new Group;put(cu,pad(.62,.52,.30,{sweets:()=>Q.cloth(0xf3a9b8),studio:()=>Q.cloth(0x3a4670)}[pack]?.()||TH[pack]?.hug?.()||plaid()));
   return{cup:c,book:b,can:k,ladle:la,berry:be,cushion:cu}}
 // 床と壁だけの箱
 function shell(W,D,d){const g=new Group,Tw=themeOf(d,'wall'),Tf=themeOf(d,'floor'),sk=Tf?Tf.skirt():wood(),wall=Tw?Tw.wall():real?Q.wall():col('#f4e0be',.95),fl=Tf?Tf.floor():real?Q.floor():mat('floor',()=>({roughness:.7,map:tex(1024,1024,(x,w,h)=>{const n=13,q=h/n;for(let i=0;i<n;i++){let a=-rnd()*300;while(a<w){const L=300+rnd()*200;x.save();x.beginPath();x.rect(a,i*q,L,q);x.clip();x.translate(a,i*q);grain(x,L,q,['#e6b97d','#e0b073','#ebc28a'][rnd()*3|0],'#b67e40',7);x.restore();x.strokeStyle='#a9713a';x.lineWidth=2.5;x.strokeRect(a,i*q,L,q);a+=L}}})}));const s=.12,f=box(W+s,.16,D+s,.03,fl);put(g,f,-s/2,-.08,-s/2);const u=f.geometry.attributes.uv,p=f.geometry.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/5+.5,p.getZ(i)/5+.5);

@@ -3,7 +3,7 @@ if(typeof A!=='undefined')(()=>{
   P.sofa='<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M3 12.500a2 2 0 0 1 4 0V14h10v-1.500a2 2 0 0 1 4 0V18H3ZM6 18v2M18 18v2"/>';
   window.rmBtn=()=>roomOn()?`<button class="sc" data-a="moyou">${ic('sofa')}模様がえ</button>`:'';
   window.rmTab=k=>roomOn()?`<div class="opt rmt"><button data-a="closet" aria-pressed="${k==='wear'}">${ic('shirt')}服</button><button data-a="fgacha" aria-pressed="${k==='furn'}">${ic('sofa')}家具</button></div>`:'';
-  const own=id=>rmHas(id),src=id=>`img/room/${id}.webp`,fu=id=>FURN.find(f=>f.id===id),THEMED=RM_PACKS,inPack=k=>FURN.filter(f=>f.pack===k),cnt=k=>inPack(k).filter(f=>own(f.id)).length;
+  const own=id=>rmHas(id),src=rmSrc,fu=id=>FURN.find(f=>f.id===id),themed=()=>[...RM_PACKS,...Object.values(RMZ).map(z=>[z.key,z.name])],inPack=k=>FURN.filter(f=>f.pack===k),cnt=k=>inPack(k).filter(f=>own(f.id)).length;
   // テーマの家具を、置く場所ごとに1つずつ。have なら、持っているものだけ
   const all=(k,have)=>k==='wood'?{}:Object.fromEntries(inPack(k).filter(f=>!have||own(f.id)).reverse().map(f=>[f.slot,f.id]));
   // お部屋の全体が入るように見せる
@@ -16,10 +16,11 @@ if(typeof A!=='undefined')(()=>{
   const NAME=Object.fromEntries(RM_SLOTS),BASE={window:'木の窓',out:'いつもの空',frame:'コーヒーの絵',sofa:'木のソファ',table:'木のテーブル',snack:'コーヒーとケーキ',shelf:'木の本棚',lamp:'布のライト',plant:'観葉植物',rug:'編んだラグ',cushion:'緑のクッション',trophy:'木の飾り棚',mobile:'金の星のモビール'},FIX=['wall','floor','window','out'];
   function opts(){
     if(cat==='set'){const D=rmNow(),mine=t=>RM_SLOTS.every(([s])=>(D[s]||RMDEF[s]||'')===(t[s]||RMDEF[s]||''));
-      return`<div class="rms2">${[['wood','木のカフェ'],...THEMED].map(([k,n])=>{const h=k==='wood'?0:cnt(k),t=inPack(k).length,z=k!=='wood'&&!h;return`<button class="it" data-a="${z?'fgacha:'+k:'rmset:'+k}" aria-pressed="${mine(all(k,1))&&(k==='wood'||h>0)}">${mini(all(k))}${n}<small>${k==='wood'?'はじめからのお部屋':z?'ガチャで集められるよ':h<t?`${h}/${t}こ・ある分だけ置く`:'ぜんぶそろった！'}</small></button>`}).join('')}</div>`}
+      return`<div class="rms2">${[['wood','木のカフェ'],...themed()].map(([k,n])=>{const h=k==='wood'?0:cnt(k),t=inPack(k).length,z=k!=='wood'&&!h;return`<button class="it" data-a="${z?'fgacha:'+k:'rmset:'+k}" aria-pressed="${mine(all(k,1))&&(k==='wood'||h>0)}">${mini(all(k))}${n}<small>${k==='wood'?'はじめからのお部屋':z?'ガチャで集められるよ':h<t?`${h}/${t}こ・ある分だけ置く`:RMZ[k]?'ZIPでもらったお部屋':'ぜんぶそろった！'}</small></button>`}).join('')}</div>`}
     const D=rmNow(),now=in3()?(D[cat]||RMDEF[cat]||'').replace(/^wood-bed$/,'').replace(/-bed$/,'-sofa'):D[cat]||RMDEF[cat]||'',w=WOOD.find(x=>x[0]===cat),lv=w?w[1]:1,L=[...(RMDEF[cat]?RMFREE.filter(f=>f.slot===cat):[{id:'',name:BASE[cat]}]),...(cat==='sofa'&&!in3()?RMBED:[]),...FURN.filter(f=>f.slot===cat)].sort((a,b)=>(!b.pack||own(b.id))-(!a.pack||own(a.id)));
     return`<div class="grid">${L.map(f=>{const id=f.id,wait=!id&&level()<lv&&!in3(),ok=!wait&&(!id||own(id));return`<button class="it${ok?'':' lock'}" data-a="${ok?`rmput:${cat}:${id}`:wait?'rmwait:'+lv:'fgacha:'+f.pack}"${ok?` aria-pressed="${now===id}"`:''}>${pic(id,cat)}<span class="rmn">${nam(f.name)}</span>${ok?'':`<small>${wait?`Lv${lv}でもらえる`:'ガチャでもらえる'}</small>`}</button>`}).join('')}${FIX.includes(cat)||in3()||!L.some(f=>f.id?own(f.id):level()>=lv)?'':`<button class="it rmoff" data-a="rmput:${cat}:off" aria-pressed="${now==='off'}"><span class="rmw">${ic('x')}</span>しまう</button>`}</div>`}
   const paintRm=()=>{const v=$('.rmv');if(!v)return;v.innerHTML=whole(roomWood(level(),undefined,true));$('.rmo').innerHTML=opts();const c=$('.rmc');for(const b of c.children)b.setAttribute('aria-pressed',b.dataset.a==='rm:'+cat);const n=c.querySelector('[aria-pressed=true]');if(n)c.scrollTo({left:n.offsetLeft-c.offsetLeft-90,behavior:calm.matches?'auto':'smooth'});$('.rmu').disabled=JSON.stringify(S.deco)===before};
+  window.rmzPic=k=>`<div class="rmgot">${mini(all(k),'big')}</div>`;
   const put=()=>{save();render(1);paintRm()};
   function moyou(k,b){if(k)cat=k;before=typeof b==='string'?b:JSON.stringify(S.deco);
     open(top_('お部屋の模様がえ')+`<div class="rmh"><div class="rmv"></div><div class="chips rmc">${[['set','まとめて'],...RM_SLOTS].map(([k,n])=>`<button data-a="rm:${k}">${n}</button>`).join('')}</div></div><div class="rmo"></div><div class="two"><button class="btn sm rmu" data-a="rmundo">ひらく前に戻す</button><button class="btn sm" data-a="fgacha">${ic('cap')}家具のガチャ</button></div><p class="sub">えらぶと、すぐお部屋に置かれます。上のお部屋の家具をさわっても、えらべます。</p>`,{cls:'rms'});paintRm()}
@@ -38,6 +39,8 @@ if(typeof A!=='undefined')(()=>{
   Object.assign(A,{moyou,fgacha,rm(k){cat=NAME[k]?k:'set';paintRm();$('.sheet').scrollTop=0},
     rmput(s,id){if(id&&id!=='off'&&!own(id))return;if(!id||id===RMDEF[s])delete S.deco[s];else S.deco[s]=id;put()},
     rmset(k){S.deco=all(k,1);put()},
+    // ZIPでもらったお部屋を、まとめて置く
+    rmzgo(k){if(!RMZ[k]||!roomOn())return;const b=JSON.stringify(S.deco);S.deco=all(k,1);save();if(!st.hidden){if(view==='edit')store();A.sexit()}render(1);moyou('set',b)},
     rmundo(){S.deco=JSON.parse(before);put()},rmwait(lv){toast(`Lv${lv}でもらえるよ`,'配信のおしごとをすると、レベルが上がるよ','tilt')},
     rmgo(id){const f=fu(id);if(!f||!own(id))return;const b=JSON.stringify(S.deco);S.deco[f.slot]=id;save();if(window.room3Home?.())A.home3();else render(1);moyou(f.slot,b)},
     fdraw(){const g=drawFurn(fp);if(!g)return;hud();$('#drawb').disabled=true;const c=$('#cap');c.classList.add('shake');setTimeout(()=>c.classList.add('open'),calm.matches?0:1300);
