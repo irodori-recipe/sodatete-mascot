@@ -49,7 +49,7 @@ ${pic?`{vec2 u=vec2((vB.x/${SKIN.w.toFixed(3)}+.5)*.5,(vB.y-(${SKIN.y.toFixed(3)
   const leaves=[-1,1].map(s=>{const m=new Mesh(leafGeo(),leafM);m.position.set(0,.105,0);if(s<0)m.rotation.y=Math.PI;m.quaternion.premultiply(new Quaternion().setFromAxisAngle(new Vector3(.87*s,.49,0),s*.95));m.castShadow=true;sprout.add(m);if(o.line){const l=new Mesh(m.geometry,line0);m.add(l);line.push(l)}return m});if(K.leaf)toHead(sprout);
   // t 時間、lift のびた時、walk 歩いている時のゆれ（-1〜1）
   const sway=(t,lift,walk)=>{sprout.rotation.set(Math.sin(t*1.3)*.05-lift*.6,0,Math.sin(t*1.7+.6)*.08+walk*.14);X.ears.forEach((e,i)=>{const{s,k}=e.userData;e.rotation.z=rest[i].z+s*(Math.sin(t*1.5+i*.5)*k*.6+lift*k*2)+walk*k*.9;e.rotation.x=rest[i].x+Math.abs(walk)*k*.6});if(X.tail)X.tail.rotation.set(0,Math.sin(t*1.9)*.10+walk*.16,Math.sin(t*1.2)*.04)};
-  return{id,K,sway,swap,say,get open(){return open.value},base:K.smile?1:0,tail:X.tail,dispose(){pic?.dispose()},g,B,body,eyes,mouth,sprout,leaves,skin,ink,leafM,line,tris:geo.index.count/3}}
+  return{id,K,ears:X.ears,sway,swap,say,get open(){return open.value},base:K.smile?1:0,tail:X.tail,dispose(){pic?.dispose()},g,B,body,eyes,mouth,sprout,leaves,skin,ink,leafM,line,tris:geo.index.count/3}}
 // 葉っぱ1枚：先がとがって、まん中がくぼみ、先へ向かって上にそる
 function leafGeo(){const U=26,W=14,pos=[],col=[],ix=[],a=new Color(0x97cf52),b=new Color(0x69ad35),c=new Color;
   for(const side of[1,-1])for(let i=0;i<=U;i++)for(let j=0;j<=W;j++){const u=i/U,v=j/W*2-1,w=.080*Math.pow(Math.sin(Math.PI*Math.pow(u,.86)),.8)*(1-.25*u),r=Math.sqrt(Math.max(0,1-v*v)),th=.013*r*Math.min(1,Math.sin(Math.PI*Math.min(.98,u+.02))*2);

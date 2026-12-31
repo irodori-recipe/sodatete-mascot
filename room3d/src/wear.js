@@ -7,6 +7,7 @@ import {arm,cuff,lines,armRib,upRib,fold,sneaker,jeans,mic,c_fade,patch} from '.
 import {D2} from './wear2.js';
 import {D3} from './wear3.js';
 import {D4} from './wear4.js';
+import {D5} from './wear5.js';
 const {sin,cos,abs,min,max,hypot,PI}=Math;
 const D={
   // デニムサロペット：白いTシャツ＋デニム
@@ -87,8 +88,9 @@ const D={
   ...D2,
   ...D3,
   ...D4,
+  ...D5,
 };
 // room.js の「テーマ」と同じ形でわたす。kind:'std'
 // ベッドでは服をぬぐ。パジャマは着たまま、くつだけぬぐ
 const PJ=['outfit-roomwear'];
-export const clothes={names:Object.keys(D),wear(n,M){const K=drape(kit(M),M);D[n](K);for(const m of K.out){const b=m.userData.bone;(b?M.B[b]:M.g).add(m);m.traverse(e=>{e.userData.of=n})}return{step({bed,s=0}){for(const m of K.out)m.visible=!bed||(PJ.includes(n)&&!/^leg/.test(m.userData.bone||''));K.sit(s)},off(){K.end()}}}};
+export const clothes={names:Object.keys(D),wear(n,M){const K=drape(kit(M),M);D[n](K,M);for(const m of K.out){const b=m.userData.bone;(b?M.B[b]:M.g).add(m);m.traverse(e=>{e.userData.of=n})}if(K.hide)K.hide.visible=false;return{step({bed,busy,s=0}){for(const m of K.out)m.visible=!bed&&!(busy&&m.userData.held)||bed&&(PJ.includes(n)&&!/^leg/.test(m.userData.bone||''));if(K.hide)K.hide.visible=!!bed;K.sit(s)},off(){if(K.hide)K.hide.visible=true;K.end()}}}};
