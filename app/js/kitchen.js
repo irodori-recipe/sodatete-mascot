@@ -36,12 +36,33 @@ const KT_V={
  noodle:{d:c=>`<path d="M26 98h168q-4 58-52 70H78q-48-12-52-70Z" fill="#d9674a"/><path d="M32 114q78 16 156 0" fill="none" stroke="#ffe0c8" stroke-width="5"/><ellipse cx="110" cy="98" rx="84" ry="25" fill="#fff"/><ellipse cx="110" cy="100" rx="74" ry="19" fill="${ktMix('#e9b56c',c,.45)}"/><g fill="none" stroke="#fff6e2" stroke-width="5"><path d="M52 102q14-12 28 0t28 0 28 0 28 0M60 110q14-10 26 0t26 0 26 0 20-2M62 94q14-10 26 0t26 0 26 0"/></g>`,s:[[110,78],[74,90],[146,90]],f:[110,54],z:[50,86,170,112],k:.66},
  pasta:{d:c=>ktPlate(146,98)+`<path d="M44 138q-4-42 40-50 26-18 52 0 44 8 40 50-66 18-132 0Z" fill="${ktMix('#ffe08a',c,.3)}"/><g fill="none" stroke="${ktMix('#c98a2e',c,.35)}" stroke-width="2.5"><path d="M54 132q10-30 48-30t58 28M68 136q10-22 44-22t46 20M78 102q26-16 60-4M92 138q20-16 44 0M60 116q14-18 30-20"/></g>`,s:[[110,78],[76,98],[144,98]],f:[110,50],z:[60,88,160,128],k:.7},
  pizza:{d:c=>`<ellipse cx="110" cy="116" rx="92" ry="58" fill="#e0a257"/><ellipse cx="110" cy="112" rx="78" ry="47" fill="${ktMix('#ef6b4a',c,.2)}"/><path d="M44 112q8-36 40-32 24-16 52 0 36-2 40 30-4 26-32 28-32 20-62 4-34-2-38-30Z" fill="#ffe08a" stroke-width="2"/>`,s:[[110,86],[72,106],[148,106],[90,136],[132,136]],f:[110,112],z:[56,84,164,142],k:.56}};
-function ktDish({i:_i,...r}){r.i=[..._i].sort();const B=KT_BASE[r.b],V=KT_V[B[3]],L=r.i.map(x=>KT_ING[x][2]),c=!L.length?B[4]:B[0]==='drink'?ktMix(B[4],L[0],{matcha:.15,cocoa:.15,tea:.3}[r.b]||.55):ktMix(B[4],L.reduce((a,x,n)=>n?ktMix(a,x,1/(n+1)):x),.6),at=([x,y],k,s)=>`<g transform="translate(${x-32*k} ${y-32*k}) scale(${k})">${ktG(s)}</g>`,n=V.s.length>3?V.s.length:r.i.length;
-  const T=r.recipe&&window.KT_ART?.[r.recipe];let o=T?T[0]:V.d(c,L.length?L:['#fffaf0']);if(!T&&r.i.length)for(let k=0;k<Math.min(n,V.s.length);k++){const j=k%r.i.length;o+=at(r.i.length===2&&V.s.length===3?V.s[k+1]:V.s[k],V.k*(r.i.length===1&&V.s.length===3?1.12:1),KT_ING[r.i[j]][6])}
+// 器ごとの盛りつけ {p:切った物を置く場所 [x,y,大きさ], top:こんもりのせる場所, sf:表面 [中心x,y,横,縦], fl:上から見た時のつぶれ方, hot:湯気}
+const KT_PL={glass:{on:84,p:[[96,106],[124,126],[100,148],[150,72,1.15]],top:[108,66],sf:[110,79,34,6],fl:1},
+ cup:{on:97,p:[[76,94],[136,94],[107,102],[94,86,.9],[124,86,.9]],top:[106,80],sf:[106,94,46,9],fl:.65,hot:[106,50]},
+ stack:{on:96,p:[[80,92],[140,92],[110,100],[92,82],[130,82],[46,150,.9],[174,150,.9]],top:[110,78],sf:[110,92,52,9],fl:.8},
+ cake:{on:93,p:[[66,88],[154,88],[84,100],[136,100],[110,104],[86,79],[134,79]],top:[110,72],sf:[110,90,52,11],fl:.85},
+ pudding:{on:87,p:[[54,144],[166,144],[76,156],[144,156],[110,160],[96,82,.75],[126,82,.75]],top:[110,68],sf:[110,84,30,6],fl:.8},
+ parfait:{on:80,p:[[78,66],[142,66],[96,74],[124,74],[94,90,.7],[124,97,.7],[110,117,.65]],top:[110,60],sf:[110,70,42,6],fl:1},
+ mochi:{on:96,p:[[60,122],[160,122],[94,104],[126,104],[110,122],[40,142,.8],[180,142,.8]],top:[110,88],sf:[110,102,30,8],fl:.8},
+ bowl:{on:69,p:[[74,88],[146,88],[92,74],[128,74],[110,90],[58,101,.9],[162,101,.9],[110,66]],top:[110,66],sf:[110,86,48,14],fl:.85,hot:[110,34]},
+ toast:{on:122,p:[[84,90],[136,90],[110,104],[84,122],[136,122],[110,134],[110,80,.9]],top:[110,100],sf:[110,114,38,28],fl:1},
+ noodle:{on:104,p:[[66,99],[154,99],[88,108],[132,108],[110,97],[84,89],[138,89]],top:[110,88],sf:[110,100,56,10],fl:.7,hot:[110,56]},
+ pasta:{on:90,p:[[76,122],[144,122],[94,108],[128,108],[110,132],[66,138],[154,138],[110,94]],top:[110,86],sf:[110,114,44,20],fl:.85,hot:[110,52]},
+ pizza:{on:118,p:[[70,104],[150,104],[94,90],[128,92],[110,112],[80,128],[140,128],[110,140],[54,120],[166,120]],top:[110,106],sf:[110,112,60,32],fl:.75}};
+const ktZig=([cx,cy,rx,ry],c,off=0)=>{const w=rx*2/5,d=`M${cx-rx} ${cy+off}`+[...Array(5)].map((_,n)=>`Q${(cx-rx+w*(n+.5)).toFixed(1)} ${(cy+off+(n%2?1:-1)*ry*1.5).toFixed(1)} ${(cx-rx+w*(n+1)).toFixed(1)} ${cy+off}`).join('');return`<path d="${d}" fill="none" stroke="#5b2b3a" stroke-width="9.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`};
+function ktDish({i:_i,...r}){r.i=[..._i].sort();const B=KT_BASE[r.b],V=KT_V[B[3]],Q=KT_PL[B[3]],L=r.i.map(x=>KT_ING[x][2]),drink=B[0]==='drink',c=!L.length?B[4]:drink?ktMix(B[4],L[0],{matcha:.15,cocoa:.15,tea:.3}[r.b]||.55):ktMix(B[4],L.reduce((a,x,n)=>n?ktMix(a,x,1/(n+1)):x),.6),
+  at=([x,y],k,s,rot=0,fl=1)=>`<g transform="translate(${x} ${y}) scale(1 ${fl}) rotate(${rot}) scale(${k}) translate(-32 -32)">${ktG(s)}</g>`;
+  const T=r.recipe&&window.KT_ART?.[r.recipe];let o=T?T[0]:V.d(c,L.length?L:['#fffaf0']),high=false,seat=null;
+  if(!T&&r.i.length){const of=t=>r.i.filter(x=>KT_CUT[x][0]===t),P=of('p'),M=of('m'),S=of('s'),turn=n=>ktHash(r.b+r.i.join()+n)%51-25;
+    S.forEach((x,n)=>{o+=ktZig(Q.sf,KT_CUT[x][1],(n-(S.length-1)/2)*Q.sf[3]*1.3);if(B[3]==='glass')o+=`<path d="M${78+n*22} 80v${22+n*6}M${132-n*16} 80v${34-n*5}" fill="none" stroke="${KT_CUT[x][1]}" stroke-width="5" stroke-linecap="round"/>`});
+    const used={};if(P.length)o+=Q.p.map(([x,y,k=1],n)=>({x,y,k,n,id:P[n%P.length]})).filter(a=>(used[a.id]=(used[a.id]||0)+1)<=(KT_CUT[a.id][2]||99)).sort((a,b)=>a.y-b.y).map(a=>at([a.x,a.y],.56*a.k*(P.length===1&&Q.p.length>6?1.05:1),KT_CUT[a.id][1],turn(a.n),Q.fl)).join('');
+    // こんもりのせる物は、まん中に。2つ以上なら、よこに並べる
+    M.forEach((x,n)=>{const d=(n-(M.length-1)/2)*38,k=M.length>1?.68:.86,X=Q.top[0]+d,Y=Q.top[1]+Math.abs(d)*.12;o+=at([X,Y],k,KT_CUT[x][1]);high=true;if(n===(M.length-1)>>1)seat=[X,Y+(KT_SEAT[x]-32)*k]})}
   const F=r.f&&(!T||T[2])&&KT_FIN[r.f];if(F){const[x,y,X,Y]=T?T[2]:V.z,h=n=>ktHash(r.f+n)%1000/1000,C=F[5].split(' ');
-    if(F[4]==='icon')o+=at(T?T[1]:r.i.length===2&&V.s.length===3?[V.s[0][0],V.s[0][1]+4]:[V.f[0],V.f[1]+7],V.k*.72,F[6]);
+    if(F[4]==='icon'){const k=V.k*.84,[sx,sy]=T?T[1]:seat||[Q.top[0],Q.on];o+=`<ellipse cx="${sx}" cy="${sy}" rx="${(17*k).toFixed(1)}" ry="${(5*k).toFixed(1)}" fill="#5b2b3a" opacity=".22" stroke="none"/>`+at([sx,sy-(F[7]-32)*k],k,F[6])}
     else if(F[4]==='dots')o+=`<g stroke="#5b2b3a" stroke-width="${r.f==='sugar'?.8:1.2}">${Array.from({length:22},(_,n)=>`<circle cx="${(x+(X-x)*h('x'+n)).toFixed(1)}" cy="${(y+(Y-y)*h('y'+n)).toFixed(1)}" r="${r.f==='konpei'?4:r.f==='goma'?2.2:2.8}" fill="${C[n%C.length]}"/>`).join('')}</g>`;
-    else{const w=(X-x)/6,m=(y+Y)/2,a=(Y-y)*.3,d=`M${x} ${m}`+[...Array(6)].map((_,n)=>`Q${(x+w*(n+.5)).toFixed(1)} ${(m+(n%2?a:-a)*1.7).toFixed(1)} ${(x+w*(n+1)).toFixed(1)} ${m}`).join('');o+=`<path d="${d}" fill="none" stroke="#5b2b3a" stroke-width="10" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${C[0]}" stroke-width="5.5" stroke-linecap="round"/>`}}
+    else o+=ktZig([(x+X)/2,(y+Y)/2,(X-x)/2,(Y-y)*.25],C[0])}
+  if(!T&&Q.hot){const[x,y]=Q.hot,up=high?-14:0;o+=`<g fill="none" stroke="#c9b3a6" stroke-width="3" opacity=".8">${[-44,44].map(d=>`<path d="M${x+d} ${y+14+up}q-8-8 0-15t0-15"/>`).join('')}</g>`}
   return`<svg class="ktd" viewBox="0 0 220 190" aria-hidden="true">${ktG(o)}</svg>`}
 // ---- 記録。作った料理は200品まで（お気に入りは消えない）
 function ktKeep(s,k,at){const i=s.dish.findIndex(x=>x.k===k),x=i<0?{k,n:0,at}:s.dish.splice(i,1)[0];x.n++;x.at=at;s.dish.unshift(x);while(s.dish.length>200){const j=s.dish.findLastIndex(x=>!x.fav);if(j<1)break;s.dish.splice(j,1)}return i<0}
