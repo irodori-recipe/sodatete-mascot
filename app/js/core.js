@@ -25,6 +25,8 @@ function room3Norm(r){r=obj(r);const at=o=>Object.fromEntries(Object.entries(obj
 // 3Dのお部屋の、色と素材 {look:'real', p:{'家具@テーマ':{部分:'素材:色'}}}
 function finNorm(r){r=obj(r);const p={};for(const[k,v]of Object.entries(obj(r.p)).slice(0,300)){if(!/^[a-z0-9]{2,20}@[a-z0-9]{0,24}$/.test(k))continue;const e=Object.entries(obj(v)).filter(([i,c])=>/^[a-z]{2,8}\d?$/.test(i)&&typeof c==='string'&&/^[a-z]{2,12}(-[a-z]{2,12})?(:[0-9a-f]{6})?$/.test(c)).slice(0,8);if(e.length)p[k]=Object.fromEntries(e)}
   return r.look==='real'||Object.keys(p).length?{...(r.look==='real'&&{look:'real'}),p}:null}
+// キッチンで作った料理 [{k:組み合わせ, n:回数, at:日付, fav:お気に入り}]
+function dishNorm(a){const seen=new Set;return list(a).filter(x=>/^[a-z]{2,10}\.[a-z]{2,10}(-[a-z]{2,10}){0,2}\.[a-z]{2,10}$/.test(x.k)&&!seen.has(x.k)&&seen.add(x.k)).slice(0,260).map(x=>({k:x.k,n:Math.max(1,num(x.n)),at:/^\d{4}-\d\d-\d\d$/.test(x.at)?x.at:'',...(x.fav===true&&{fav:true})}))}
 function normalize(r){
   const f=FRESH(),s={...f}; r=obj(r);
   s.ready=!!r.ready; s.user=str(r.user,20); s.mname=str(r.mname,20);
@@ -47,7 +49,7 @@ function normalize(r){
   for(const m of ['light','dark']) if(THEMES.some(t=>t.mode===m&&t.id===obj(r.theme)[m])) s.theme[m]=r.theme[m];
   for(const [k,v] of Object.entries(obj(r.accent))) if(/^#[0-9a-f]{6}$/i.test(v)) s.accent[k]=v;
   for(const [k,v] of Object.entries(obj(r.draft))) s.draft[k]=Object.fromEntries(Object.entries(obj(v)).map(([a,b])=>[a,typeof b==='boolean'?b:str(b,1000)]));
-  toolNormalize(s,r); s.room3=room3Norm(r.room3);
+  toolNormalize(s,r); s.dish=dishNorm(r.dish); s.room3=room3Norm(r.room3);
   // お部屋の家具（番号）と、模様がえ {置く場所: 家具の番号}
   const fid_=v=>typeof v==='string'&&/^[a-z0-9]{2,20}-[a-z0-9]{2,20}$/.test(v);s.furn=[...new Set(Array.isArray(r.furn)?r.furn.filter(fid_):[])].slice(0,500);
   s.deco=Object.fromEntries(Object.entries(obj(r.deco)).filter(([k,v])=>/^[a-z]{2,12}$/.test(k)&&(v==='off'||fid_(v))).slice(0,40));
