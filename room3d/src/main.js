@@ -5,6 +5,7 @@ import {stage} from './stage.js';
 import {mate} from './meme.js';
 import {room,SIZE,SLOT,wearOf,addTheme,addWear,addMate,kindOf} from './room.js';
 export {addTheme as theme,addWear as wear,addMate as mate};
+export {fit,body} from './fit.js';
 import {foot} from './pose.js';
 import {life} from './life.js';
 import {arrange} from './arrange.js';

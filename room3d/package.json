@@ -1,1 +1,1 @@
-{"name":"sodatete-room3d","private":true,"type":"module","scripts":{"build":"node build.mjs"},"devDependencies":{"esbuild":"0.28.2","three":"0.170.0"}}
+{"name":"sodatete-room3d","private":true,"type":"module","scripts":{"build":"node build.mjs"},"devDependencies":{"esbuild":"0.28.2","meshoptimizer":"1.3.0","three":"0.170.0"}}

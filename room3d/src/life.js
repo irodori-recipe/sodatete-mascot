@@ -209,7 +209,7 @@ export function life(M,rm,FT,o,ar){
     still+=dt;const br=sin(still*1.9);B.chest.scale.set(1+br*.008,1+br*.010,1+br*.014);B.head.scale.set(1/(1+br*.008),1/(1+br*.010),1/(1+br*.014));
     M.sway(still,lift,ph==='walk'?sin(wt*11.5):0);if(M.tail)M.tail.visible=!lying(); // しっぽは、ふとんの中へ
     blink-=dt;if(blink<-.16)blink=2+Math.random()*3.2;{chat=max(0,chat-dt);const to=chat>0&&!shut?talk(still):gape??(shut?0:M.base),v=M.open+(to-M.open)*(1-exp(-dt*20));M.say(abs(v-to)<.004?to:v)}
-    M.swap(joy?'joy':shut&&M.eyes[0].scale.y<.022?'nap':0);const c=shut?.10:blink<0?max(.09,abs(blink+.08)/.08):1;M.eyes.forEach(e=>{e.scale.y+=(.098*c-e.scale.y)*(shut?k:1)});
+    M.swap(joy?'joy':shut&&M.eyes[0].scale.y<.022?'nap':0);const c=shut?.10:blink<0?max(.09,abs(blink+.08)/.08):1;M.eyes.forEach(e=>{e.scale.y+=((M.K.tall||.098)*c-e.scale.y)*(shut?k:1)});
     // 足もとのかげ
     const gy=sp.seat&&ph==='do'?sp.seat.y+.25*S:ground(g.position.x,g.position.z);FT.position.set(g.position.x,gy+.007,g.position.z);FT.rotation.z=g.rotation.y;FT.scale.setScalar(S*1.25*(1-min(.5,lift*1.6)));FT.visible=!(ph==='hop'||ph==='down'||lying());
     flyers(dt);

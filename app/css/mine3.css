@@ -1,0 +1,14 @@
+/* オリジナル相棒の、3Dの姿の位置合わせ。見本はいつも上に見えている */
+#m3v{position:sticky;top:-20px;z-index:4;margin:0 -18px;padding:6px 18px 8px;background:linear-gradient(var(--bg) 95%,transparent)}#m3v[hidden]{display:none}
+#m3cv{display:block;width:100%;height:min(40dvh,360px);border-radius:24px;background:radial-gradient(circle at 50% 38%,#fffdf8,#f3e9d9);touch-action:none;cursor:grab}
+#m3w{position:absolute;left:0;right:0;top:14px;margin:auto;width:max-content;max-width:88%;padding:6px 14px;border-radius:18px;background:var(--card);color:var(--ink);font-weight:800;font-size:14px;box-shadow:0 2px 8px #0002}#m3w[hidden]{display:none}
+.m3b{display:flex;justify-content:center;gap:6px;margin-top:8px}.m3b button{min-height:44px;padding:4px 13px;border-radius:22px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;white-space:nowrap}.m3b [aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--bt)}
+#m3ctl{display:grid;gap:14px}#m3ctl .rg{grid-template-columns:98px 1fr 52px}#m3ctl .card>b{display:block;margin-top:8px}
+.m3t button{flex:1;justify-content:center}
+.m3r{display:flex;align-items:center;gap:8px;font-size:15px}.m3r b{width:42px}.m3r .btn{flex:1;white-space:nowrap}.m3r .btn:first-of-type .ic{transform:scaleX(-1)}
+.m3k{display:grid;grid-template-columns:34px 1fr 44px;gap:10px;align-items:center}.m3k i{width:34px;height:34px;border-radius:50%;border:2px solid var(--line)}.m3k input{width:100%;height:36px;accent-color:var(--st)}
+.m3cs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.m3c{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:800;font-size:15px}.m3c input{width:44px;height:44px;padding:0;border:2px solid var(--line);border-radius:14px;background:none;overflow:hidden}
+.m3c input::-webkit-color-swatch-wrapper{padding:0}.m3c input::-webkit-color-swatch{border:0}
+.m3h{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:800}.m3h input{width:24px;height:24px;accent-color:var(--st);flex:none}
+.m3l{margin:0;padding-left:1.2em;display:grid;gap:6px}.m3p{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px}.m3p small{display:block;color:var(--sub)}
+@media(min-width:700px){#m3cv{height:min(44dvh,460px)}}

@@ -7,7 +7,7 @@ export function stage(cv){const r=new WebGLRenderer({canvas:cv,antialias:true,al
   const f=new Mesh(new CircleGeometry(6,48),new ShadowMaterial({color:0x7a5230,opacity:.15}));f.rotation.x=-Math.PI/2;f.receiveShadow=true;
   const g2=new Mesh(new CircleGeometry(16,48),new ShadowMaterial({color:0x5a3818,opacity:.24}));g2.rotation.x=-Math.PI/2;g2.position.y=-.162;g2.receiveShadow=true;g2.visible=false;s.add(g2);
   const h=new HemisphereLight(0xffffff,0xeceed8,1.84);// 手前と右の壁を内がわから見ている時だけの、うしろからのやわらかい光（影は落とさない）
-  const b=new DirectionalLight(0xffffff,0);b.position.set(-1,0,0);s.add(k,k.target,h,f,blob());s.add(b);return{r,s,c,k,f,env,
+  const b=new DirectionalLight(0xffffff,0);b.position.set(-1,0,0);s.add(k,k.target,h,f,blob());s.add(b);return{r,s,c,k,h,f,env,
   fill(x,z){const n=Math.hypot(x,z);if(n>.01)b.position.set(-x/n,.12,-z/n);b.color.copy(k.color).lerp(h.color,.5);b.intensity=n*(.55*k.intensity+.10)},
   // 家具の一覧の絵：お部屋が夜でも、昼の明るさで描く
   noon(f){const o=[k.color.getHex(),k.intensity,h.color.getHex(),h.groundColor.getHex(),h.intensity,s.environmentIntensity];k.color.set(0xfff0d6);k.intensity=2.4;h.color.set(0xf1f3ff);h.groundColor.set(0xd2ab7c);h.intensity=1.5;s.environmentIntensity=.4;const bi=b.intensity;b.intensity=0;f();b.intensity=bi;k.color.set(o[0]);k.intensity=o[1];h.color.set(o[2]);h.groundColor.set(o[3]);h.intensity=o[4];s.environmentIntensity=o[5]},

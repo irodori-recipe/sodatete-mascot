@@ -11,7 +11,7 @@ if(typeof A!=='undefined')(()=>{
   const KIND='sodatete-home',box=()=>$('#room3'),mine=()=>!!M3[S.comp]||Object.hasOwn(COMPANION_GEO,S.comp)&&!S.mine.some(m=>m.id===S.comp),mv=()=>M3[S.comp]?.ver,mate=()=>mine()?S.comp:'jolly-green';
   let live3=null,busy=false,broken=false,kind='',bye=0,later=0;try{kind=localStorage.getItem(KIND)||''}catch{}
   window.room3Full=false;
-  // はじめからいる相棒（room3d/src/kinds.js）と、3D入りのZIPでもらった相棒は、その子の姿になる。ほかの、自分でむかえた相棒の時は、めめのお部屋へ遊びに来た形（visit）にする
+  // はじめからいる相棒（room3d/src/kinds.js）と、3D入りのZIPでもらった相棒、自分で3Dの姿をつけた相棒（mine3.js）は、その子の姿になる。ほかの、自分でむかえた相棒の時は、めめのお部屋へ遊びに来た形（visit）にする
   window.room3Home=()=>kind==='3d'&&!broken&&room3On()?mine()?'mine':'visit':'';
   window.room3Btn=()=>room3On()?`<button class="sc" data-a="home3" aria-label="${room3Home()?'絵本のホームに切りかえる':'3Dのホームに切りかえる'}">${ic(room3Home()?'img':'room3')}${room3Home()?'2D':'3D'}</button>`:'';
   window.room3Big=()=>`<button class="sc" data-a="room3" aria-label="お部屋を大きくひらく。家具を動かすのや、眺める画面もここから">${ic('home')}お部屋</button>`;
