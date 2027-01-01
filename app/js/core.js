@@ -27,6 +27,10 @@ function finNorm(r){r=obj(r);const p={};for(const[k,v]of Object.entries(obj(r.p)
   return r.look==='real'||Object.keys(p).length?{...(r.look==='real'&&{look:'real'}),p}:null}
 // キッチンで作った料理 [{k:組み合わせ, n:回数, at:日付, fav:お気に入り}]
 function dishNorm(a){const seen=new Set;return list(a).filter(x=>/^[a-z]{2,10}\.[a-z]{2,10}(-[a-z]{2,10}){0,2}\.[a-z]{2,10}$/.test(x.k)&&!seen.has(x.k)&&seen.add(x.k)).slice(0,260).map(x=>({k:x.k,n:Math.max(1,num(x.n)),at:/^\d{4}-\d\d-\d\d$/.test(x.at)?x.at:'',...(x.fav===true&&{fav:true})}))}
+// ころころおやつ {best:いちばんの点, max:いちばん大きく作れたおやつ, game:遊んでいるとちゅうの箱}
+function koroNorm(r){r=obj(r);const n=(v,m)=>Number.isInteger(v)&&v>=0&&v<=m?v:0,best=n(r.best,1e7),max=n(r.max,11),g=obj(r.game),ok=v=>Number.isInteger(v)&&v>=1&&v<=11,at=v=>Number.isFinite(v)&&v>=0&&v<=400;
+  const p=(Array.isArray(g.p)?g.p:[]).filter(a=>Array.isArray(a)&&ok(a[0])&&at(a[1])&&at(a[2])).slice(0,150).map(a=>[a[0],a[1],a[2]]),game=n(g.d,1e5)&&Array.isArray(g.q)&&ok(g.q[0])&&ok(g.q[1])?{s:n(g.s,1e7),d:g.d,q:[g.q[0],g.q[1]],max:n(g.max,11),cakes:n(g.cakes,999),p}:null;
+  return best||max||game?{best,max,...(game&&{game})}:null}
 function normalize(r){
   const f=FRESH(),s={...f}; r=obj(r);
   s.ready=!!r.ready; s.user=str(r.user,20); s.mname=str(r.mname,20);
@@ -49,7 +53,7 @@ function normalize(r){
   for(const m of ['light','dark']) if(THEMES.some(t=>t.mode===m&&t.id===obj(r.theme)[m])) s.theme[m]=r.theme[m];
   for(const [k,v] of Object.entries(obj(r.accent))) if(/^#[0-9a-f]{6}$/i.test(v)) s.accent[k]=v;
   for(const [k,v] of Object.entries(obj(r.draft))) s.draft[k]=Object.fromEntries(Object.entries(obj(v)).map(([a,b])=>[a,typeof b==='boolean'?b:str(b,1000)]));
-  toolNormalize(s,r); s.dish=dishNorm(r.dish); s.room3=room3Norm(r.room3);
+  toolNormalize(s,r); s.dish=dishNorm(r.dish); s.koro=koroNorm(r.koro); s.room3=room3Norm(r.room3);
   // お部屋の家具（番号）と、模様がえ {置く場所: 家具の番号}
   const fid_=v=>typeof v==='string'&&/^[a-z0-9]{2,20}-[a-z0-9]{2,20}$/.test(v);s.furn=[...new Set(Array.isArray(r.furn)?r.furn.filter(fid_):[])].slice(0,500);
   s.deco=Object.fromEntries(Object.entries(obj(r.deco)).filter(([k,v])=>/^[a-z]{2,12}$/.test(k)&&(v==='off'||fid_(v))).slice(0,40));
