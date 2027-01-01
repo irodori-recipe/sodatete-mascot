@@ -3,5 +3,6 @@
   "launched": true,
   "app_test": true,
   "dye_test": true,
+  "room_ui_test": true,
   "drive_id": "544514946570-ig2d20laq8hourl2o33cgo027smvqprb.apps.googleusercontent.com"
 }

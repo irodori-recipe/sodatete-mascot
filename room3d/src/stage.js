@@ -6,7 +6,11 @@ export function stage(cv){const r=new WebGLRenderer({canvas:cv,antialias:true,al
   const k=new DirectionalLight(0xfffaf4,.80);k.position.set(-1.9,6.2,3.6);k.castShadow=true;k.shadow.mapSize.set(1024,1024);Object.assign(k.shadow.camera,{left:-1.8,right:1.8,top:2.6,bottom:-2.2,near:1,far:14});k.shadow.radius=9;k.shadow.bias=-.0004;k.shadow.normalBias=.02;k.target.position.set(0,1.1,0);
   const f=new Mesh(new CircleGeometry(6,48),new ShadowMaterial({color:0x7a5230,opacity:.15}));f.rotation.x=-Math.PI/2;f.receiveShadow=true;
   const g2=new Mesh(new CircleGeometry(16,48),new ShadowMaterial({color:0x5a3818,opacity:.24}));g2.rotation.x=-Math.PI/2;g2.position.y=-.162;g2.receiveShadow=true;g2.visible=false;s.add(g2);
-  const h=new HemisphereLight(0xffffff,0xeceed8,1.84);s.add(k,k.target,h,f,blob());return{r,s,c,k,f,env,
+  const h=new HemisphereLight(0xffffff,0xeceed8,1.84);// 手前と右の壁を内がわから見ている時だけの、うしろからのやわらかい光（影は落とさない）
+  const b=new DirectionalLight(0xffffff,0);b.position.set(-1,0,0);s.add(k,k.target,h,f,blob());s.add(b);return{r,s,c,k,f,env,
+  fill(x,z){const n=Math.hypot(x,z);if(n>.01)b.position.set(-x/n,.12,-z/n);b.color.copy(k.color).lerp(h.color,.5);b.intensity=n*(.55*k.intensity+.10)},
+  // 家具の一覧の絵：お部屋が夜でも、昼の明るさで描く
+  noon(f){const o=[k.color.getHex(),k.intensity,h.color.getHex(),h.groundColor.getHex(),h.intensity,s.environmentIntensity];k.color.set(0xfff0d6);k.intensity=2.4;h.color.set(0xf1f3ff);h.groundColor.set(0xd2ab7c);h.intensity=1.5;s.environmentIntensity=.4;const bi=b.intensity;b.intensity=0;f();b.intensity=bi;k.color.set(o[0]);k.intensity=o[1];h.color.set(o[2]);h.groundColor.set(o[3]);h.intensity=o[4];s.environmentIntensity=o[5]},
   big(){f.visible=false;s.children.at(-1).visible=false;Object.assign(k.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:1,far:20});k.shadow.camera.updateProjectionMatrix();k.shadow.mapSize.set(2048,2048);k.position.set(1.6,7.5,6);k.target.position.set(0,.6,0);k.shadow.radius=5;k.intensity=1.0;h.intensity=1.5;h.color.set(0xfffbf2);h.groundColor.set(0xf0dcb8);r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true},
   // 見た目（real）と時間（night）で、光を切りかえる。wide＝広いお部屋は灯りがめめの後ろに来るので、夜の全体の明るさを少し足す
   mood(real,night,wide){this.big();const z=k.shadow.camera;r.toneMapping=real?NeutralToneMapping:NoToneMapping;r.toneMappingExposure=real?1.02:1;

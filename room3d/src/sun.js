@@ -2,7 +2,7 @@
 import {SpotLight,Object3D,PerspectiveCamera,Vector3,Mesh,BufferGeometry,Float32BufferAttribute,MeshBasicMaterial,AdditiveBlending,DoubleSide,Points,PointsMaterial,CanvasTexture,SRGBColorSpace,Group} from 'three';
 const PANE=[[-.60,.14],[.05,.14],[-.60,.79],[.05,.79]].map(([x,y])=>[x,y,x+.55,y+.57]); // ガラス4枚
 export function morning(rm){
-  const w=rm.it.window,g=new Group,dir=new Vector3(.30,-.46,1).normalize(),mid=new Vector3(0,.75,.06),far=9;g.visible=false;w.add(g);
+  let w=rm.it.window;const g=new Group,dir=new Vector3(.30,-.46,1).normalize(),mid=new Vector3(0,.75,.06),far=9;g.visible=false;w.add(g);
   const l=new SpotLight(0xffd79c,0,0,.13,0,0);l.position.copy(mid).addScaledVector(dir,-far);l.target.position.copy(mid);g.add(l,l.target);
   l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.camera.near=4;l.shadow.camera.far=22;l.shadow.radius=3;l.shadow.bias=-.0006;l.shadow.normalBias=.03;l.shadow.autoUpdate=false;
   // 窓の形の光：光のほうから見た4枚のガラスを絵にする
@@ -20,6 +20,6 @@ export function morning(rm){
   const dust=new Points(dg,new PointsMaterial({map:new CanvasTexture(dc),size:.045,transparent:true,depthWrite:false,opacity:.75,blending:AdditiveBlending,toneMapped:false}));dust.frustumCulled=false;dust.renderOrder=7;dust.raycast=()=>{};g.add(dust);
   const drift=t=>{const a=dg.attributes.position;seed.forEach(([p,q,r,s],i)=>{const k=.15+2.1*((r+t*.012*(.6+s))%1),X=-.55+p*1.1+Math.sin(t*.35+s*9)*.06,Y=.2+q*1.1+Math.sin(t*.28+p*9)*.07;a.setXYZ(i,X+dir.x*k,Y+dir.y*k,.1+dir.z*k)});a.needsUpdate=true};drift(0);
   // 朝の間だけ、壁と窓はかげを落とさない（光を通す）
-  const pass=[];for(const o of[w,...Object.values(rm.sh)])o.traverse(m=>{if(m.isMesh&&m.castShadow)pass.push(m)});
-  return{light:l,on(v){g.visible=v;l.intensity=v?7.5:0;for(const m of pass)m.castShadow=!v;l.shadow.needsUpdate=true},drift(t){if(g.visible)drift(t)}};
+  let pass=[];const gather=()=>{pass=[];for(const o of[w,...Object.values(rm.sh)])o.traverse(m=>{if(m.isMesh&&m.castShadow)pass.push(m)})};gather();
+  return{light:l,out(){for(const m of pass)m.castShadow=true;g.removeFromParent()},into(){w=rm.it.window;w.add(g);gather()},on(v){g.visible=v;l.intensity=v?7.5:0;for(const m of pass)m.castShadow=!v;l.shadow.needsUpdate=true},drift(t){if(g.visible)drift(t)}};
 }

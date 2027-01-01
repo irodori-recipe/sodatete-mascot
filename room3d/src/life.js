@@ -15,7 +15,7 @@ export function life(M,rm,FT,o,ar){
   const at=(k,x=0,y=0,z=0)=>{it[k].updateMatrixWorld(true);return new Vector3(x,y,z).applyMatrix4(it[k].matrixWorld)};
   g.scale.setScalar(S);g.rotation.order='YXZ'; // ねころぶ時は、向きを決めてから、うしろへたおす
   // ---- 手に持つ物 ----
-  const hold=rm.hand;for(const k in hold){hold[k].scale.setScalar(1/S);hold[k].visible=false;B.chest.add(hold[k])}
+  const hold=rm.hand,grip=()=>{for(const k in hold){hold[k].scale.setScalar(1/S);hold[k].visible=false;B.chest.add(hold[k])}};grip();
   const put=(k,x,y,z,rx=0,ry=0,rz=0)=>{hold[k].visible=true;hold[k].position.set(x,y-.80,z);hold[k].rotation.set(rx,ry,rz)};
   // ---- ふわっと出る印（♪ ♥ Z しずく 湯気）----
   const pics={};
@@ -73,7 +73,7 @@ export function life(M,rm,FT,o,ar){
   const facing=L=>L.map((c,i)=>[abs(turn(cam,c.r))+i*.01,c]).sort((a,b)=>a[0]-b[0]).map(c=>c[1]); // 顔が見える向きを先に
   // 顔：joy＝＞＜の目、gape＝口のひらき（0〜1。きめない時は、その子のふだんの口）、chat＝おしゃべりの残り時間
   let joy=0,gape=null,chat=0;const talk=t=>max(0,sin(t*11)*.55+sin(t*6.3+1)*.35)+.12;
-  const cam=PI/4; // お部屋を見ている人のほう
+  let cam=PI/4; // お部屋を見ている人のほう（カメラが止まるたびに look で変わる）
   const A={
     sofa:{say:()=>o.night===1?'ソファでうとうとしています':'ソファでひとやすみ中です',dur:14,az:.42,
       spot:()=>({near:[at('sofa',0,0,1.0),at('sofa',-.5,0,1.0),at('sofa',.5,0,1.0),at('sofa',0,0,.86),at('sofa',-.6,0,.86),at('sofa',.6,0,.86)],seat:at('sofa',0,seatY(SEAT),.19),r:it.sofa.rotation.y+.12}),
@@ -116,7 +116,7 @@ export function life(M,rm,FT,o,ar){
       pose(t){const w=ease((t-5)/.8);if(w>.4){put('book',0,1.02,.74,.55);hold.book.userData.page.rotation.z=mix(.22,PI-.22,ease(((t%3.6)-2.7)/.8))}
         return w<.5?{turn:turn(sp.r,cam)*w,head:[sin(t*1.2)*.26-.05,sin(t*.8)*.25,0],armL:[.30,-.30,.1],armR:[.02,mix(-.3,.10,win(t,2.6,4.7,.5)),.42]}
           :{turn:turn(sp.r,cam)*w,armL:[-.02,-.10,.42],armR:[-.02,-.10,.42],head:[.20,sin(t*1.1)*.10,sin(t*2)*.03]}}},
-    dance:{say:()=>'ごきげんにおどっています',dur:14,az:cam,
+    dance:{say:()=>'ごきげんにおどっています',dur:14,get az(){return cam},
       spot:()=>({near:ar.has('rug')?[[0,0],[.6,0],[-.6,0],[0,.5],[0,-.5]].map(([x,z])=>at('rug',x,0,z).setY(0)):[new Vector3(0,0,.4),new Vector3(0,0,1.2),g.position.clone().setY(0)],r:cam}),
       pose(t,dt){const b=t*5.2,s=sin(b),c=t%7,sp=ease((c-5.4)/1.1);if(c>5.3)joy=1;gape=c>5.3?1:.35+.65*abs(cos(b));if(every(t,dt,.8))pop('note',top(s>0?.8:-.8,2.3,.2),[s*.12,.32,0]);
         return{turn:sp*2*PI,live:c>5.4&&c<6.6,side:s*.10,lift:abs(cos(b))*.055,hip:[0,0,s*.10],chest:[0,s*.16,-s*.13],head:[0,0,s*.13],armL:[.42,s*.22-.05,.12],armR:[.42,-s*.22-.05,.12],legL:[max(0,s)*-.35,0,0],legR:[max(0,-s)*-.35,0,0]}}},
@@ -153,7 +153,7 @@ export function life(M,rm,FT,o,ar){
       spot:()=>({near:[[.42,1.10],[.36,1.14],[-.42,1.06],[.14,.90],[0,.92],[0,1.05]].map(([x,z])=>{const v=at('washer',x,0,z).setY(0);v.r=it.washer.rotation.y+atan2(-x,.24-z);return v}),r:it.washer.rotation.y+PI}),on(){this.a=0},off(){it.washer.userData.spin(0)},
       pose(t,dt){const c=t%9,w=win(c,6,8.4,.5);gape=w>.5?1:.25;this.a+=dt*min(1,t/1.5)*(4+3*sin(t*.35));it.washer.userData.spin(this.a);const q=this.a*.5;if(w>.95&&every(t,dt,.8))pop('note',top(-.5,2.5,0),[-.05,.28,.04]);
         const f=(turn(sp.r,cam)+2*PI)%(2*PI);return{turn:f*mix(.24,1,w),lift:w*abs(sin(t*5))*.06,armL:[mix(.16,.42,w),mix(-.10,.10,w),mix(.36,.12,w)],armR:[mix(.16,.42,w),mix(-.10,.10,w),mix(.36,.12,w)],head:[(1-w)*(.14+sin(q)*.09),(1-w)*(cos(q)*.12-.42),(1-w)*sin(q)*.10+w*sin(t*5)*.08],chest:[.08*(1-w),0,0]}}},
-    rest:{say:()=>'お部屋でのんびりしています',dur:5,az:cam,spot:()=>({near:[(sp.seat?sp.near:g.position).clone().setY(0)],r:cam}),
+    rest:{say:()=>'お部屋でのんびりしています',dur:5,get az(){return cam},spot:()=>({near:[(sp.seat?sp.near:g.position).clone().setY(0)],r:cam}),
       // もようがえ中は、動いている家具を目で追う
       pose:t=>o.watch?{turn:turn(cam,atan2(o.watch.x-g.position.x,o.watch.z-g.position.z)),head:[max(-.3,min(.18,(.7-o.watch.y)*.22)),0,sin(t*2.2)*.05],armL:REST,armR:REST}:({head:[0,sin(t*.9)*.22,sin(t*1.3)*.05],armL:[.298,-.313,.03],armR:[.298,-.313,.03]})},
   };
@@ -215,5 +215,5 @@ export function life(M,rm,FT,o,ar){
   // 今の置き方で、行けない場所の名前
   const lost=()=>Object.keys(NEED).filter(k=>ar.has(NEED[k])&&!find(k));
   const OWN={bed:'sleep',sofa:'sofa',lamp:'sofa',table:'tea',snack:'tea',stool:'tea',stool2:'tea',desk:'desk',chair:'desk',nook:'nook',yarn:'nook',flowers:'flowers',trophy:'trophy',chest:'trophy',mobile:'stars',plant:'stars',window:'sun',shelf:'shelf',frame:'shelf',rug:'dance',fridge:'fridge',kitchen:'kitchen',tv:'tv',washer:'washer'};
-  return{get lying(){return lying()},at,lost,dodge,find,NEED,step,go,poke,pick,survey,path,room,solid,log,A,OWN,bx,snap,bake(){bake=1},talk(s=1.6){chat=s},wink(){if(shut)return;blink=max(blink,1);M.eyes.forEach(e=>{e.scale.y=.098})},get act(){return act},get phase(){return ph},get t(){return t},get spot(){return sp},say:()=>ph==='do'?A[act].say():null};
+  return{grip,get cam(){return cam},look(a){cam=a;if(act==='rest'||act==='dance'){sp.r=a;bake=1}},get lying(){return lying()},at,lost,dodge,find,NEED,step,go,poke,pick,survey,path,room,solid,log,A,OWN,bx,snap,bake(){bake=1},talk(s=1.6){chat=s},wink(){if(shut)return;blink=max(blink,1);M.eyes.forEach(e=>{e.scale.y=.098})},get act(){return act},get phase(){return ph},get t(){return t},get spot(){return sp},say:()=>ph==='do'?A[act].say():null};
 }

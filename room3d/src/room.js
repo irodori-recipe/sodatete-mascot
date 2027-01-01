@@ -212,23 +212,48 @@ function hands(mug,pack){const c=new Group;if(mug)mug(c,-.06);else cup(c,0,-.06,
   const cu=new Group;put(cu,pad(.62,.52,.30,{sweets:()=>Q.cloth(0xf3a9b8),studio:()=>Q.cloth(0x3a4670)}[pack]?.()||TH[pack]?.hug?.()||(edge<1?Q.cloth(0x8a9379):plaid())));
   return{cup:c,book:b,can:k,ladle:la,berry:be,cushion:cu}}
 // 床と壁だけの箱
-function shell(W,D,d){const g=new Group,Tw=themeOf(d,'wall'),Tf=themeOf(d,'floor'),sk=Tf?Tf.skirt():wood(),wall=Tw?Tw.wall():real?Q.wall():col('#f4e0be',.95),fl=Tf?Tf.floor():real?Q.floor():mat('floor',()=>({roughness:.7,map:tex(1024,1024,(x,w,h)=>{const n=13,q=h/n;for(let i=0;i<n;i++){let a=-rnd()*300;while(a<w){const L=300+rnd()*200;x.save();x.beginPath();x.rect(a,i*q,L,q);x.clip();x.translate(a,i*q);grain(x,L,q,['#e6b97d','#e0b073','#ebc28a'][rnd()*3|0],'#b67e40',7);x.restore();x.strokeStyle='#a9713a';x.lineWidth=2.5;x.strokeRect(a,i*q,L,q);a+=L}}})}));const s=.12,f=box(W+s,.16,D+s,.03,fl);f.userData.part='floor';put(g,f,-s/2,-.08,-s/2);const u=f.geometry.attributes.uv,p=f.geometry.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/5+.5,p.getZ(i)/5+.5);
-  const w1=box(W+s,H,s,.03,wall),w2=box(s,H,D+s,.03,wall);w1.userData.part=w2.userData.part='wall';put(g,w1,-s/2,H/2-.001,-D/2-s/2);put(g,w2,-W/2-s/2,H/2-.001,-s/2);
-  if(Tw)for(const[m,a]of[[w1,'getX'],[w2,'getZ']]){const u=m.geometry.attributes.uv,p=m.geometry.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p[a](i)/1.2,p.getY(i)/H+.5)}
-put(g,box(W,.14,.05,.02,sk),0,.07,-D/2+.02,{t:.008}).userData.part='skirt';put(g,box(.05,.14,D,.02,sk),-W/2+.02,.07,0,{t:.008});if(real)corners(g,W,D);if(real){const c=contact(W+.3,D+.3,false,.34,.9);c.position.set(-.05,-.156,.12);g.add(c)}return g}
-export function room(isReal=false,keys=['now'],deco=null,redraw,fin=null){real=isReal;edge=fin?.look==='real'?.4:1;anew=redraw||(()=>{});const g=new Group,sh={};for(const k of keys)g.add(sh[k]=shell(SIZE[k].W,SIZE[k].D,deco));
-  const it={};for(const k in SIZE[keys[0]].place)g.add(it[k]=make(k,deco));const hand=isReal?hands(themeOf(deco,'snack')?.mug,(deco?.sofa||'').split('-')[0]):null;real=false;edge=1;
+function shell(W,D,d){const g=new Group,Tw=themeOf(d,'wall'),Tf=themeOf(d,'floor'),sk=Tf?Tf.skirt():wood(),wall=Tw?Tw.wall():real?Q.wall():col('#f4e0be',.95),fl=Tf?Tf.floor():real?Q.floor():mat('floor',()=>({roughness:.7,map:tex(1024,1024,(x,w,h)=>{const n=13,q=h/n;for(let i=0;i<n;i++){let a=-rnd()*300;while(a<w){const L=300+rnd()*200;x.save();x.beginPath();x.rect(a,i*q,L,q);x.clip();x.translate(a,i*q);grain(x,L,q,['#e6b97d','#e0b073','#ebc28a'][rnd()*3|0],'#b67e40',7);x.restore();x.strokeStyle='#a9713a';x.lineWidth=2.5;x.strokeRect(a,i*q,L,q);a+=L}}})}));const s=.12,f=box(W+s*2,.16,D+s*2,.03,fl);f.userData.part='floor';put(g,f,0,-.08,0);const u=f.geometry.attributes.uv,p=f.geometry.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/5+.5,p.getZ(i)/5+.5);
+  // 壁は4面。1面ずつ別の部品にしておき、見る人の手前に来た面だけしまう（main.js の cut）。0 奥・1 左・2 手前・3 右
+  const dim=corner();g.userData.walls=[0,1,2,3].map(i=>{const q=new Group,x=i&1,L=x?D:W,w=x?box(s,H,D+s*2,.03,wall):box(W+s*2,H,s,.03,wall),o=(x?W:D)/2+s/2,e=i<2?-1:1;q.userData.live=true;w.userData.part='wall';put(q,w,x?e*o:0,H/2-.001,x?0:e*o);
+    if(Tw){const u=w.geometry.attributes.uv,p=w.geometry.attributes.position,a=x?'getZ':'getX';for(let i=0;i<u.count;i++)u.setXY(i,p[a](i)/1.2,p.getY(i)/H+.5)}
+    const k=x?box(.05,.14,D,.02,sk):box(W,.14,.05,.02,sk);k.userData.part='skirt';put(q,k,x?e*(W/2-.02):0,.07,x?0:e*(D/2-.02),{t:.008});if(i>1){w.castShadow=k.castShadow=false}if(real)dim(q,i,W,D);g.add(q);return q});
+  const top=new Group,c=box(W+s*2,s,D+s*2,.03,col(Tw?Tw.ceil||'#f6f2ee':'#fbf5e8',.96));top.userData.live=true;c.userData.part='ceil';put(top,c,0,H+s/2,0);c.castShadow=false;g.add(top);g.userData.top=top;
+  if(real){const c=contact(W+.4,D+.4,false,.34,.9);c.position.set(0,-.156,.12);g.add(c)}return g}
+// 家具がかわったかどうかを見分けるしるし
+const sig=(k,d)=>(d?.[SLOT[k]||k]||'')+(k==='window'?'|'+(d?.out||''):'');
+const packs=g=>{pack(g);for(const q of[...(g.userData.walls||[]),...(g.userData.top?[g.userData.top]:[])])pack(q)};
+const kill=g=>{g.removeFromParent();g.traverse(o=>{o.geometry?.dispose();if(o.isLight)o.dispose?.()})};
+export function room(isReal=false,keys=['now'],deco=null,redraw,fin=null){const shape=()=>{real=isReal;edge=fin?.look==='real'?.4:1},end=()=>{real=false;edge=1};shape();anew=redraw||(()=>{});const g=new Group,sh={},n0=keys[0];for(const k of keys)g.add(sh[k]=shell(SIZE[k].W,SIZE[k].D,deco));
+  const it={};for(const k in SIZE[n0].place)g.add(it[k]=make(k,deco));const grip=()=>hands(themeOf(deco,'snack')?.mug,(deco?.sofa||'').split('-')[0]),hand=isReal?grip():null;end();
   const pack0=k=>{const d=(deco?.[SLOT[k]||k]||'').split('-')[0];return Object.hasOwn(TH,d)?d:''};
-  const paint=fin?paints({...it,walls:sh[keys[0]]},fin,k=>k==='walls'?pack0('wall')+pack0('floor'):pack0(k),pack0):null;
-  if(isReal)for(const k in it)pack(it[k]);if(isReal)for(const k in sh)pack(sh[k]);paint?.ready();
-  const size=n=>{for(const k in sh)sh[k].visible=k===n;for(const k in it){const[a,b,c,r]=SIZE[n].place[k];it[k].position.set(a,b,c);it[k].rotation.y=r}};size(keys[0]);
+  const paint=fin?paints(k=>k==='walls'?sh[n0]:it[k],[...Object.keys(it),'walls'],fin,k=>k==='walls'?pack0('wall')+pack0('floor'):pack0(k),pack0):null;
+  if(isReal){for(const k in it)pack(it[k]);for(const k in sh)packs(sh[k])}paint?.ready();
+  const size=n=>{for(const k in sh)sh[k].visible=k===n;for(const k in it){const[a,b,c,r]=SIZE[n].place[k];it[k].position.set(a,b,c);it[k].rotation.y=r}};size(n0);
   if(hand)paint?.held({cup:'snack',cushion:'sofa'},hand);
-  return{g,it,sh,hand,size,paint,night(n){for(const k in it)it[k].userData.night?.(k==='window'?+n:Math.max(0,+n))},sway(t){for(const k in it)it[k].userData.sway?.(t)}}}
+  // 家具・壁・床を、お部屋をひらいたまま入れかえる。look をわたすと、見た目（かわいい・リアル）も変える。変わった物の名前を返す
+  const swap=(nd,look)=>{const od=deco,all=look!==undefined;deco=nd;if(all&&fin){if(look)fin.look=look;else delete fin.look}shape();const ch=[],t=(d,s)=>{const k=(d?.[s]||'').split('-')[0];return Object.hasOwn(TH,k)?k:''};
+    for(const k in it)if(all||sig(k,od)!==sig(k,nd)){const o=it[k],n=make(k,nd);n.position.copy(o.position);n.rotation.y=o.rotation.y;kill(o);g.add(n);it[k]=n;ch.push(k)}
+    if(all||t(od,'wall')!==t(nd,'wall')||t(od,'floor')!==t(nd,'floor')){kill(sh[n0]);g.add(sh[n0]=shell(SIZE[n0].W,SIZE[n0].D,nd));ch.push('walls')}
+    if(hand&&(all||ch.includes('snack')||ch.includes('sofa'))){const n=grip();for(const h in hand){kill(hand[h]);hand[h]=n[h]}}end();
+    for(const k of ch){paint?.scan(k);k==='walls'?packs(sh[n0]):pack(it[k])}paint?.ready(ch);return ch};
+  return{g,it,sh,hand,size,paint,swap,get walls(){return sh[n0].userData.walls},get top(){return sh[n0].userData.top},get deco(){return deco},night(n){for(const k in it)it[k].userData.night?.(k==='window'?+n:Math.max(0,+n))},sway(t){for(const k in it)it[k].userData.sway?.(t)}}}
+// 家具の一覧に出す、家具1つ（または、まとめて・壁・床の小さなお部屋）。灯りは、お部屋の灯りの数を変えないように外す
+const SET={rug:[.1,0,.3,0],sofa:[.1,0,-1.15,0],window:[.1,1.25,-1.7,0],shelf:[-1.47,0,-.5,Math.PI/2],lamp:[1.45,0,-1.3,0],table:[1.05,0,.55,0]};
+export function piece(slot,deco,look,fin){real=true;edge=look==='real'?.4:1;let g,own={};const wl=slot==='wall'||slot==='floor',set=slot==='set';
+  if(wl||set){g=new Group;const n=set?3.4:2.3,b=shell(n,n,deco);own.walls=b;g.add(b);if(set)for(const k in SET){const q=make(k,deco);q.position.set(...SET[k].slice(0,3));q.rotation.y=SET[k][3];own[k]=q;g.add(q)}}
+  else{const k={out:'window',cushion:'nook'}[slot]||slot;g=new Group;own[k]=make(k,deco);g.add(own[k])}
+  real=false;edge=1;const th=s=>{const k=(deco?.[SLOT[s]||s]||'').split('-')[0];return Object.hasOwn(TH,k)?k:''};
+  if(fin){const P=paints(k=>own[k],Object.keys(own),{look,p:structuredClone(fin.p||{})},k=>k==='walls'?th('wall')+th('floor'):th(k),th,true);for(const k in own)k==='walls'?packs(own[k]):pack(own[k]);P.ready()}else for(const k in own)k==='walls'?packs(own[k]):pack(own[k]);
+  if(own.walls){for(const i of[2,3])own.walls.userData.walls[i].visible=false;own.walls.userData.top.visible=false}
+  const L=[];g.traverse(o=>{if(o.isLight||o.isSprite)L.push(o)});L.forEach(o=>o.removeFromParent());return{g,turn:!wl&&!set&&slot!=='out',own}}
+export const scrap=kill;
 const real2=g=>g.userData.real;
 // 床と壁・壁と壁のすみに、うすいかげ
-function corners(g,W,D){const c=document.createElement('canvas');c.width=4;c.height=64;const x=c.getContext('2d'),q=x.createLinearGradient(0,0,0,64);q.addColorStop(0,'rgba(60,36,20,0)');q.addColorStop(.6,'rgba(60,36,20,.10)');q.addColorStop(1,'rgba(60,36,20,.34)');x.fillStyle=q;x.fillRect(0,0,4,64);const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;
-  const m=new MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:DoubleSide}),a=(w,h,p,r)=>{const o=new Mesh(new PlaneGeometry(w,h),m);o.position.set(...p);o.rotation.set(...r);o.renderOrder=1;g.add(o)},h=.55,H2=Math.PI/2,j=.02;
-  a(W,h,[0,.003,-D/2+h/2-j],[H2,0,0]);a(D,h,[-W/2+h/2-j,.0035,0],[H2,0,H2]);a(H,h,[-W/2+h/2-j,H/2,-D/2+.003],[0,0,-H2]);a(H,h,[-W/2+.003,H/2,-D/2+h/2-j],[H2,-H2,0])}
+function corner(){const c=document.createElement('canvas');c.width=4;c.height=64;const x=c.getContext('2d'),q=x.createLinearGradient(0,0,0,64);q.addColorStop(0,'rgba(60,36,20,0)');q.addColorStop(.6,'rgba(60,36,20,.10)');q.addColorStop(1,'rgba(60,36,20,.34)');x.fillStyle=q;x.fillRect(0,0,4,64);const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;
+  const m=new MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:DoubleSide}),h=.55,j=.02,H2=Math.PI/2;
+  // 奥の壁の向きで作り、壁の向きに回す。床のすみ1本と、左右のすみ2本
+  return(g,i,W,D)=>{const q=new Group,L=i&1?D:W,o=(i&1?W:D)/2,a=(w,p,r)=>{const e=new Mesh(new PlaneGeometry(w,h),m);e.position.set(...p);e.rotation.set(...r);e.renderOrder=1;q.add(e)};q.rotation.y=i*H2;
+    a(L,[0,.003+(i&1)*.0005,-o+h/2-j],[H2,0,0]);a(H,[-L/2+h/2-j,H/2,-o+.003],[0,0,-H2]);a(H,[L/2-h/2+j,H/2,-o+.003],[0,0,H2]);g.add(q)}}
 // 本棚の下の、あみカゴ
 function basket(g){const m=Q.basket().clone();m.map=m.map.clone();m.map.repeat.set(5,1.1);m.bumpMap=m.map;m.side=DoubleSide;const b=turn([[0,0],[.20,0,.03],[.255,.27],[.235,.27],[.185,.03],[0,.03]],m,48);put(g,b,0,.16,.03);b.scale.set(1.12,1,.60);
   const r=Q.basket();const o=new Mesh(new TorusGeometry(.248,.019,10,60),r);put(g,o,0,.43,.03,{r:[Math.PI/2,0,0]});o.scale.set(1.12,.60,1);for(const s of[-1,1])put(g,tube([[s*.285,.42,-.05],[s*.30,.50,-.02],[s*.30,.50,.07],[s*.285,.42,.10]],.014,r),0,0,0)}

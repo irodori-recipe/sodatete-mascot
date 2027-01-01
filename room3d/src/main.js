@@ -3,20 +3,21 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {Raycaster,Vector2,Vector3,Plane,Box3} from 'three';
 import {stage} from './stage.js';
 import {mate} from './meme.js';
-import {room,SIZE,wearOf,addTheme,addWear,addMate,kindOf} from './room.js';
+import {room,SIZE,SLOT,wearOf,addTheme,addWear,addMate,kindOf} from './room.js';
 export {addTheme as theme,addWear as wear,addMate as mate};
 import {foot} from './pose.js';
 import {life} from './life.js';
 import {arrange} from './arrange.js';
-import {HTML} from './html.js';
-import {NAME,WALL} from './plan.js';
+import {HTML,icon} from './html.js';
+import {catalog} from './list.js';
+import {NAME,WALL,side as face} from './plan.js';
 import {morning} from './sun.js';
 import {panel} from './panel.js';
 import {SHAPE,backs,develop} from './photo.js';
 // host = {name, mini:ホームの中に小さく入れるか, load, save, close, quiet():絵をかくのを休むか, poke():なでた時, photo(canvas):撮った写真をわたす}
 export function open(root,host){
 const NM=host.name||'めめ';
-root.innerHTML=HTML(NM);
+root.innerHTML=HTML(NM);root.classList.add('n');
 const $=q=>root.querySelector(q.replace('#','#r3-')),$$=q=>[...root.querySelectorAll(q)],cv=$('canvas'),say=$('#say'),body=root;
 const stop=new AbortController,on=(k,f,first)=>window.addEventListener(k,f,{signal:stop.signal,capture:!!first});let dead=false;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,Z=SIZE.home;
@@ -25,26 +26,28 @@ try{S=stage(cv)}catch(e){console.warn(e);$('#msg').textContent='この端末で�
 const M=mate(host.mate,{line:1,kind:kindOf(host.mate)}),rm=room(true,['home'],host.deco,()=>wake?.(),host.fin?structuredClone(host.fin):null),FT=foot(),c=new OrbitControls(S.c,cv),st={time:(h=>h<5||h>=19?'night':h<10?'morn':h<16?'day':'eve')(new Date().getHours()),cam:'all'};
 M.line.forEach(l=>{l.visible=false});const WR=wearOf(M);WR.dress(host.wear||[]);
 S.s.add(M.g,rm.g,FT);
-Object.assign(c,{enablePan:false,enableDamping:true,minDistance:3,maxDistance:60,minPolarAngle:.5,maxPolarAngle:1.52,minAzimuthAngle:-.05,maxAzimuthAngle:Math.PI/2+.05,rotateSpeed:.7});
-const opt={size:Z,night:0,auto:!calm,say(text,act,ph){say.textContent=NM+'：'+text;$$('[data-act]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act===act));if(ph==='do'&&st.cam==='near'&&!held&&!gaze)go=goal(side(act))}};
-let zm=0;const cam=v=>{st.cam=v;zm=v==='near'?1:0};
-let small=!!host.mini,turned=false,sv=0,W=0,H=0,till=0,last=0,fr=0,go=null,held=false,sun=0;
-opt.pj=()=>WR.on.includes('std:outfit-roomwear');const ar=arrange(rm,Z,host),L=life(M,rm,FT,opt,ar),kept=ar.settle(()=>{L.survey();return L.lost().length}),lamp=rm.it.lamp.userData.light,dawn=morning(rm);
+Object.assign(c,{enablePan:false,enableDamping:true,dampingFactor:.12,minDistance:2.4,maxDistance:60,minPolarAngle:.35,maxPolarAngle:1.53,rotateSpeed:.85});
+// pan＝2本指で、見る場所を自分で決めている間。めめを追いかけるのをやめる
+let pan=false,seenAz=9;const wrap=(a,b)=>{const d=(b-a)%(2*Math.PI);return d>Math.PI?d-2*Math.PI:d<-Math.PI?d+2*Math.PI:d},swing=(a,b,k)=>a+wrap(a,b)*k;
+const opt={size:Z,night:0,auto:!calm,say(text,act,ph){say.textContent=NM+'：'+text;$$('[data-act]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act===act));if(ph==='do'&&st.cam==='near'&&!held&&!gaze&&!pan)go=goal(side(act))}};
+let zm=0;const cam=v=>{st.cam=v;zm=v==='near'?1:0;pan=false};
+let fw=0,small=!!host.mini,turned=false,sv=0,W=0,H=0,till=0,last=0,fr=0,go=null,held=false,sun=0;
+opt.pj=()=>WR.on.includes('std:outfit-roomwear');const ar=arrange(rm,Z,host),L=life(M,rm,FT,opt,ar),kept=ar.settle(()=>{L.survey();return L.lost().length}),dawn=morning(rm);let lamp=rm.it.lamp.userData.light;
 const wake=()=>{till=performance.now()+3000},mix=(a,b,k)=>a+(b-a)*k;
 // 影は、動いた分だけ作り直す。ランプの影は重いので、めめが落ち着いた時だけ
 S.r.shadowMap.autoUpdate=false;S.k.shadow.autoUpdate=lamp.shadow.autoUpdate=false;
 const shade=(day,lit)=>{if(day)S.k.shadow.needsUpdate=true;if(lit)lamp.shadow.needsUpdate=dawn.light.shadow.needsUpdate=true;S.r.shadowMap.needsUpdate=true};
 // 家具の向きが変わったら、見る向きもいっしょに変える
 const A0={sofa:.12,tea:0,desk:-Math.PI/2,nook:.65,flowers:0,trophy:Math.PI,stars:Math.PI-.55,shelf:Math.PI*1.5,sun:Math.PI,sleep:0,fridge:Math.PI,kitchen:Math.PI,tv:Math.PI*1.5,washer:Math.PI};
-const side=a=>{const b=L.A[a].az;if(!(a in A0)||!L.spot)return b;let d=(L.spot.r-A0[a])%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return Math.max(.05,Math.min(1.52,b+(a==='tea'?0:d)))};
+const side=a=>{const b=L.A[a].az;if(!(a in A0)||!L.spot)return b;return b+(a==='tea'?0:wrap(A0[a],L.spot.r))};
 // 写真では、指で動かした位置を覚えて、めめが動いてもその構図のままついていく（離したあとの余韻も入れる）
 const off=new Vector3;let photo=false,loose=0;const free=()=>photo&&st.cam==='near'&&!go&&(held||performance.now()<loose);
-const goal=az=>{
-  if(zm<=0)return{t:[0,1.05,0],az:Math.PI/4,el:.47,d:far()};
+const goal=(az,stay)=>{
+  if(zm<=0)return{t:[0,1.05,0],az:stay?c.getAzimuthalAngle():Math.PI/4,el:.47,d:far()};
   return{follow:true,t:look(),az:az??c.getAzimuthalAngle(),el:mix(.47,.27,Math.min(1,zm)),d:dist(zm)};
 };
 // 寄りぐあい zm：0＝お部屋の全体、1＝めめの近く、それより上＝もっと近く。寄るほど、まんなかがお部屋からめめへうつる
-const far=()=>{const a=S.c.aspect,k=.2126,w=(Z.W+Z.D)/9.6;return photo?Math.max(4.15*w/(k*a),3.75/k):Math.max(3.75*w/(k*a),(3+(w-1)*3.6)/k)},close1=()=>Math.max(1.55/(.2126*S.c.aspect),1.6/.2126),dist=z=>far()*(close1()/far())**z;
+const far=()=>{const a=S.c.aspect,k=.2126,w=(Z.W+Z.D)/9.6;return photo?Math.max(4.15*w/(k*a),3.75/k):Math.max((small?3.75:3.95)*w/(k*a),(3+(w-1)*3.6)/k)},close1=()=>Math.max(1.55/(.2126*S.c.aspect),1.6/.2126),dist=z=>far()*(close1()/far())**z;
 const look=()=>{const p=eye(),e=Math.min(1,zm*1.25);return[p[0]*e,mix(1.05,p[1]+Math.max(0,zm-1)*.22,e),p[2]*e]};
 const eye=()=>{if(L.lying){const q=L.at('bed',0,.80,-.12);return[q.x+off.x,q.y+off.y,q.z+off.z]}return stood()},stood=()=>[M.g.position.x+off.x,.72+Math.min(.45,Math.max(0,M.g.position.y))*.8+off.y,M.g.position.z+off.z];
 const apply=g=>{
@@ -58,20 +61,36 @@ const light=()=>{
   body.classList.remove('morn','eve','night');if(st.time!=='day')body.classList.add(st.time);
   L.bake();shade(true,true);wake();if(photo)paper();
 };
-const marks=()=>{$$('[data-k]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]===b.dataset.v));host.zoomed?.(zm>.5)};
-// 2本指でつまむ・広げる（パソコンは、ホイール）。もようがえ・写真・眺める画面では、いままでどおりカメラだけを動かす
-const mine=()=>!edit&&!photo&&!gaze,grip=()=>{c.enableZoom=!mine()};
+const marks=()=>{$$('[data-k]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]===b.dataset.v));host.zoomed?.(zm>.5);const all=zm<=.05,b=$('#cam');if(b.dataset.v!==''+all){b.dataset.v=all;b.innerHTML=icon(all?'zin':'zout')+`<span>${all?'近く':'全体'}</span>`;b.setAttribute('aria-label',all?NM+'の近くで見る':'お部屋の全体を見る')}};
+// 大きくひらいたお部屋：2本指で、大きさと位置をいっしょに変える。指の下にある物は、指の下のまま（パソコンは、ホイールと右ボタン）
+// ホームの中の小さなお部屋では、寄るほどめめがまんなかに来る
+const free2=()=>!small&&!photo&&!gaze,mine=()=>small&&!photo&&!gaze,grip=()=>{c.enableZoom=photo||gaze},C0=new Vector3(0,1.05,0),RT=new Vector3,UP=new Vector3;
 const zoom=(z,z0,el)=>{zm=Math.max(0,Math.min(1.5,z));if(zm<.04)zm=0;st.cam=zm>.5?'near':'all';go=null;turned=true;const n=now();apply({t:look(),az:n.az,el:Math.max(.08,Math.min(1.05,el-.2*(Math.min(1,zm)-Math.min(1,z0)))),d:dist(zm)});c.update();marks();wake()};
-let pin=null;const gapOf=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)||1;
-cv.addEventListener('touchstart',e=>{if(e.touches.length!==2||!mine()){pin=null;return}e.preventDefault();pin={g:gapOf(e),z:zm,el:now().el}},{passive:false});
-cv.addEventListener('touchmove',e=>{if(!pin||e.touches.length!==2)return;e.preventDefault();held=true;zoom(pin.z+Math.log(gapOf(e)/pin.g)/Math.log(far()/close1())*1.15,pin.z,pin.el)},{passive:false});
-for(const k of['touchend','touchcancel'])cv.addEventListener(k,()=>{if(pin){pin=null;held=false;wake()}});
+const slide=(x0,y0,x1,y1,k)=>{const q=cv.getBoundingClientRect(),n=now(),d=Math.max(2.6,Math.min(far()*1.06,n.d/k)),u=2*.2126/q.height,X=q.left+q.width/2,Y=q.top+q.height/2,t=new Vector3(...n.t);
+  go=null;pan=turned=true;S.c.updateMatrixWorld();RT.setFromMatrixColumn(S.c.matrixWorld,0);UP.setFromMatrixColumn(S.c.matrixWorld,1);t.addScaledVector(RT,((x0-X)*n.d-(x1-X)*d)*u).addScaledVector(UP,((Y-y0)*n.d-(Y-y1)*d)*u);
+  // 引いていくと、だんだんお部屋のまんなかへもどる
+  if(k<1){const w=Math.max(0,Math.min(1,(d/far()-.7)/.28));t.lerp(C0,w*Math.min(1,(1-k)*8))}
+  t.set(Math.max(-Z.W/2,Math.min(Z.W/2,t.x)),Math.max(.05,Math.min(2.8,t.y)),Math.max(-Z.D/2,Math.min(Z.D/2,t.z)));apply({t:t.toArray(),az:n.az,el:n.el,d});c.update();
+  zm=Math.max(0,Math.min(1.5,Math.log(d/far())/Math.log(close1()/far())));if(zm<.04)zm=0;st.cam=zm>.5?'near':'all';marks();wake()};
+// pinned＝2本指で動かしている間。1本目の指の「回す」がいっしょに働かないように、指がぜんぶ離れるまで止めておく
+let pin=null,pinned=false;const two=e=>{const[a,b]=e.touches;return{x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,g:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1}};
+cv.addEventListener('touchstart',e=>{if(e.touches.length!==2||!mine()&&!free2()||ar.drag){pin=null;return}e.preventDefault();pinned=true;c.enableRotate=false;go=null;pin={...two(e),z:zm,el:now().el}},{passive:false});
+cv.addEventListener('touchmove',e=>{if(!pin||e.touches.length!==2||ar.drag)return;e.preventDefault();held=true;const p=two(e);if(small)return zoom(pin.z+Math.log(p.g/pin.g)/Math.log(far()/close1())*1.15,pin.z,pin.el);slide(pin.x,pin.y,p.x,p.y,p.g/pin.g);Object.assign(pin,p)},{passive:false});
+for(const k of['touchend','touchcancel'])cv.addEventListener(k,e=>{if(pin){pin=null;held=false;wake()}if(pinned&&!e.touches.length){pinned=false;c.enableRotate=true}});
 cv.addEventListener('gesturestart',e=>e.preventDefault());
-cv.addEventListener('wheel',e=>{if(!mine()||small&&!e.ctrlKey)return;e.preventDefault();const d=Math.max(-60,Math.min(60,e.deltaY*(e.deltaMode?16:1)));zoom(zm-d*(e.ctrlKey?.012:.0022),zm,now().el)},{passive:false});
+cv.addEventListener('wheel',e=>{const f=free2();if(!f&&(!mine()||!e.ctrlKey))return;e.preventDefault();const d=Math.max(-60,Math.min(60,e.deltaY*(e.deltaMode?16:1)))*(e.ctrlKey?.012:.0022);f?slide(e.clientX,e.clientY,e.clientX,e.clientY,Math.exp(-d*1.1)):zoom(zm-d,zm,now().el)},{passive:false});
+let rb=null;cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&free2()&&(e.button===2||e.button===1)){e.preventDefault();rb={x:e.clientX,y:e.clientY,id:e.pointerId}}});
+on('pointermove',e=>{if(rb&&e.pointerId===rb.id){slide(rb.x,rb.y,e.clientX,e.clientY,1);rb.x=e.clientX;rb.y=e.clientY}});for(const k of['pointerup','pointercancel'])on(k,e=>{if(rb?.id===e.pointerId)rb=null});
+// 手前に来た壁をしまう。壁にかけた家具もいっしょに。低い所から見上げた時だけ、天井を出す
+const hs=[1,1,0,0],shut=[false,false,true,true],cutaway=dt=>{const p=S.c.position,o=[-p.z-Z.D/2,-p.x-Z.W/2,p.z-Z.D/2,p.x-Z.W/2],W4=rm.walls;let run=false;
+  for(let i=0;i<4;i++){if(o[i]>.12)shut[i]=true;else if(o[i]<-.02)shut[i]=false;const t=shut[i]?0:1;if(hs[i]!==t){hs[i]=calm||!fr?t:Math.max(0,Math.min(1,hs[i]+Math.sign(t-hs[i])*dt*5));run=true}const e=hs[i]*hs[i]*(3-2*hs[i]);W4[i].visible=e>.01;W4[i].scale.y=Math.max(.01,e)}
+  S.fill(hs[3],hs[2]);rm.top.visible=p.y<2.86;for(const k in WALL){const g=rm.it[k],v=hs[face(g.rotation.y)]<.55;if(g.userData.off!==v){g.userData.off=v;g.traverse(m=>{if(m.isMesh||m.isPoints||m.isSprite)m.layers.set(v?1:0)})}}
+  if(run)till=Math.max(till,performance.now()+200)};
+ar.cut=i=>shut[i];
 const fit=()=>{
   const w=cv.clientWidth,h=cv.clientHeight;
   if(!w||!h)return false;
-  if(w!==W||h!==H){W=w;H=h;S.r.setPixelRatio(Math.min(devicePixelRatio||1,2));S.r.setSize(w,h,false);S.c.aspect=w/h;S.c.updateProjectionMatrix();if(!fr||!turned){apply(gaze?shot(0):goal());go=null}if(photo)paper();wake()}
+  if(w!==W||h!==H){W=w;H=h;S.r.setPixelRatio(Math.min(devicePixelRatio||1,2));S.r.setSize(w,h,false);S.c.aspect=w/h;S.c.updateProjectionMatrix();const f=far();if(!fr||!turned){apply(gaze?shot(0):goal(undefined,zm<=0&&!!fr&&!small));go=null}else if(fw&&!small&&!photo&&!gaze){const n=now();apply({...n,d:n.d*f/fw});if(go)go.d*=f/fw}fw=f;if(photo)paper();wake()}
   return true;
 };
 let sway=0;
@@ -79,7 +98,7 @@ function tick(t){
   if(dead)return;
   requestAnimationFrame(tick);
   if(document.hidden||S.r.getContext().isContextLost()||fr&&host.quiet?.())return;
-  if(t-last<(go||t<till?14:31))return;
+  if(t-last<(go||held||pin||t<till?14:31))return;
   const dt=Math.min(.06,(t-last)/1000);
   last=t;
   if(!fit())return;
@@ -92,14 +111,15 @@ function tick(t){
   if(e.bake&&(opt.night||opt.morn)){const w=e.bake==='with';M.body.castShadow=w;shade(true,true);baked=true}
   if(gaze)direct(dt,t);
   if(go){
-    const k=calm?1:1-Math.exp(-dt*5),n=now();
+    const k=calm?1:1-Math.exp(-dt*7),n=now();
     if(go.follow)go.t=look();
-    const q={t:n.t.map((v,i)=>mix(v,go.t[i],k)),az:mix(n.az,go.az,k),el:mix(n.el,go.el,k),d:mix(n.d,go.d,k)};
-    apply(q);if(Math.abs(n.d-go.d)<.02&&Math.abs(n.az-go.az)<.004)go=null;
+    const q={t:n.t.map((v,i)=>mix(v,go.t[i],k)),az:swing(n.az,go.az,k),el:mix(n.el,go.el,k),d:mix(n.d,go.d,k)};
+    apply(q);if(Math.abs(n.d-go.d)<.02&&Math.abs(wrap(n.az,go.az))<.004)go=null;
     till=t+300;
-  }else if(zm>0&&!gaze&&!free()){const k=1-Math.exp(-dt*5),p=look(),d=p.map((v,i)=>(v-c.target.getComponent(i))*k);const v=new Vector3(...d);c.target.add(v);S.c.position.add(v)}
+  }else if(zm>0&&!gaze&&!pan&&!free()){const k=1-Math.exp(-dt*5),p=look(),d=p.map((v,i)=>(v-c.target.getComponent(i))*k);const v=new Vector3(...d);c.target.add(v);S.c.position.add(v)}
   if(photo){c.target.clamp(LO,HI)}
-  c.update();
+  c.update();cutaway(dt);{const a=c.getAzimuthalAngle();if(!held&&!go&&!gaze&&Math.abs(wrap(a,seenAz))<.002&&Math.abs(wrap(a,L.cam))>.05)L.look(a);seenAz=a}
+book?.step(dt);
   S.r.render(S.s,S.c);
   if(baked){M.body.castShadow=true;shade(true,false);baked=false}
   if(!fr++){$('#msg').hidden=true;root.dataset.ready='1'}
@@ -114,7 +134,7 @@ function tap(x,y){
   if(L.lying){const v=L.at('bed',0,.85,-.1);mb.min.copy(v).addScalar(-.42);mb.max.copy(v).addScalar(.42)}else{mb.min.set(p.x-.36,p.y,p.z-.36);mb.max.set(p.x+.36,p.y+1.3,p.z+.36)}
   let best=q(mb),who='meme';
   const h=ar.pick(mouse.x,mouse.y,S.c);if(h&&h.k!=='rug'&&h.d<best){best=h.d;who=h.k}
-  if(who==='meme'&&best<1e9){host.poke?.();return L.poke()}
+  if(who==='meme'&&best<1e9){host.poke?.();if(!small&&!photo)menu(true);return L.poke()}menu(false);
   if(photo&&who!=='sofa'&&ph.pose&&ph.pose!=='look')setPose('look');
   if(who!=='meme'){const a=L.OWN[who];if(ar.has(L.NEED[a]??who))return L.go(a);const p=ar.P[who];return L.go('rest',new Vector3(p[0]+Math.sin(p[3])*.9,0,p[2]+Math.cos(p[3])*.9))}
   if(!ray.ray.intersectPlane(floor,hit)||Math.abs(hit.x)>Z.W/2||Math.abs(hit.z)>Z.D/2)return;
@@ -126,8 +146,13 @@ on('pointerup',e=>{const d=dn;dn=null;if(d&&!d.no&&e.pointerId===d.id&&Math.hypo
 on('pointercancel',()=>{dn=null});
 c.addEventListener('start',()=>{turned=true;rest=performance.now()+9000;go=null;held=true;wake()});
 c.addEventListener('end',()=>{held=false;loose=performance.now()+700;rest=performance.now()+9000;wake()});
-$$('[data-k]').forEach(b=>{b.onclick=()=>{const k=b.dataset.k;if(k==='time')st.time=b.dataset.v;else cam(b.dataset.v);marks();if(k==='time')light();else off.set(0,0,0),turned=false,go=goal(L.phase==='do'?side(L.act):undefined)}});
+$$('[data-k]').forEach(b=>{b.onclick=()=>{const k=b.dataset.k;if(k==='time')st.time=b.dataset.v;else cam(b.dataset.v);marks();if(k==='time'){light();times(false)}else off.set(0,0,0),turned=false,go=goal(L.phase==='do'?side(L.act):undefined)}});
 $$('[data-act]').forEach(b=>{b.onclick=()=>L.go(b.dataset.act)});
+// 時間のボタンと、めめを押した時に出る「おねがい」
+const times=(v,f)=>{$('#times').hidden=!v;$('#clock').setAttribute('aria-expanded',v);if(f)$(v?'#times button':'#clock').focus({preventScroll:true})};$('#clock').onclick=()=>times($('#times').hidden);
+let meT=0;const menu=v=>{$('#me').hidden=!v;clearTimeout(meT);if(v)meT=setTimeout(()=>menu(false),6000)};$('#me').addEventListener('click',()=>menu(true));
+$('#cam').onclick=()=>{cam(zm<=.05?'near':'all');marks();off.set(0,0,0);turned=false;go=goal(L.phase==='do'?side(L.act):undefined,true)};
+cv.addEventListener('pointerdown',()=>times(false));
 const au=$('#auto');au.onclick=()=>{opt.auto=!opt.auto;au.setAttribute('aria-pressed',opt.auto)};au.setAttribute('aria-pressed',opt.auto);
 const lost=e=>e.preventDefault();cv.addEventListener('webglcontextlost',lost);
 cv.addEventListener('webglcontextrestored',()=>{S.env();S.k.shadow.map?.dispose();S.k.shadow.map=null;for(const l of[lamp,dawn.light]){l.shadow.map?.dispose();l.shadow.map=null}L.bake();shade(true,true);W=0;wake()});
@@ -139,66 +164,78 @@ const back=$('#back');
 const CUT=26; // 1つの見え方の長さ（秒）
 // 0 めめのそば → 1 お部屋の中ほど → 2 全体、をくり返す
 const shot=(dt)=>{gt+=dt;const n=Math.floor(gt/CUT)%3,s=Math.sin(gt*.11),a=S.c.aspect,k=.2126,all=(()=>{const w=(Z.W+Z.D)/9.6;return Math.max(3.75*w/(k*a),(3+(w-1)*3.6)/k)})(),p=eye();
-  if(n===0){const b=L.phase==='do'?side(L.act):Math.PI/4;return{t:p,az:Math.max(.05,Math.min(1.5,b+s*.16)),el:.22+Math.sin(gt*.07)*.04,d:Math.max(1.7/(k*a),1.75/k)}}
+  if(n===0){const b=L.phase==='do'?side(L.act):Math.PI/4;return{t:p,az:b+s*.16,el:.22+Math.sin(gt*.07)*.04,d:Math.max(1.7/(k*a),1.75/k)}}
   if(n===1)return{t:[p[0]*.55,1.0,p[2]*.55],az:Math.PI/4+s*.42,el:.34,d:all*.56};
   return{t:[0,1.05,0],az:Math.PI/4+s*.30,el:.47+Math.sin(gt*.07)*.05,d:all*1.04}};
-const direct=(dt,t)=>{if(held||t<rest||calm)return;const g=shot(dt),n=now(),k=1-Math.exp(-dt*1.1);apply({t:n.t.map((v,i)=>mix(v,g.t[i],k)),az:mix(n.az,g.az,k),el:mix(n.el,g.el,k),d:mix(n.d,g.d,k)});c.update()};
+const direct=(dt,t)=>{if(held||t<rest||calm)return;const g=shot(dt),n=now(),k=1-Math.exp(-dt*1.1);apply({t:n.t.map((v,i)=>mix(v,g.t[i],k)),az:swing(n.az,g.az,k),el:mix(n.el,g.el,k),d:mix(n.d,g.d,k)});c.update()};
 const peek=()=>{back.classList.add('on');clearTimeout(bye);bye=setTimeout(()=>back.classList.remove('on'),3500)};
 const watch=on=>{gaze=on;grip();body.classList.toggle('gaze',on);go=null;turned=false;rest=0;gt=0;
-  if(on){keepAuto=opt.auto;opt.auto=!calm;$('#hint').hidden=false;hintT=setTimeout(()=>{$('#hint').hidden=true},4000);peek();back.focus({preventScroll:true})}
+  if(on){L.look(Math.PI/4);keepAuto=opt.auto;opt.auto=!calm;$('#hint').hidden=false;hintT=setTimeout(()=>{$('#hint').hidden=true},4000);peek();back.focus({preventScroll:true})}
   else{opt.auto=keepAuto;cam('all');marks();back.classList.remove('on');clearTimeout(bye);go=goal();$('#look').focus({preventScroll:true})}wake()};
 $('#look').onclick=()=>watch(true);back.onclick=()=>watch(false);
 on('keydown',e=>{if(!gaze)return;if(e.key==='Escape'){e.preventDefault();watch(false)}else peek()});
 on('mousemove',e=>{if(gaze&&Math.abs(e.movementX)+Math.abs(e.movementY)>3)peek()});
 
 // ---- もようがえ ----
-let dye=null,edit=false,sel=null,moved=false,note=0,seen=null;
+let dye=null,book=null,edit=false,tabNow='lay',sel=null,moved=false,note=0,seen=null;
 const st0=$('.st'),pop=$('#pop'),bag=$('#bag'),tip=$('#tip'),fingers=new Set;let grab=null;
-const HELP='つかんで動かす。押すと、回す・しまう。';
-const tell=(t,keep)=>{tip.textContent=t;clearTimeout(note);if(!keep)note=setTimeout(()=>{tip.textContent=edit?HELP:tip.dataset.t},4200)};
+const HELP='つかんで動かす。押すと、えらべます。';
+// 画面の下に、少しの間だけ出るお知らせ
+const tell=(t,keep)=>{tip.textContent=t;tip.classList.add('on');clearTimeout(note);note=setTimeout(()=>tip.classList.remove('on'),keep?9000:4200)};
 const JP={sofa:'ソファ',tea:'お茶のテーブル',desk:'配信デスク',nook:'絵本コーナー',flowers:'お花の木箱',trophy:'トロフィー棚',stars:'星のモビール',shelf:'本棚',sun:'窓',sleep:'ベッド',fridge:'冷蔵庫',kitchen:'キッチン',tv:'テレビ',washer:'洗濯機'};
 const draw=()=>{
-  $('#undo').disabled=!ar.canUndo;$('#redo').disabled=!ar.canRedo;$('#reset').disabled=false;
+  $('#undo').disabled=!ar.canUndo;$('#redo').disabled=!ar.canRedo;
   bag.replaceChildren();const o=ar.out,l=document.createElement('span');l.textContent=o.length?'しまった家具':'しまった家具はありません';bag.append(l);
-  for(const k of o){const b=document.createElement('button');b.textContent=NAME[k]+'を出す';b.dataset.fetch=k;b.onclick=()=>{if(ar.fetch(k)){after();choose(k);tell(NAME[k]+'を出しました')}else tell('置ける場所がありません。ほかの家具を動かしてみてください。')};bag.append(b)}
+  for(const k of o){const b=document.createElement('button');b.textContent=NAME[k]+'を出す';b.dataset.fetch=k;b.onclick=()=>{if(ar.fetch(k)){after();choose(k);see(k);tell(NAME[k]+'を出しました')}else tell('置ける場所がありません。ほかの家具を動かしてみてください。')};bag.append(b)}
   $$('[data-act]').forEach(b=>{const n=L.NEED[b.dataset.act];b.hidden=!!n&&!ar.has(n)});
 };
 // 配置が変わったあと：道と影を作り直して、めめが行けない所があれば知らせる
 const after=()=>{L.survey();L.dodge();L.bake();shade(true,true);wake();draw();if(ar.has('desk')&&opt.night)rm.night(opt.night);marks()};
 const blocked=()=>{const l=L.lost();return l.length?NM+'が行けない所：'+l.map(k=>JP[k]).join('、'):''};
-const choose=k=>{dye?.close();sel=k;opt.watch=k?rm.it[k].position:null;pop.hidden=!k;bag.hidden=!!k;if(k){$('#name').textContent=NAME[k];$('#turn').hidden=!!WALL[k];$('#dye').hidden=!rm.paint?.has(k);ar.show(k,ar.P[k],true)}else ar.show(null);wake()};
-const mode=on=>{
-  edit=on;grip();body.classList.toggle('edit',on);grab=null;if(on){$('#msg').hidden=true;opt.hold=opt.auto;opt.auto=false;L.go('rest');cam('all');marks();turned=false;go=goal();tell(HELP,true);say.textContent=NM+'：模様がえを見ています'}
-  else{const t=seen;choose(null);opt.auto=opt.hold;tip.textContent=tip.dataset.t;clearTimeout(note);after();const a=t&&ar.has(t)&&L.OWN[t];
+const choose=k=>{sel=k;opt.watch=k?rm.it[k].position:null;pop.hidden=!k;bag.hidden=!!k;if(k){$('#name').textContent=NAME[k];$('#turn').hidden=!!WALL[k];$('#dye').hidden=!rm.paint?.has(k);ar.show(k,ar.P[k],true);if(edit&&tabNow==='list')book.open(SLOT[k]||k)}else ar.show(null);if(edit&&tabNow==='dye')dye.open(k&&rm.paint.has(k)?k:'walls');wake()};
+// 壁の家具が見える向きへ、カメラを回す
+const see=k=>{if(!WALL[k]||!ar.has(k))return;const a=[0,Math.PI/2,Math.PI,-Math.PI/2][face(ar.P[k][3])],n=now(),d=wrap(a,n.az);if(Math.abs(d)>1.05)go={...n,az:a+Math.sign(d)*.8}};
+// 下の箱の中身：レイアウト・家具の一覧・色と素材
+const tab=t=>{tabNow=t;if(t!=='lay')tip.classList.remove('on');root.dataset.tab=edit?t:'';$$('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));if(edit&&t==='list')book.open(sel?SLOT[sel]||sel:undefined);else book?.close();if(edit&&t==='dye')dye.open(sel&&rm.paint.has(sel)?sel:'walls');else dye?.close();wake()};
+const mode=(on,t='lay')=>{
+  edit=on;grip();menu(false);times(false);body.classList.toggle('edit',on);grab=null;if(on){$('#msg').hidden=true;opt.hold=opt.auto;opt.auto=false;L.go('rest');cam('all');marks();turned=false;go=goal(undefined,true);tab(t);if(t==='lay')tell(HELP);say.textContent=NM+'：模様がえを見ています'}
+  else{const t=seen;tab('lay');choose(null);opt.auto=opt.hold;tip.classList.remove('on');after();const a=t&&ar.has(t)&&L.OWN[t];
     if(!(a&&L.go(a)))say.textContent=NM+'：'+L.A.rest.say();const m=blocked();if(m)tell(m)}
-  seen=null;draw();wake()};
+  seen=null;draw();wake();(on?$(`[data-tab=${t}]`):$('#edit')).focus({preventScroll:true})};
+$$('[data-tab]').forEach(b=>{b.onclick=()=>tab(b.dataset.tab)});
+// 家具・壁・床を、ひらいたまま入れかえる
+const remake=(deco,look)=>{if(!edit)L.go('rest');dawn.out();const ch=rm.swap(deco,look);dawn.into();if(!ch.length){dawn.on(!!opt.morn);return}lamp=rm.it.lamp.userData.light;lamp.shadow.autoUpdate=false;L.grip();ar.renew(ch);rm.night(opt.morn?-1:opt.night);dawn.on(!!opt.morn);after();if(sel)ar.show(sel,ar.P[sel],true)};
 const xy=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2]};
 // 家具の上から始めた指は家具を動かす。何もない所なら、お部屋を回す。2本指は大きさ
-st0.addEventListener('pointerdown',e=>{if(!edit||e.target!==cv)return;fingers.add(e.pointerId);if(fingers.size>1){if(!ar.drag)grab=null;return}
-  if(e.button)return;const h=ar.pick(...xy(e),S.c);grab=h?{h,x:e.clientX,y:e.clientY,id:e.pointerId}:{x:e.clientX,y:e.clientY,id:e.pointerId};if(h)c.enableRotate=false},true);
+st0.addEventListener('pointerdown',e=>{if(!edit||e.target!==cv||e.button)return;fingers.add(e.pointerId);if(fingers.size>1){if(!ar.drag)grab=null;return}
+  const h=ar.pick(...xy(e),S.c);grab=h?{h,x:e.clientX,y:e.clientY,id:e.pointerId}:{x:e.clientX,y:e.clientY,id:e.pointerId};if(h)c.enableRotate=false},true);
 on('pointermove',e=>{if(!grab||e.pointerId!==grab.id)return;const d=Math.hypot(e.clientX-grab.x,e.clientY-grab.y);
   if(grab.h&&!ar.drag&&d>7){c.enabled=false;go=null;ar.grab(grab.h);sel=grab.h.k;opt.watch=rm.it[sel].position}
   if(ar.drag){ar.move(...xy(e),S.c);moved=true;wake();cv.style.cursor='grabbing'}else if(d>7)grab.far=true});
-const up=(e,cancel)=>{fingers.delete(e.pointerId);if(!edit){if(!fingers.size){c.enabled=c.enableRotate=true}return}
+const up=(e,cancel)=>{fingers.delete(e.pointerId);if(!edit){if(!fingers.size){c.enabled=true;c.enableRotate=!pinned}return}
   if(ar.drag&&grab&&e.pointerId===grab.id){const r=ar.drop(cancel);seen=r.moved?r.k:seen;after();choose(r.k);const m=blocked();
-    if(cancel)tell('もとの場所にもどしました');else if(r.full)tell('そこには置けないので、もとの場所にもどしました。');else if(m)tell(m);else if(r.slid)tell('ほかの家具と重ならない所に置きました。');else tell(HELP,true);if(!ar.saved)tell('この端末には保存できませんでした。');grab=null}
+    if(cancel)tell('もとの場所にもどしました');else if(r.full)tell('そこには置けないので、もとの場所にもどしました。');else if(m)tell(m);else if(r.slid)tell('ほかの家具と重ならない所に置きました。');if(!ar.saved)tell('この端末には保存できませんでした。');grab=null}
   else if(grab&&e.pointerId===grab.id){if(!grab.far&&!cancel)choose(grab.h?grab.h.k===sel?null:grab.h.k:null);grab=null}
-  if(!fingers.size){c.enabled=c.enableRotate=true;cv.style.cursor=''}};
+  if(!fingers.size){c.enabled=true;c.enableRotate=!pinned;cv.style.cursor=''}};
 on('pointerup',e=>up(e,false));on('pointercancel',e=>up(e,true));
-$('#edit').onclick=()=>mode(true);$('#done').onclick=()=>mode(false);
-const turnIt=()=>{if(!sel||WALL[sel])return;if(ar.spin(sel)){seen=sel;after();const m=blocked();tell(m||HELP,!m)}else tell('ここだと回せません。広い所へ動かしてください。')};
+$('#edit').onclick=()=>mode(true);$('#swap').onclick=()=>tab('list');$('#dye').onclick=()=>tab('dye');$('#done').onclick=()=>mode(false);
+const turnIt=()=>{if(!sel||WALL[sel])return;if(ar.spin(sel)){seen=sel;after();const m=blocked();if(m)tell(m)}else tell('ここだと回せません。広い所へ動かしてください。')};
 const stowIt=()=>{if(!sel)return;const k=sel;ar.stow(k);choose(null);after();tell(NAME[k]+'をしまいました')};
-$('#turn').onclick=turnIt;$('#stow').onclick=stowIt;$('#shut').onclick=()=>choose(null);
+$('#turn').onclick=turnIt;$('#stow').onclick=stowIt;
 const hist=f=>{if(!f())return;const k=sel;choose(null);after();if(k&&ar.has(k))choose(k)};
 $('#undo').onclick=()=>hist(ar.undo);$('#redo').onclick=()=>hist(ar.redo);$('#reset').onclick=()=>{hist(ar.reset);tell('はじめの配置にしました。「もどす」で戻せます。')};$('#life').onclick=()=>{hist(ar.life);tell('家電を置いて、本棚などをしまいました。')};
 // パソコンのキー
 on('keydown',e=>{if(!edit)return;const k=e.key,z=(e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z';
-  if(z){e.preventDefault();return hist(e.shiftKey?ar.redo:ar.undo)}if(k==='Escape'){e.preventDefault();if(dye?.on)return dye.close(true);return sel?choose(null):mode(false)}if(!sel||e.target.closest?.('button'))return;
-  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[k];if(d){e.preventDefault();if(ar.nudge(sel,...d)){seen=sel;after()}}else if(k==='r')turnIt();else if(k==='Delete')stowIt()});
+  if(z){e.preventDefault();return hist(e.shiftKey?ar.redo:ar.undo)}if(k==='Escape'){if(host.quiet?.())return;e.preventDefault();return sel?choose(null):mode(false)}if(!sel||e.target.closest?.('button'))return;
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[k];if(d){e.preventDefault();if(!WALL[sel])for(let q=((Math.round((now().az-Math.PI/4)/(Math.PI/2))%4)+4)%4;q--;)[d[0],d[1]]=[-d[1],d[0]];if(ar.nudge(sel,...d)){seen=sel;after()}}else if(k==='r')turnIt();else if(k==='Delete')stowIt()});
 draw();
 // ---- 色と素材（host.fin をわたされた時だけ） ----
-dye=rm.paint&&panel(root,rm.paint,{name:k=>k==='walls'?'壁と床':NAME[k],save:()=>host.paint(rm.paint.fin),redo:v=>{host.paint({...rm.paint.fin,look:v});host.redo()},done(){rm.night(opt.morn?-1:opt.night);shade(true,true);wake()},quick:wake,shut(){choose(null)}});
-if(dye){$('#wf').hidden=false;$('#wf').onclick=()=>{choose(null);dye.open('walls')};$('#dye').onclick=()=>sel&&dye.open(sel)}
+dye=rm.paint&&panel(root,rm.paint,{name:k=>k==='walls'?'お部屋':NAME[k],save:()=>host.paint(rm.paint.fin),redo:v=>{remake(rm.deco,v);host.paint(rm.paint.fin)},done(){rm.night(opt.morn?-1:opt.night);shade(true,true);wake()},quick:wake,aim(r){if(r==='ceil'){cam('all');marks();go={t:[0,1.35,0],az:now().az,el:.05,d:far()}}else if(now().el<.1)go=goal(undefined,true)}});
+if(!dye)$('[data-tab=dye]').hidden=true;
+// ---- 家具の一覧（host.list をわたされた時だけ） ----
+if(host.list){book=catalog(root,S,cv,{list:host.list,calm,fin:()=>rm.paint?.fin,look:k=>{const n=k==='out'?'window':k;if(WALL[n])see(n)},
+  async pick(slot,id){const d=await host.list.put(slot,id);if(dead)return;remake(d);const k=slot==='out'?'window':slot==='cushion'?'nook':slot==='snack'?'table':slot;if(rm.it[k]){if(!ar.has(k)&&ar.fetch(k))after();if(ar.has(k)){choose(k);see(k)}}else choose(null);book.redraw();if(!ar.saved)tell('この端末には保存できませんでした。')}})}
+else{$('#pick').hidden=$('#swap').hidden=$('[data-tab=list]').hidden=true}
 
 // ---- 写真：いま見えているまま撮る。絵をかく所を写真の形にしておくので、ずれない ----
 const LO=new Vector3(-4,0,-3.4),HI=new Vector3(4,3,3.4),ph={shape:'sq',pose:'',bg:'room',name:false};let wasAuto=true,shooting=false;
@@ -207,7 +244,7 @@ const paper=()=>{const[b,ink]=backs(ph.bg,st.time);cv.style.background=b?`linear
   const e=$('#cap'),h=Math.min(cv.clientWidth,cv.clientHeight),r=cv.parentNode;e.hidden=!ph.name;if(ph.name){const w=words();e.children[0].textContent=w[0];e.children[1].textContent=w[1];e.style.cssText=`left:${cv.offsetLeft+h*.045}px;bottom:${r.clientHeight-cv.offsetTop-cv.clientHeight+h*.04}px;font-size:${h*.045}px;color:${ink[0]};text-shadow:0 0 .35em ${ink[1]},0 0 .12em ${ink[1]}`}};
 const pmarks=()=>{$$('[data-p]').forEach(b=>b.setAttribute('aria-pressed',ph[b.dataset.p]===b.dataset.v));$('#name1').setAttribute('aria-pressed',ph.name)};
 const setPose=v=>{ph.pose=opt.pose=v;opt.auto=wasAuto&&!v;if(v&&v!=='look'&&L.act!=='rest'&&!(L.act==='sofa'&&L.phase==='do'))L.go('rest');pmarks();wake()};
-const camera=on=>{if(edit)return;photo=on;off.set(0,0,0);body.classList.toggle('photo',on);c.enablePan=on;c.minDistance=on?2.6:3;turned=false;go=null;cam('all');grip();
+const camera=on=>{if(edit)return;photo=on;off.set(0,0,0);body.classList.toggle('photo',on);c.enablePan=on;c.minDistance=on?2.6:2.4;turned=false;go=null;cam('all');grip();
   if(on){wasAuto=opt.auto;Object.assign(ph,{pose:'',bg:'room',name:false});cv.style.setProperty('--ra',SHAPE[ph.shape][0]/SHAPE[ph.shape][1]);$('#pt').textContent=matchMedia('(pointer:coarse)').matches?'指1本で回す、2本で大きさと位置':'ドラッグで回す、ホイールで大きさ、右ボタンで位置';pmarks()}
   else{opt.pose='';opt.auto=wasAuto;opt.eye=null;cv.style.background='';$('#cap').hidden=true}
   marks();W=0;wake();(on?$('#shot'):$('#photo')).focus({preventScroll:true})};
@@ -221,13 +258,13 @@ $('#shot').onclick=async()=>{if(shooting||!fr||S.r.getContext().isContextLost())
     if(!dead)await host.photo?.(pic)}catch(e){console.warn(e);$('#pt').textContent='うまく撮れませんでした。もう一度ためしてください。'}finally{shooting=false}};
 on('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||host.quiet?.())return;if(photo){e.preventDefault();return camera(false)}if(!small&&!edit&&!gaze)host.close()},true); // 投稿の画面が閉じるより先に見る（いっしょに閉じてしまわないように）
 $('#home').onclick=()=>host.close();
-say.textContent=NM+'：'+L.A.rest.say();marks();light();if(kept.length)tell('新しい家具「'+kept.join('・')+'」がふえました。置く所が足りないので「しまった家具」に入れてあります。「家具を動かす」から出せます。',true);else if(ar.news.length)tell('冷蔵庫・キッチン・テレビ・洗濯機が使えるようになりました。「家具を動かす」の「くらしの配置」で、まとめて置けます。',true);
+say.textContent=NM+'：'+L.A.rest.say();marks();light();if(kept.length)tell('新しい家具「'+kept.join('・')+'」がふえました。置く所が足りないので「しまった家具」に入れてあります。「レイアウト」から出せます。',true);else if(host.hint)tell(host.hint,true);if(ar.news.length)tell('冷蔵庫・キッチン・テレビ・洗濯機が使えるようになりました。「レイアウト」の「くらしの配置」で、まとめて置けます。',true);
 requestAnimationFrame(tick);
 // 閉じる時は、絵をかく道具をぜんぶ返す（ほかの配信アプリのじゃまをしないように）
-const close=()=>{if(dead)return;dead=true;stop.abort();clearTimeout(note);clearTimeout(bye);clearTimeout(hintT);c.dispose();cv.removeEventListener('webglcontextlost',lost);S.s.traverse(o=>{o.geometry?.dispose();o.shadow?.dispose?.()});S.s.environment?.dispose();S.r.dispose();S.r.forceContextLoss();root.replaceChildren();root.className='';delete root.dataset.ready};
+const close=()=>{if(dead)return;dead=true;stop.abort();book?.end();clearTimeout(meT);clearTimeout(note);clearTimeout(bye);clearTimeout(hintT);c.dispose();cv.removeEventListener('webglcontextlost',lost);S.s.traverse(o=>{o.geometry?.dispose();o.shadow?.dispose?.()});S.s.environment?.dispose();S.r.dispose();S.r.forceContextLoss();root.replaceChildren();root.className='';delete root.dataset.ready};
 // 小さく（ホームの中）と、画面いっぱいの切りかえ。同じお部屋を使いつづける
-const mini=on=>{small=on;if(edit)mode(false);if(gaze)watch(false);if(photo)camera(false);body.classList.toggle('r3s',on);cam('all');grip();marks();turned=false;W=0;wake()};
+const mini=on=>{small=on;if(edit)mode(false);if(gaze)watch(false);if(photo)camera(false);menu(false);times(false);tip.classList.remove('on');body.classList.toggle('r3s',on);cam('all');grip();marks();turned=false;W=0;wake()};
 mini(small);
-$('#pick').hidden=!host.pick;$('#pick').onclick=()=>host.pick();
-return{ok:true,mini,close,talk(s){L.talk(s);wake()},dress(l){WR.dress(l);wake();shade(true,true)},get wear(){return WR.on},near(on=zm<=.5){cam(on?'near':'all');turned=false;off.set(0,0,0);go=goal(L.phase==='do'?side(L.act):undefined);marks();wake();return on},get zoom(){return zm},L,ar,rm,cam:now,at(k){const v=L.bx[k].getCenter(new Vector3).project(S.c),r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},me(){const v=new Vector3(...eye());v.project(S.c);const r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},get edit(){return edit},get gaze(){return gaze},get photo(){return photo}}
+$('#pick').onclick=()=>mode(true,'list');
+return{ok:true,mini,close,list(){if(!small&&book&&!edit)mode(true,'list')},redeco(d){remake(d);book?.redraw()},get tab(){return edit?tabNow:''},get pan(){return pan},shut,talk(s){L.talk(s);wake()},dress(l){WR.dress(l);wake();shade(true,true)},get wear(){return WR.on},near(on=zm<=.5){cam(on?'near':'all');turned=false;off.set(0,0,0);go=goal(L.phase==='do'?side(L.act):undefined);marks();wake();return on},get zoom(){return zm},get book(){return book},L,ar,rm,cam:now,at(k){const v=L.bx[k].getCenter(new Vector3).project(S.c),r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},me(){const v=new Vector3(...eye());v.project(S.c);const r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},get edit(){return edit},get gaze(){return gaze},get photo(){return photo}}
 }
