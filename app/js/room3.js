@@ -31,7 +31,7 @@ if(typeof A!=='undefined')(()=>{
         quiet:()=>!!$('.ov')||!room3Full&&!$('#studio').hidden,
         // 撮った写真は、いつもの「画像を保存・ポスト」の画面へわたす
         photo:c=>postSheet({title:'写真が撮れたよ',name:`${n}のお部屋_${dayKey()}`,text:()=>[`${pSafe(n)}のお部屋で、写真を撮りました📷`,'#そだマス'+(S.ptag&&S.ptag!=='#そだマス'?' '+S.ptag:'')].join('\n\n'),make:async()=>[c]}),
-        poke(){if(room3Full||!mine())return;speak(fill(pick(L_().tap)));window.voSay?.(say)}});
+        poke(){window.jwPet?.();if(room3Full||!mine())return;speak(fill(pick(L_().tap)));window.voSay?.(say)}});
       if(!live3.ok)throw new PackError('この端末では、3Dを表示できませんでした');live3.name=n;live3.mate=who;live3.mv=ver;live3.deco=look;window.room3Now=live3;if(!room3Full)$('#r3slot')?room3Place():room3Park()}
     catch(e){drop();box().innerHTML='';broken=true;full(false);if(tab==='home')render(1);oops(e,'3Dのお部屋をひらけませんでした')}finally{busy=false}}
   // 大きくひらいたお部屋から、家具をえらぶ。閉じたら、新しい家具でひらき直す
