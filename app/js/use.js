@@ -1,4 +1,4 @@
-// 使い方の切りかえ（ライバー／くらし／のんびり）。記録は1つのままで、ホームとツールに出す物と、ことばを変える。jewel.js の合図（JEWEL_TEST）の間は、ためす端末だけに出す
+// 使い方の切りかえ（ライバー／くらし／のんびり）。記録は1つのままで、ホームとツールに出す物と、ことばを変える
 // [番号, アイコン, 名前, 説明]
 const USE=[['live','mic','ライバー','配信する人に。配信の準備から、ふりかえりまで'],['life','cal','くらし','予定や日記、作業の時間を、相棒といっしょに'],['easy','heart','のんびり','相棒と遊んで、お部屋をかざって、ゆっくりと']];
 // 配信をしない人には合わない、相棒のせりふ。のこりのせりふは、そのまま使う
@@ -11,7 +11,6 @@ const usePlans=(s,now=new Date())=>[...s.reminders.map(x=>({...x,go:'dues'})),..
 const USE_TOOLS={life:[['毎日のこと',['cal','dues','reflect','habits','focus','timers','subs','packs','news']],['たのしむ',['oshi','bgm','studio','wheels','cnts','topics']]],easy:[['毎日のこと',['cal','dues','reflect','timers']],['たのしむ',['oshi','bgm','studio']]]};
 function useSplit(T,u){const all=T.flatMap(g=>g[1]),pick_=USE_TOOLS[u].map(([h,L])=>[h,L.map(k=>all.find(t=>t[0]===k)).filter(Boolean)]),on=new Set(USE_TOOLS[u].flatMap(g=>g[1]));return{main:pick_,rest:T.map(([h,L])=>[h,L.filter(t=>!on.has(t[0]))]).filter(g=>g[1].length)}}
 if(typeof window!=='undefined'&&typeof A!=='undefined')(()=>{
-  if(!jwOn())return;
   const life=window.useLife=()=>S.use!=='live';let more=false;
   const memo={};window.useL=()=>life()?memo[pers()]??=useLines(LINES[pers()],pers()):null;
   window.useName=t=>life()&&t[0]==='reflect'?'日記':t[2];

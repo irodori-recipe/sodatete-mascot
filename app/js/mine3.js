@@ -1,19 +1,19 @@
-// オリジナル相棒の「3Dの姿」。自分で作った3D（GLB・VRM）を、みんなと同じ体にのせて、位置を合わせる。jewel.js の合図（JEWEL_TEST）の間は、ためす端末だけに出す
-// 形を読む部品（room3d/own.js）と、見本をうつす部品（room3d/next.js）は、この画面をひらいた時だけ読みこむ。読んだファイルは、端末の外へ出さない
+// オリジナル相棒の「3Dの姿」。自分で作った3D（GLB・VRM）を、みんなと同じ体にのせて、位置を合わせる
+// 形を読む部品（room3d/own.js）と、見本をうつす部品（room3d/room3d.js）は、この画面をひらいた時だけ読みこむ。読んだファイルは、端末の外へ出さない
 // 保存するのは2つ：お部屋で使う形（相棒のid-3d）と、「なおす」ための元の形（相棒のid-3dsrc）
 if(typeof window!=='undefined'&&typeof A!=='undefined')(()=>{
-  const on=()=>jwOn()&&room3On()&&room3New();if(!on())return;
+  const on=()=>room3On();if(!on())return;
   Object.assign(P,{cube:P.room3,turn:'<path d="M19.500 12a7.500 7.500 0 1 1-2.600-5.700M17.500 2.500v4h-4"/>'});
   const PLACE={head:['頭','髪、角、耳、髪飾りなど'],chest:['背中','羽、リュックなど'],hip:['こし','しっぽなど']},MAXP=6;
   const ERR={大きい:'ファイルが大きすぎます（80MBまで）。3Dソフトや、3Dを作ったサービスで、面の数を減らしてみてください',多い:'形が細かすぎます。面の数を減らしてから、もう一度えらんでください',draco:'「Draco」という方法で縮めたファイルは読めません。書き出す時に、圧縮（Compression）をオフにしてください',basis:'読めない種類の絵が入っています。テクスチャをPNGかJPEGにして、書き出してください',からっぽ:'形が見つかりませんでした。別のファイルでためしてください',こわれ:'ファイルが途中で切れているか、こわれています。もう一度、書き出してみてください',新しい:'新しいアプリで作られたファイルのようです。アプリを一度閉じて、開き直してから、もう一度ためしてください',材質:'色や素材の種類が多すぎます。素材をまとめてから、書き出してください',絵:'中の絵をひらけませんでした。テクスチャをPNGかJPEGにして、書き出してください'};
   const nice=e=>{const k=/^own:(.*)/.exec(e?.message||'')?.[1];return k===undefined?e:new PackError(ERR[k]||'3Dのファイルとして読めませんでした。GLBかVRM、または書き出した「3Dの姿」のファイルをえらんでください')};
   let N=null,V=null,tm=0,busy=false,again=false;
   const js=(f,k)=>window[k]||new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=()=>window[k]?ok(window[k]):no(new Error(k));s.onerror=()=>{s.remove();no(new PackError('3Dの部品を読みこめませんでした。電波のよいところで、もう一度ためしてください'))};document.head.append(s)});
-  const libs=()=>Promise.all([js('room3d/own.js','Own3D'),js('room3d/next.js','Room3D')]);
+  const libs=()=>Promise.all([js('room3d/own.js','Own3D'),js('room3d/room3d.js','Room3D')]);
   const who=()=>S.mine.find(m=>m.id===N.id),q=()=>N.P.parts[N.i],M=p=>Own3D.mat(p.f,p.t);
   const wear=()=>N.w&&S.comp===N.id?roomWear():N.w?['std:outfit-salopette']:[];
   // ---- 登録の画面に出すカード
-  window.my3Card=()=>`<div class="card"><h2>3Dの姿 <small class="sub">なくてもOK</small></h2><p class="sub">自分で作った3D（GLB・VRM）があれば、3Dのお部屋に、この子の姿で入れます。</p>${ME?.id?`<button class="btn sm" data-a="m3open:${ME.id}">${ic('cube')}${M3[ME.id]?'3Dの姿をなおす':'3Dの姿をつける'}</button>`:'<p class="sub">先に、この子を相棒にしてください。図鑑の「直す」から、3Dをつけられます。</p>'}</div>`;
+  window.my3Card=()=>`<div class="card"><h2>3Dの姿 <small class="sub">なくてもOK</small></h2><p class="sub">自分で作った3D（GLB・VRM）があれば、3Dのお部屋に、この子の姿で入れます。</p>${ME?.id?`<button class="btn sm" data-a="m3open:${ME.id}">${ic('cube')}${M3[ME.id]?'3Dの姿をなおす':'3Dの姿をつける'}</button>`:'<p class="sub">先に、この子を相棒にしてください。「相棒をかえる」の「直す」から、3Dをつけられます。</p>'}</div>`;
   // ---- 画面
   const sl=(k,l,a,b,st,v,u='')=>`<label class="rg"><span>${l}</span><input type="range" data-m3="${k}" min="${a}" max="${b}" step="${st}" value="${v}"><output>${v}${u}</output></label>`;
   const pc_=v=>Math.round(v*100),col=(k,l,v)=>`<label class="m3c"><input type="color" data-m3="${k}" value="${v}"><span>${l}</span></label>`,ch=(a,t,p)=>`<button data-a="${a}" aria-pressed="${!!p}">${t}</button>`;

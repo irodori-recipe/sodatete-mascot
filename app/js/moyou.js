@@ -1,7 +1,6 @@
 // お部屋の模様がえと、家具のガチャ。お部屋そのものを描くのは room.js
 if(typeof A!=='undefined')(()=>{
   P.sofa='<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M3 12.500a2 2 0 0 1 4 0V14h10v-1.500a2 2 0 0 1 4 0V18H3ZM6 18v2M18 18v2"/>';
-  window.rmBtn=()=>roomOn()?`<button class="sc" data-a="moyou">${ic('sofa')}模様がえ</button>`:'';
   window.rmTab=k=>roomOn()?`<div class="opt rmt"><button data-a="closet" aria-pressed="${k==='wear'}">${ic('shirt')}服</button><button data-a="fgacha" aria-pressed="${k==='furn'}">${ic('sofa')}家具</button></div>`:'';
   const own=id=>rmHas(id),src=rmSrc,fu=id=>FURN.find(f=>f.id===id),themed=()=>[...RM_PACKS,...Object.values(RMZ).map(z=>[z.key,z.name])],inPack=k=>FURN.filter(f=>f.pack===k),cnt=k=>inPack(k).filter(f=>own(f.id)).length;
   // テーマの家具を、置く場所ごとに1つずつ。have なら、持っているものだけ
@@ -31,7 +30,7 @@ if(typeof A!=='undefined')(()=>{
     // 見本の絵のための、家具の組み合わせ
     deco(s,id){const D=rmNow();return s==='set'?all(id):s==='wall'||s==='floor'?{...(D.wall&&{wall:D.wall}),...(D.floor&&{floor:D.floor}),[s]:id}:s==='window'||s==='out'?{...(D.window&&{window:D.window}),...(D.out&&{out:D.out}),[s]:id}:{[s]:id}},
     get(pack){A.fgacha(pack);const t=setInterval(()=>{if($('.ov'))return;clearInterval(t);back()},250)}});
-  const in3n=()=>!!window.room3Full&&typeof room3New==='function'&&room3New();
+  const in3n=()=>!!window.room3Full;
   window.rmzPic=k=>`<div class="rmgot">${mini(all(k),'big')}</div>`;
   const put=()=>{save();render(1);paintRm()};
   function moyou(k,b){if(in3n())return close();if(k)cat=k;before=typeof b==='string'?b:JSON.stringify(S.deco);

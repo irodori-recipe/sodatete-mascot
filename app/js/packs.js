@@ -1,4 +1,4 @@
-// 持ち物チェック。くり返し使えるリスト。jewel.js の合図（JEWEL_TEST）の間は、ためす端末だけに出す
+// 持ち物チェック。くり返し使えるリスト
 // 推し活ノートのライブや、カレンダーの予定につなぐと、前の日と当日に、ホームで声をかける
 // 配信する人のホームは画面に映ることがあるので、リストや予定の名前は出さない。忘れ物の回数は数えない
 // ひな形（PK_T）と、記録の形をそろえる pkNorm は、先に読みこむ tooldata.js にある
@@ -13,7 +13,6 @@ const pkLeft=p=>p.items.filter(i=>!i.on).length;
 // 前の日と当日だけ。ぜんぶチェックしたか、「準備OK」を押したら出さない
 const pkSoon=(S,t)=>S.packs.map(p=>({p,...pkPlan(S,p.to,t)})).filter(x=>x.at&&x.left<=1&&x.p.ok!==x.at&&x.p.items.length&&pkLeft(x.p)).sort((a,b)=>a.left-b.left);
 if(typeof window!=='undefined'&&typeof A!=='undefined')(()=>{
-  if(!jwOn())return;
   Object.assign(P,{bag:'<path d="M5 8.5h14l1 12H4ZM8.5 11V7a3.5 3.5 0 0 1 7 0v4"/>',inn:'<path d="M3 19V6M3 15.5h18V19M21 15.5V12a3 3 0 0 0-3-3h-7v6.5"/><circle cx="7" cy="11.500" r="1.8"/>'});
   const by=id=>S.packs.find(p=>p.id===id),now=()=>dayKey(),MAX=30,when=x=>x.left?x.left===1?'明日':`あと${x.left}日`:'今日';let cur='';
   const has=p=>p.items.length-pkLeft(p);

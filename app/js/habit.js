@@ -1,12 +1,10 @@
 // 習慣チェック。できた日に、相棒のお顔のスタンプを押す。連続の日数や、できなかった日は数えない。増えていく数だけを見せる
-// jewel.js の合図（JEWEL_TEST）の間は、ためす端末だけに出す
 const hbOn=(h,day)=>!h.days.length||h.days.includes(new Date(day+'T12:00').getDay());
 const hbCount=(h,ym)=>h.log.filter(d=>d.startsWith(ym)).length;
 const hbDays=h=>h.days.length?[1,2,3,4,5,6,0].filter(d=>h.days.includes(d)).map(d=>WD[d]).join('・'):'毎日';
 // スタンプを押す・はがす。押した日を返す。先の日には押せない
 function hbStamp(h,day,today=dayKey()){if(day>today)return null;const on=!h.log.includes(day);h.log=on?[...h.log,day].sort():h.log.filter(d=>d!==day);return on}
 if(typeof window!=='undefined'&&typeof A!=='undefined')(()=>{
-  if(!jwOn())return;
   Object.assign(P,{stamp:'<path d="M9.5 12.5C10 9 8 8.5 8 6.5a4 4 0 0 1 8 0c0 2-2 2.5-1.5 6M5 12.5h14v4.5H5ZM5 20.5h14"/>',pill:'<path d="m10.5 20.5 10-10a4.95 4.95 0 0 0-7-7l-10 10a4.95 4.95 0 0 0 7 7ZM8.5 8.5l7 7"/>',drop:'<path d="M12 3q6.5 7.5 6.5 11.5a6.5 6.5 0 0 1-13 0Q5.5 10.5 12 3Z"/>',stretch:'<circle cx="12" cy="5" r="2.2"/><path d="M4 7.5 12 10l8-2.5M12 10v5M12 15l-4 6M12 15l4 6"/>',tooth:'<path d="M12 6Q8 3 5.5 5.5C3 8.5 6 11 6.5 15q.5 5.5 2.5 5.5 1.5 0 1.7-4 .3-2 1.3-2t1.3 2q.2 4 1.7 4 2 0 2.5-5.5C18 11 21 8.5 18.5 5.5 16 3 12 6 12 6Z"/>',walk:'<circle cx="13" cy="4.5" r="2"/><path d="m12.5 9-2 5.5 3.5 2.5.5 4.5M10.5 14.5 7 21M12.5 9 8.5 11l-1 3M12.5 9l3 3 3 .5"/>',broom:'<path d="M12 3v8M7.5 11h9l2 9.5h-13ZM9.5 20.5l.5-4M14.5 20.5l-.5-4"/>'});
   const by=id=>S.habits.find(h=>h.id===id),MAX=20;let HV={ym:'',id:''};
   const face=()=>mdFace(5),near=()=>mdFace(5,S.comp,1),btn=(h,d,c)=>{const on=h.log.includes(d);return`<button class="${c}" data-a="hbt:${h.id}:${d}" aria-pressed="${on}" aria-label="${esc(h.name)}、${d===dayKey()?'今日':dJ(d)}のスタンプ">${on?face():ic('stamp')}</button>`};

@@ -69,7 +69,6 @@ function ktKeep(s,k,at){const i=s.dish.findIndex(x=>x.k===k),x=i<0?{k,n:0,at}:s.
 // 差し入れのごほうび。その日の1品目 +10、2品目 +5、3品目からは +2。ひらめきレシピは、はじめて作った時に +10
 const ktPay=(s,day)=>[10,5][s.ledger['cook:'+day]||0]||2;
 if(typeof window!=='undefined'&&typeof A!=='undefined')(()=>{
-  if(!jwOn())return;
   Object.assign(P,{pot:'<path d="M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3ZM2.500 12H5M19 12h2.500M7 7h10M12 7V4.500"/>'.replaceAll('.500','.5')});
   let ck={k:'drink',b:'',i:[],f:'',s:1},R=null,line='',ztab='rec',zn=40,fed=false;
   const ing=()=>ck.i.filter(Boolean),found=()=>KT_RECIPES.filter(r=>S.ledger['rc:'+r[0]]).length;
@@ -98,7 +97,7 @@ if(typeof window!=='undefined'&&typeof A!=='undefined')(()=>{
     $('#ktdone').innerHTML=`<p class="jwg">${coin}<b>+${g.coins}</b></p>${nw?`<p class="sub">ひらめきレシピ「${esc(r.name)}」を見つけました（${found()}/${KT_RECIPES.length}）</p>`:''}${ff?`<p class="sub">${esc(nm())}の好きな味は「${KT_TASTE[ktTop(r)]}」みたい！</p>`:''}<div class="two"><button class="btn" data-a="ktshot">${ic('img')}画像にする</button><button class="btn pri" data-a="ktnew">もう1品つくる</button></div><button class="btn wide" data-a="ktzukan">図鑑を見る</button>`;if(g.up.length)reward({...g,coins:0,xp:0})}
   // ---- 図鑑
   function zukan(keep){const F=found();open(top_('料理図鑑',`<button class="btn sm" data-a="ktnew">${ic('pot')}つくる</button>`)+`<div class="chips"><button data-a="ktz:rec" aria-pressed="${ztab==='rec'}">ひらめき ${F}/${KT_RECIPES.length}</button><button data-a="ktz:all" aria-pressed="${ztab==='all'}">作った料理 ${S.dish.length}</button></div>`
-    +(ztab==='rec'?`<p class="sub">とくべつな組み合わせで作れる料理です。「？」を押すと、ヒントが出ます。</p><div class="ktg z">${KT_RECIPES.map(r=>S.ledger['rc:'+r[0]]?tile('ktsee:'+r[0],false,ktDish(rec(r)),phr(r[1])):tile('kthint:'+r[0],false,'<b class="ktq">？</b>','？？？')).join('')}</div>`
+    +(ztab==='rec'?`<p class="sub">とくべつな組み合わせで作れる料理です。「？」を押すと、ヒントが出ます。</p><div class="ktg z">${KT_RECIPES.map(r=>S.ledger['rc:'+r[0]]?tile('ktsee:'+r[0],false,ktDish(rec(r)),esc(r[1]).replace(/[ぁ-ん・](?=[ァ-ヶ一-龠])/g,'$&<wbr>')):tile('kthint:'+r[0],false,'<b class="ktq">？</b>','？？？')).join('')}</div>`
     :S.dish.length?`<p class="sub">新しい順に、200品まで残ります。ハートをつけた料理は消えません。</p><div class="ktll">${S.dish.slice(0,zn).map(x=>{const r=ktCook(x.k);return r?`<div class="note"><button class="ktli" data-a="ktopen:${x.k}">${ktDish(r)}<span><strong>${esc(r.name)}</strong><small>${KT_T[r.tier]}・${x.n}回</small></span></button><button class="hb" data-a="ktlike:${x.k}" aria-pressed="${!!x.fav}" aria-label="${esc(r.name)}をお気に入りにする">${ic('heart')}</button></div>`:''}).join('')}</div>${S.dish.length>zn?'<button class="btn wide" data-a="ktmore">もっと見る</button>':''}`:guide('まだなにもないよ。はじめての一品、たのしみ！','hop2'))
     +`<p class="sub">${S.ledger['taste:'+S.comp]?`${esc(nm())}の好きな味：${KT_TASTE[ktFav(S.comp,pers())]}`:ktFav(S.comp,pers())>=0?`${esc(nm())}の好きな味は、まだひみつ。いろいろ差し入れてみてね。`:''}</p>`,{keep,cls:'kt'})}
   const rec=r=>ktCook(ktKey(r[2],r[3].split(' '),r[4]||S.dish.map(x=>x.k.split('.')).find(k=>k[0]===r[2]&&k[1]===r[3].split(' ').sort().join('-')&&ktCook(k.join('.'))?.recipe===r[0])?.[2]||Object.keys(KT_FIN).find(f=>KT_FIN[f][1][KT_KIND.findIndex(k=>k[0]===KT_BASE[r[2]][0])]>=1)));

@@ -57,7 +57,6 @@ function krDraw(x,g,img,k,aim){x.setTransform(k,0,0,k,0,0);x.fillStyle='#fff6e4'
 // 相棒のひとこと {性格:[大きいおやつができた時, おしまいの時]}
 const KR_SAY={genki:['わぁっ、おっきくなった！','おなかいっぱい！また遊ぼうね！'],ottori:['ふわぁ、大きいねぇ','ふふ、たくさん並んだねぇ'],cool:['……やるね','いい積み方だった。またやろう'],himari:['すごーい！うちより大きい？','はぁ〜楽しかった！もう1回！'],meru:['きゃー！おいしそう〜！','{m}、おなかいっぱいなのぉ'],shion:['まあ、立派になりましたね','ごちそうさまでした、{u}さん'],noa:['いい画だ','おつかれ。いい時間だった'],minato:['お見事です、{u}さん','お茶にしましょうか'],ramu:['でっかいお宝だーっ！','たいりょうだ！よくやった隊員！'],rui:['わ、きれいにできたね','おつかれさま、{u}。楽しかった'],akito:['でけぇな！やるじゃないか！','いい勝負だったぜ！']};
 if(typeof window!=='undefined'&&typeof A!=='undefined')(()=>{
-  if(!jwOn())return;
   Object.assign(P,{koro:'<circle cx="8" cy="16" r="5"/><circle cx="16.500" cy="17" r="3.500"/><circle cx="13.500" cy="7.500" r="4"/>'.replaceAll('.500','.5')});
   let img=null,g=null,aim=150,next=0,raf=0,last=null,sure=false;
   const images=()=>img||(img=KR_ART.map((_,i)=>{const m=new Image;m.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(krSvg(i+1).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" '));return m}));

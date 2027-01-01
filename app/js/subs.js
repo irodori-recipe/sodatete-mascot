@@ -1,4 +1,4 @@
-// サブスク管理。つぎに払う日と、ひと月の金額。jewel.js の合図（JEWEL_TEST）の間は、ためす端末だけに出す
+// サブスク管理。つぎに払う日と、ひと月の金額
 // 金額は、押すまで見せない。ホームには金額を出さず、配信する人のホームには名前も出さない。多い・少ないの評価はしない
 // 種類（SB_K・SB_M）と、記録の形をそろえる sbNorm は、先に読みこむ tooldata.js にある
 // 払う日。はじめの日から mo か月ごと。31日払いは、31日がない月なら月の終わりの日
@@ -13,7 +13,6 @@ const sbSum=(S,from,to)=>S.subs.reduce((a,s)=>a+(s.yen||0)*sbDays(s,from,to).len
 // 3日前から、続けるかどうかをたずねる。「続ける」を押したら、つぎの回まで聞かない
 const sbSoon=(S,t)=>sbList(S,t).filter(x=>x.left<=3&&x.s.ok!==x.at);
 if(typeof window!=='undefined'&&typeof A!=='undefined')(()=>{
-  if(!jwOn())return;
   Object.assign(P,{card:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>',film:'<rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><path d="M8 4.500v15M16 4.500v15M3.500 9.500H8M3.500 14.500H8M16 9.500h4.500M16 14.500h4.500"/>'.replace(/(\.\d)00/g,'$1'),phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.500h2"/>'.replace('.500','.5')});
   if(!P.eye)P.eye='<path d="M2.5 12q9.5-13 19 0-9.5 13-19 0Z"/><circle cx="12" cy="12" r="3"/>';
   const yen=n=>n.toLocaleString('ja-JP')+'円',by=id=>S.subs.find(s=>s.id===id),now=()=>dayKey(),cyc=s=>SB_M.find(m=>m[0]===s.mo)[1],kind=s=>SB_K.find(k=>k[0]===s.k);let show=false,cur='';

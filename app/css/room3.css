@@ -131,7 +131,7 @@
 #room3 #r3-fin label.c{display:grid;place-items:center;position:relative;overflow:hidden;background:conic-gradient(#e88,#ec8,#ee8,#8d8,#8ce,#a8e,#e8c,#e88)}#room3 #r3-fin label.c input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#room3 #r3-fin label.c:focus-within{outline:3px solid #4b8a2a;outline-offset:2px}
 #room3 #r3-fin .off{visibility:hidden}
 #room3 #r3-fin .d{display:flex;align-items:center;gap:7px;padding:0 12px 0 9px;font-size:14px}#room3 #r3-fin .d i{display:flex}#room3 #r3-fin .d s{width:18px;height:18px;border-radius:50%;border:2px solid #fffaf1;margin-left:-7px}#room3 #r3-fin .d s:first-child{margin-left:0}
-/* ---- 新しいお部屋の画面（room3d/next.js）。#room3.n の時だけ。下に大きいボタン、右に時間と見え方。よこ長の画面では、下の箱が左に来る ---- */
+/* ---- 新しいお部屋の画面。#room3.n の時だけ。下に大きいボタン、右に時間と見え方。よこ長の画面では、下の箱が左に来る ---- */
 #room3.n{--c:#fffaf1;--l:#b98352;--i:#4a2f1b;--on:#5b3a20;grid-template-columns:minmax(0,1fr)}#room3.n.night{--c:#2b3048;--l:#8f8a9c;--i:#fff3df;--on:#ffd89a}
 #room3.n svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #room3.n header{padding-top:max(10px,var(--top))}#room3.n #r3-home{top:max(10px,var(--top))}#room3.n header p{min-height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

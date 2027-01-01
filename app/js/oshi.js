@@ -1,4 +1,4 @@
-// 推し活ノート。推しの登録、記念日のカウントダウン、推し活の記録。jewel.js の合図（JEWEL_TEST）の間は、ためす端末だけに出す
+// 推し活ノート。推しの登録、記念日のカウントダウン、推し活の記録
 // 金額は、押すまで見せない。多い・少ないの評価や、注意はしない。0円の推し活も、同じ1回として数える
 // 推しの写真は、この端末の中だけの専用の場所（sodatete-oshi）に置く。同期や引っ越しで運ぶ画像（files）には入れない
 // 種類（OS_K・OS_D・OS_C）と、記録の形をそろえる osNorm は、先に読みこむ tooldata.js にある
@@ -12,7 +12,6 @@ const osLabel=(d,at)=>{const n=d.n||OS_D.find(x=>x[0]===d.k)[1],y=d.yr?+at.slice
 const osSoon=(s,today)=>s.osday.map(d=>({d,o:s.oshi.find(x=>x.id===d.o),at:osNext(d,today)})).filter(x=>x.at&&x.o).map(x=>({...x,left:osGap(today,x.at),name:osLabel(x.d,x.at)})).sort((a,b)=>a.left-b.left);
 const osSum=(s,ym,o)=>s.oslog.filter(x=>x.date.startsWith(ym)&&(!o||x.o===o)).reduce((a,x)=>a+(x.yen||0),0);
 if(typeof window!=='undefined'&&typeof A!=='undefined')(()=>{
-  if(!jwOn())return;
   Object.assign(P,{oshi:'<path d="M5 3.5h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5ZM5 3.5v17M9 3.5v17M14 15l-3-3a1.9 1.9 0 0 1 3-2.3 1.9 1.9 0 0 1 3 2.3Z"/>',ticket:'<path d="M3 8V6h18v2.5a3.5 3.5 0 0 0 0 7V18H3v-2.5a3.5 3.5 0 0 0 0-7ZM14.5 6v2M14.5 11v2M14.5 16v2"/>',train:'<rect x="5" y="3.5" width="14" height="14" rx="3"/><path d="M5 11h14M9 14.5v.01M15 14.5v.01M8 17.5 6 21M16 17.5l2 3.5"/>',eye:'<path d="M2.5 12q9.5-13 19 0-9.5 13-19 0Z"/><circle cx="12" cy="12" r="3"/>'});
   const yen=n=>n.toLocaleString('ja-JP')+'円',by=id=>S.oshi.find(x=>x.id===id),now=()=>dayKey();let V={ym:'',one:'',show:false,all:false,pic:null};
   // ---- 写真。この端末だけに置く

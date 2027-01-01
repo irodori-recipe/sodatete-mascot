@@ -1,4 +1,4 @@
-// 日記の気分と睡眠のスタンプ。気分は、いまの相棒のお顔で出す。jewel.js の合図（JEWEL_TEST）の間は、ためす端末だけに出す
+// 日記の気分と睡眠のスタンプ。気分は、いまの相棒のお顔で出す
 // 記録は、日記（S.reflections）の md（気分 1〜5）と sl（睡眠 1〜3）。えらばなければ、何も足さない
 const MD=[[5,'さいこう'],[4,'いいかんじ'],[3,'ふつう'],[2,'いまいち'],[1,'しんどい']],SL=[[3,'ぐっすり'],[2,'ふつう'],[1,'あんまり']];
 const MD_SAY={5:'さいこうの日だ！いっしょにうれしいな',4:'いい日だったんだね。よかった',3:'ふつうの日も、だいじな一日だね',2:'教えてくれて、ありがとう。今日はゆっくりしようね',1:'話してくれて、ありがとう。となりにいるからね'};
@@ -21,7 +21,6 @@ function mdFace(m,comp=S.comp,near=0){
   const wm=m===4||m===3,mouth=peng?(m===5?beak:''):wm&&!iro?'':m===5?open:wm?L(`M${x-34} ${y}Q${x-17} ${y+24} ${x} ${y+2}Q${x+17} ${y+24} ${x+34} ${y}`,mc):m===2?L(`M${x-32} ${y+12}Q${x-16} ${y-6} ${x} ${y+9}T${x+32} ${y+7}`,mc):L(`M${x-28} ${y+20}Q${x} ${y-12} ${x+28} ${y+20}`,mc);
   return`<svg class="mdi${near?' near':''}" viewBox="${near?`${x-290} ${ey-262} 580 580`:/^(rabbit|iromaru)/.test(comp)?`${x-415} ${ey-555} 830 830`:/^(sheep|dog-[^b]|dog-br)/.test(comp)?`${x-425} ${ey-470} 850 850`:`${x-360} ${ey-410} 720 720`}" aria-hidden="true"><image href="img/head-${comp}.webp" width="1200" height="1200"/>${mouth&&f?.[2]?`<image href="img/nm-${comp}.webp" x="${f[0]}" y="${f[1]}" width="${f[2]}" height="${f[3]}" preserveAspectRatio="none"/>`:''}${mouth}${eyes}${extra}</svg>`}
 if(typeof window!=='undefined'&&typeof A!=='undefined')(()=>{
-  if(!jwOn())return;
   Object.assign(P,{moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>',face:'<circle cx="12" cy="12" r="8.5"/><path d="M9 10v.01M15 10v.01M8.5 14q3.5 3.5 7 0"/>'});
   window.mdForm=v=>`<fieldset class="mdf"><legend>今日の気分</legend><div class="mds">${MD.map(([n,t])=>`<label><input type="radio" name="md" value="${n}" ${+v.md===n?'checked':''}>${mdFace(n)}<span>${t}</span></label>`).join('')}</div></fieldset><fieldset class="mdf"><legend>よく眠れた？</legend><div class="opt">${SL.map(([n,t])=>`<label><input type="radio" name="sl" value="${n}" ${+v.sl===n?'checked':''}>${t}</label>`).join('')}</div></fieldset><p class="sub mdn">気分や睡眠は、えらばなくても大丈夫。スタンプだけでも保存できます。</p>`;
   window.mdRead=v=>({...(+v.md?{md:+v.md}:{}),...(+v.sl?{sl:+v.sl}:{})});

@@ -1,7 +1,5 @@
 // グロウジュエルのため方：なでる・ふりかえり・作業タイマー・通算の来店・実績・あいことば
 // 受け取ったしるしは、ぜんぶ S.ledger に残す。減ったり、受け取れなくなったりするものは作らない
-// JEWEL_TEST の間は、ためす端末だけに出す
-const jwOn=()=>{if(!window.JEWEL_TEST)return true;try{return localStorage.getItem('sodatete-app-test')==='1'}catch{return false}};
 const JW={pet:10,diary:20,oshi:15,pack:15,focus:25,more:10,unit:25,days:7,week:100};
 // 実績。[番号, アイコン, 名前, 数え方の単位, [[目標, ジュエル]…]]
 const JW_TR=[
@@ -34,7 +32,6 @@ const jwNorm=t=>String(t).normalize('NFKC').toLowerCase().replace(/[\s!?、。�
 const jwHash=async(id,t)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id+':'+jwNorm(t))))].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function jwWord(t,day=dayKey()){for(const w of window.WORDS||[])if(w.h.includes(await jwHash(w.id,t)))return day<w.from?null:{...w,late:day>w.to,had:!!S.ledger['word:'+w.id]};return null}
 if(typeof window!=='undefined'&&typeof A!=='undefined')(()=>{
-  if(!jwOn())return;
   Object.assign(P,{star:'<path d="m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.1 6.4 20.2l1.2-6.3L3 9.6l6.3-.8Z"/>',cup:'<path d="M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4ZM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3v2.5M12.5 3v2.5"/>',desk:'<path d="M3 10h18M5 10v9M19 10v9M8 10V5h8v5"/>'});
   const J=n=>`${coin}<b>${n}</b>`,done=k=>!!S.ledger[k+':'+dayKey()];
   // ---- ため方の画面
