@@ -1,6 +1,6 @@
 // もようがえ：家具をつかんで動かす・回す・しまう・もどす・覚えておく
-import {Raycaster,Vector2,Vector3,Matrix4,Ray,Plane,Box3,Mesh,PlaneGeometry,MeshBasicMaterial,CanvasTexture} from 'three';
-import {plan,NAME,WALL,FLAT,LOW,ON,OPT,side} from './plan.js';
+import {Raycaster,Vector2,Vector3,Matrix4,Ray,Plane,Box3,Mesh,PlaneGeometry,MeshBasicMaterial,CanvasTexture,DoubleSide} from 'three';
+import {plan,NAME,WALL,FLAT,LOW,ON,OPT,CEIL,HIGH,side} from './plan.js';
 const {abs,hypot,PI,round,max,min}=Math,AWAY=-500; // しまった家具は、うんと下へ（灯りの数が変わると描き直しで止まるので、消さない）
 const TURN=PI/4;
 // ベッドが入る前の、はじめの置き場所。ここから動かしていない家具は、今のはじめの場所へうつす
@@ -12,10 +12,10 @@ export function arrange(rm,size,box){
   const copy=()=>JSON.stringify({p:P,last,out:[...out]});
   const here=()=>Object.fromEntries(K.filter(k=>!out.has(k)).map(k=>[k,P[k]]));
   // ラグの上に置いたら、ラグの厚みだけ上げる
-  const lift=(k,p)=>WALL[k]||k==='rug'||out.has('rug')?p[1]:pl.over('rug',P.rug,p[0],p[2])||k==='nook'&&pl.cross(pl.spin(pl.flat.nook,p),pl.spin(pl.flat.rug,P.rug))?.027:0;
+  const lift=(k,p)=>CEIL[k]?HIGH:WALL[k]||k==='rug'||out.has('rug')?p[1]:pl.over('rug',P.rug,p[0],p[2])||k==='nook'&&pl.cross(pl.spin(pl.flat.nook,p),pl.spin(pl.flat.rug,P.rug))?.027:0;
   const set=(k,p,up=0)=>{const g=it[k];g.position.set(p[0],p[1]+up,p[2]);g.rotation.y=p[3];if(k==='table'){const s=it.snack;s.position.set(p[0],p[1]+up+.61,p[2]);s.rotation.y=p[3]+.5}};
   const apply=()=>{for(const k of K){if(out.has(k))set(k,[0,AWAY,0,0]);else{if(!WALL[k])P[k][1]=lift(k,P[k]);set(k,P[k])}}};
-  let fresh=[];const load=s=>{const d=JSON.parse(s),good=a=>Array.isArray(a)&&a.length===4&&a.every(v=>Number.isFinite(v)&&abs(v)<20);out=new Set((d.out??[]).filter(k=>K.includes(k)));fresh=[];for(const k of K){if(!good(d.p?.[k])&&!out.has(k)&&!WALL[k]&&!FLAT[k])fresh.push(k);P[k]=pl.keep(k,good(d.p?.[k])?d.p[k]:first[k]);last[k]=good(d.last?.[k])?d.last[k]:[...P[k]]}
+  let fresh=[];const load=s=>{const d=JSON.parse(s),good=a=>Array.isArray(a)&&a.length===4&&a.every(v=>Number.isFinite(v)&&abs(v)<20);out=new Set((d.out??[]).filter(k=>K.includes(k)));fresh=[];for(const k of K){if(!good(d.p?.[k])&&!out.has(k)&&(OPT[k]||!WALL[k]&&!FLAT[k]))fresh.push(k);P[k]=pl.keep(k,good(d.p?.[k])?d.p[k]:first[k]);last[k]=good(d.last?.[k])?d.last[k]:[...P[k]]}
     for(const k of fresh)out.add(k);apply()};let news=[];
   // あとから増えた家具：ほかの家具の前をふさがない所をさがして、壁ぎわから順に置く。なければ「しまった家具」に入れておく。lost()＝めめが行けない所の数
   const settle=lost=>{const some=fresh.length>0;news=fresh.filter(k=>OPT[k]);fresh=fresh.filter(k=>!OPT[k]);const add=[...fresh];if(fresh.includes('bed')){const n=lost(),b=copy(),c=check().length;const U=Object.keys(WAS).filter(k=>!out.has(k)&&WAS[k].every((v,i)=>abs(v-P[k][i])<.03));let fit=true;U.forEach(k=>out.add(k));for(const k of['bed',...U]){const q=pl.near(k,first[k],ok(k),.6);if(!q){fit=false;break}P[k]=last[k]=q;out.delete(k)}apply();if(fit&&check().length<=c&&lost()<=n)fresh=fresh.filter(k=>k!=='bed');else{const f=fresh;load(b);fresh=f}}
@@ -35,9 +35,11 @@ export function arrange(rm,size,box){
   const place=(k,p,m)=>{const q=pl.near(k,p,ok(k,m));if(!q)return false;P[k]=q;if(m)P.chair=seat(q,m);return true};
   // ---- えらんだ家具の足もとの色 ----
   const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='rgba(255,255,255,.42)';x.beginPath();x.roundRect(5,5,118,118,18);x.fill();x.strokeStyle='#fff';x.lineWidth=6;x.stroke();
-  const mark=new Mesh(new PlaneGeometry(1,1),new MeshBasicMaterial({map:new CanvasTexture(c),transparent:true,depthWrite:false,toneMapped:false,opacity:.9}));mark.visible=false;mark.renderOrder=4;rm.g.add(mark);
-  const show=(k,p,good)=>{mark.visible=!!k;if(!k)return;const q=pl.box[k],w=q.max.x-q.min.x+.14,d=WALL[k]?q.max.y-q.min.y+.14:q.max.z-q.min.z+.14,cx=(q.min.x+q.max.x)/2,cz=(q.min.z+q.max.z)/2,cy=(q.min.y+q.max.y)/2;mark.scale.set(w,d,1);mark.material.color.set(good?0x6fae45:0xe0533d);const C=Math.cos(p[3]),S=Math.sin(p[3]);
-    if(WALL[k]){mark.rotation.set(0,p[3],0);mark.position.set(p[0]+cx*C+.012*S,p[1]+cy,p[2]-cx*S+.012*C)}else{mark.rotation.set(-PI/2,0,p[3]);mark.position.set(p[0]+cx*C+cz*S,FLAT[k]?.04:.034,p[2]-cx*S+cz*C)}};
+  const mark=new Mesh(new PlaneGeometry(1,1),new MeshBasicMaterial({map:new CanvasTexture(c),transparent:true,depthWrite:false,toneMapped:false,opacity:.9,side:DoubleSide}));mark.visible=false;mark.renderOrder=4;rm.g.add(mark);
+  // 天井の家具は、まっすぐ下の床にも印を出す（上から見ても、どこの真上か分かるように）
+  const drip=mark.clone();drip.material=mark.material.clone();drip.material.opacity=.42;drip.material.depthTest=false;rm.g.add(drip);
+  const show=(k,p,good)=>{mark.visible=!!k;drip.visible=!!CEIL[k];if(!k)return;const q=pl.box[k],w=q.max.x-q.min.x+.14,d=WALL[k]?q.max.y-q.min.y+.14:q.max.z-q.min.z+.14,cx=(q.min.x+q.max.x)/2,cz=(q.min.z+q.max.z)/2,cy=(q.min.y+q.max.y)/2;mark.scale.set(w,d,1);mark.material.color.set(good?0x6fae45:0xe0533d);const C=Math.cos(p[3]),S=Math.sin(p[3]);
+    if(WALL[k]){mark.rotation.set(0,p[3],0);mark.position.set(p[0]+cx*C+.012*S,p[1]+cy,p[2]-cx*S+.012*C)}else{mark.rotation.set(-PI/2,0,p[3]);mark.position.set(p[0]+cx*C+cz*S,CEIL[k]?HIGH-.015:FLAT[k]?.04:.034,p[2]-cx*S+cz*C);if(CEIL[k]){drip.scale.copy(mark.scale);drip.rotation.copy(mark.rotation);drip.position.copy(mark.position).setY(.045);drip.material.color.copy(mark.material.color)}}};
   // ---- どの家具を押したか ----
   const ray=new Raycaster,m4=new Matrix4,r2=new Ray,bb=new Box3,v=new Vector3;
   const aim=(mx,my,cam)=>{ray.setFromCamera(new Vector2(mx,my),cam);return ray};
@@ -56,7 +58,7 @@ export function arrange(rm,size,box){
       if(w<0)return;if(w!==g.w){g.w=w;g.dx=g.dz=0}p=w&1?[w===1?-W/2:W/2,b.y+g.dy,b.z+g.dz,w===1?PI/2:-PI/2]:[b.x+g.dx,b.y+g.dy,w?D/2:-D/2,w?PI:0];
       for(const i of[0,1,2])p[i]=round(p[i]*20)/20}
     else{if(!ray.ray.intersectPlane(pln.set(v.set(0,1,0),-g.y),hit))return;p=[round((hit.x+g.dx)*20)/20,0,round((hit.z+g.dz)*20)/20,p[3]]}
-    g.p=pl.keep(g.k,p);g.good=ok(g.k,g.m)(g.p);if(!WALL[g.k])g.p[1]=lift(g.k,g.p);set(g.k,g.p,WALL[g.k]?0:.07);if(g.m)set('chair',seat(g.p,g.m),.07);show(g.k,g.p,g.good)};
+    g.p=pl.keep(g.k,p);g.good=ok(g.k,g.m)(g.p);if(!WALL[g.k])g.p[1]=lift(g.k,g.p);set(g.k,g.p,WALL[g.k]||CEIL[g.k]?0:.07);if(g.m)set('chair',seat(g.p,g.m),.07);show(g.k,g.p,g.good)};
   const drop=(cancel)=>{const g=drag;drag=null;if(!g)return null;const fit=!cancel&&place(g.k,g.p,g.m);apply();show(g.k,P[g.k],true);return{k:g.k,moved:fit&&did(g.b),slid:fit&&hypot(P[g.k][0]-g.p[0],P[g.k][2]-g.p[2],WALL[g.k]?P[g.k][1]-g.p[1]:0)>.02,full:!cancel&&!fit}};
   const spin=(k,s=1)=>{if(WALL[k])return null;const b=copy(),m=mate(k),r0=P[k][3];for(let i=1;i<8;i++){const p=[...P[k]];p[3]=(r0+s*i*TURN)%(2*PI);const q=pl.near(k,p,ok(k,m),i<2?.8:.3);if(q){P[k]=q;if(m)P.chair=seat(q,m);apply();did(b);show(k,P[k],true);return true}}return false};
   const nudge=(k,dx,dy)=>{const b=copy(),m=mate(k),p=[...P[k]],s=.1;if(WALL[k]){p[1]+=dy*s;const i=side(p[3]);p[i&1?2:0]+=(i===1||i===2?-1:1)*dx*s}else{p[0]+=dx*s;p[2]-=dy*s}const q=pl.keep(k,p);if(!ok(k,m)(q))return false;P[k]=q;if(m)P.chair=seat(q,m);apply();show(k,P[k],true);return did(b)};

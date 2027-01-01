@@ -22,10 +22,12 @@ if(typeof A!=='undefined')(()=>{
   const paintRm=()=>{const v=$('.rmv');if(!v)return;v.innerHTML=whole(roomWood(level(),undefined,true));$('.rmo').innerHTML=opts();const c=$('.rmc');for(const b of c.children)b.setAttribute('aria-pressed',b.dataset.a==='rm:'+cat);const n=c.querySelector('[aria-pressed=true]');if(n)c.scrollTo({left:n.offsetLeft-c.offsetLeft-90,behavior:calm.matches?'auto':'smooth'});$('.rmu').disabled=JSON.stringify(S.deco)===before};
   // ---- 3Dのお部屋の「家具の一覧」にわたす中身。えらべる家具・持っているか・いま置いているか
   const B3={...BASE,wall:'クリーム色の壁',floor:'木の床',shelf:'木の本棚'};
+  // 扉と吊るす家具は、対になる家具のテーマに合わせて形がかわる（room3d/src/room.js の SLOT とそろえる）
+  const HANG={window:'扉',lamp:'ペンダントライト・シャンデリア',plant:'吊るす植物'};
   window.room3Put=(s,id)=>{if(s==='set')S.deco=all(id,1);else if(!id)delete S.deco[s];else if(own(id))S.deco[s]=id;save()};
   window.room3List=back=>({cats:[['set','まとめて'],...RM_SLOTS],tip:'えらぶと、すぐお部屋に置かれます。',
     items(s){const D=rmNow();if(s==='set'){const base=t=>RM_SLOTS.every(([k])=>(D[k]&&D[k]!=='off'&&fu(D[k])?D[k]:'')===(t[k]||''));return[['wood','木のカフェ'],...themed()].map(([k,n])=>{const h=k==='wood'?1:cnt(k);return{id:k,name:n,own:h>0,pack:k,on:h>0&&base(all(k,1))}}).sort((a,b)=>b.own-a.own)}
-      const v=(D[s]||'').replace(/^wood-bed$/,'').replace(/-bed$/,'-sofa'),cur=fu(v)?v:'';return[{id:'',name:B3[s]},...FURN.filter(f=>f.slot===s)].map(f=>({id:f.id,name:f.name,own:!f.id||own(f.id),pack:f.pack,on:cur===f.id,note:f.id?plus(f):''})).sort((a,b)=>b.own-a.own)},
+      const v=(D[s]||'').replace(/^wood-bed$/,'').replace(/-bed$/,'-sofa'),cur=fu(v)?v:'';return[{id:'',name:B3[s]},...FURN.filter(f=>f.slot===s)].map(f=>({id:f.id,name:f.name,own:!f.id||own(f.id),pack:f.pack,on:cur===f.id,note:f.id?[plus(f),HANG[s]].filter(Boolean).join('・'):''})).sort((a,b)=>b.own-a.own)},
     // 見本の絵のための、家具の組み合わせ
     deco(s,id){const D=rmNow();return s==='set'?all(id):s==='wall'||s==='floor'?{...(D.wall&&{wall:D.wall}),...(D.floor&&{floor:D.floor}),[s]:id}:s==='window'||s==='out'?{...(D.window&&{window:D.window}),...(D.out&&{out:D.out}),[s]:id}:{[s]:id}},
     get(pack){A.fgacha(pack);const t=setInterval(()=>{if($('.ov'))return;clearInterval(t);back()},250)}});

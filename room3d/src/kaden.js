@@ -9,9 +9,13 @@ const LOOK={
   real:{body:'#efeeea',tint:'#e3e1dc',trim:'#f7f6f3',pot:'#3b4145',towel:['#d9cfbb','#8d9a86','#efe9dd']}, // リアルな見た目
   studio:{body:'#4a4a55',tint:'#33333c',trim:'#c9ccd4',pot:'#3a4670',towel:['#c9ccd4','#3a4670','#8fc3e0']},
 };
+// テーマごとの色と素材をひとまとめにする（家電・扉・吊るす家具で使う）
+export const kits=({mat,col,wood,look=()=>null})=>{
+  const steel=()=>mat('kd-steel',()=>({color:0xc4c8cf,roughness:.28,metalness:.65})),white=()=>col('#fffdf6',.5),gold=()=>mat('kd-gold',()=>({color:0xd9a95c,roughness:.35,metalness:.5}));
+  const kit=id=>{const z=LOOK[id]?null:look(id),l=z||LOOK[id]||LOOK[''],s=id==='studio',r=id==='real';return{...l,zip:!!z,id:z||LOOK[id]?id:'',B:col(l.body,.32),T:col(l.tint,.32),R:col(l.trim,.4),top:z?col(z.top,.3):s?col('#26262d',.3):id==='sweets'?col('#e6b06a',.6):wood(),grip:s||r?steel():z||id==='sweets'?gold():wood(),leg:s||r?steel():z?col(z.leg,.42):wood()}};
+  return{kit,steel,white,gold}};
 export const kaden=({put,box,turn,tube,ball,mat,col,tex,wood,pad,look=()=>null})=>{
-  const steel=()=>mat('kd-steel',()=>({color:0xc4c8cf,roughness:.28,metalness:.65})),white=()=>col('#fffdf6',.5);
-  const kit=id=>{const z=LOOK[id]?null:look(id),l=z||LOOK[id]||LOOK[''],s=id==='studio',r=id==='real';return{...l,zip:!!z,id:z||LOOK[id]?id:'',B:col(l.body,.32),T:col(l.tint,.32),R:col(l.trim,.4),top:z?col(z.top,.3):s?col('#26262d',.3):id==='sweets'?col('#e6b06a',.6):wood(),grip:s||r?steel():z||id==='sweets'?mat('kd-gold',()=>({color:0xd9a95c,roughness:.35,metalness:.5})):wood(),leg:s||r?steel():z?col(z.leg,.42):wood()}};
+  const{kit,steel,white}=kits({mat,col,wood,look});
   const feet=(g,l,W,D,h=.09)=>{for(const x of[-1,1])for(const z of[-1,1])put(g,turn([[0,0],[.024,0,.008],[.036,h],[0,h]],l.leg,16),x*(W/2-.08),0,z*(D/2-.08))};
   const live=(g,x=0,y=0,z=0)=>{const q=new Group;q.userData.live=true;q.position.set(x,y,z);g.add(q);return q};
   return{

@@ -10,7 +10,7 @@ import {life} from './life.js';
 import {arrange} from './arrange.js';
 import {HTML,icon} from './html.js';
 import {catalog} from './list.js';
-import {NAME,WALL,side as face} from './plan.js';
+import {NAME,WALL,side as face,CEIL} from './plan.js';
 import {morning} from './sun.js';
 import {panel} from './panel.js';
 import {SHAPE,backs,develop} from './photo.js';
@@ -38,7 +38,7 @@ const wake=()=>{till=performance.now()+3000},mix=(a,b,k)=>a+(b-a)*k;
 S.r.shadowMap.autoUpdate=false;S.k.shadow.autoUpdate=lamp.shadow.autoUpdate=false;
 const shade=(day,lit)=>{if(day)S.k.shadow.needsUpdate=true;if(lit)lamp.shadow.needsUpdate=dawn.light.shadow.needsUpdate=true;S.r.shadowMap.needsUpdate=true};
 // 家具の向きが変わったら、見る向きもいっしょに変える
-const A0={sofa:.12,tea:0,desk:-Math.PI/2,nook:.65,flowers:0,trophy:Math.PI,stars:Math.PI-.55,shelf:Math.PI*1.5,sun:Math.PI,sleep:0,fridge:Math.PI,kitchen:Math.PI,tv:Math.PI*1.5,washer:Math.PI};
+const A0={sofa:.12,tea:0,desk:-Math.PI/2,nook:.65,flowers:0,trophy:Math.PI,stars:Math.PI-.55,shelf:Math.PI*1.5,sun:Math.PI,sleep:0,fridge:Math.PI,kitchen:Math.PI,tv:Math.PI*1.5,washer:Math.PI,door:Math.PI};
 const side=a=>{const b=L.A[a].az;if(!(a in A0)||!L.spot)return b;return b+(a==='tea'?0:wrap(A0[a],L.spot.r))};
 // 写真では、指で動かした位置を覚えて、めめが動いてもその構図のままついていく（離したあとの余韻も入れる）
 const off=new Vector3;let photo=false,loose=0;const free=()=>photo&&st.cam==='near'&&!go&&(held||performance.now()<loose);
@@ -105,7 +105,7 @@ function tick(t){
   if(photo){opt.eye=S.c.position;if(free()){off.set(0,0,0);off.fromArray(eye()).negate().add(c.target)}}
   const e=L.step(calm&&L.phase==='do'?0:dt);WR.step({bed:L.lying,busy:Object.values(rm.hand).some(h=>h.visible),night:opt.night,t:sway});
   if(!calm){rm.sway(sway+=dt);dawn.drift(sway)}
-  if(ar.drag&&moved){moved=false;if(ar.drag.k!=='rug'&&!WALL[ar.drag.k]){if(t-sv>110){sv=t;L.survey();L.dodge()}else moved=true}shade(true,(opt.night&&ar.drag.k==='lamp'||opt.morn&&ar.drag.k==='window')&&fr%5===0)}
+  if(ar.drag&&moved){moved=false;rm.it[ar.drag.k].userData.push?.(.16);if(ar.drag.k!=='rug'&&!WALL[ar.drag.k]&&!CEIL[ar.drag.k]){if(t-sv>110){sv=t;L.survey();L.dodge()}else moved=true}shade(true,(opt.night&&ar.drag.k==='lamp'||opt.morn&&ar.drag.k==='window')&&fr%5===0)}
   // めめの影：動いている間は毎回、じっとしている時は時々
   if(e.moved||++sun>4){shade(true,false);sun=0}
   if(e.bake&&(opt.night||opt.morn)){const w=e.bake==='with';M.body.castShadow=w;shade(true,true);baked=true}
@@ -136,6 +136,7 @@ function tap(x,y){
   const h=ar.pick(mouse.x,mouse.y,S.c);if(h&&h.k!=='rug'&&h.d<best){best=h.d;who=h.k}
   if(who==='meme'&&best<1e9){host.poke?.();if(!small&&!photo)menu(true);return L.poke()}menu(false);
   if(photo&&who!=='sofa'&&ph.pose&&ph.pose!=='look')setPose('look');
+  if(CEIL[who]){rm.it[who].userData.push(1);const p=ar.P[who];wake();return L.go('rest',new Vector3(p[0],0,p[2]+.35))}
   if(who!=='meme'){const a=L.OWN[who];if(ar.has(L.NEED[a]??who))return L.go(a);const p=ar.P[who];return L.go('rest',new Vector3(p[0]+Math.sin(p[3])*.9,0,p[2]+Math.cos(p[3])*.9))}
   if(!ray.ray.intersectPlane(floor,hit)||Math.abs(hit.x)>Z.W/2||Math.abs(hit.z)>Z.D/2)return;
   L.go('rest',hit.clone().setY(0));
@@ -182,7 +183,7 @@ const st0=$('.st'),pop=$('#pop'),bag=$('#bag'),tip=$('#tip'),fingers=new Set;let
 const HELP='つかんで動かす。押すと、えらべます。';
 // 画面の下に、少しの間だけ出るお知らせ
 const tell=(t,keep)=>{tip.textContent=t;tip.classList.add('on');clearTimeout(note);note=setTimeout(()=>tip.classList.remove('on'),keep?9000:4200)};
-const JP={sofa:'ソファ',tea:'お茶のテーブル',desk:'配信デスク',nook:'絵本コーナー',flowers:'お花の木箱',trophy:'トロフィー棚',stars:'星のモビール',shelf:'本棚',sun:'窓',sleep:'ベッド',fridge:'冷蔵庫',kitchen:'キッチン',tv:'テレビ',washer:'洗濯機'};
+const JP={sofa:'ソファ',tea:'お茶のテーブル',desk:'配信デスク',nook:'絵本コーナー',flowers:'お花の木箱',trophy:'トロフィー棚',stars:'星のモビール',shelf:'本棚',sun:'窓',sleep:'ベッド',fridge:'冷蔵庫',kitchen:'キッチン',tv:'テレビ',washer:'洗濯機',door:'扉'};
 const draw=()=>{
   $('#undo').disabled=!ar.canUndo;$('#redo').disabled=!ar.canRedo;
   bag.replaceChildren();const o=ar.out,l=document.createElement('span');l.textContent=o.length?'しまった家具':'しまった家具はありません';bag.append(l);
@@ -190,13 +191,16 @@ const draw=()=>{
   $$('[data-act]').forEach(b=>{const n=L.NEED[b.dataset.act];b.hidden=!!n&&!ar.has(n)});
 };
 // 配置が変わったあと：道と影を作り直して、めめが行けない所があれば知らせる
-const after=()=>{L.survey();L.dodge();L.bake();shade(true,true);wake();draw();if(ar.has('desk')&&opt.night)rm.night(opt.night);marks()};
+const after=()=>{L.survey();L.dodge();L.bake();shade(true,true);wake();draw();if(opt.night)rm.night(opt.night);marks()};
 const blocked=()=>{const l=L.lost();return l.length?NM+'が行けない所：'+l.map(k=>JP[k]).join('、'):''};
-const choose=k=>{sel=k;opt.watch=k?rm.it[k].position:null;pop.hidden=!k;bag.hidden=!!k;if(k){$('#name').textContent=NAME[k];$('#turn').hidden=!!WALL[k];$('#dye').hidden=!rm.paint?.has(k);ar.show(k,ar.P[k],true);if(edit&&tabNow==='list')book.open(SLOT[k]||k)}else ar.show(null);if(edit&&tabNow==='dye')dye.open(k&&rm.paint.has(k)?k:'walls');wake()};
+const choose=k=>{sel=k;opt.watch=k?rm.it[k].position:null;pop.hidden=!k;bag.hidden=!!k;if(k){$('#name').textContent=NAME[k];$('#turn').hidden=!!WALL[k];$('#dye').hidden=!rm.paint?.has(k);ar.show(k,ar.P[k],true);if(edit&&tabNow==='list'){const c=shelfOf(k);book.cat===c&&c[1]==='-'?book.redraw():book.open(c)}}else ar.show(null);if(edit&&tabNow==='dye')dye.open(k&&rm.paint.has(k)?k:'walls');wake()};
 // 壁の家具が見える向きへ、カメラを回す
 const see=k=>{if(!WALL[k]||!ar.has(k))return;const a=[0,Math.PI/2,Math.PI,-Math.PI/2][face(ar.P[k][3])],n=now(),d=wrap(a,n.az);if(Math.abs(d)>1.05)go={...n,az:a+Math.sign(d)*.8}};
+// 2Dのお部屋にない家具の、一覧の種類（扉と吊るす家具・家電）
+const MORE=[['x-hang','扉・吊るす',['door','pendant','chandelier','planter']],['x-home','家電',['fridge','kitchen','tv','washer']]],shelfOf=k=>MORE.find(m=>m[2].includes(k))?.[0]||SLOT[k]||k;
+const bring=k=>{if(ar.has(k))return true;if(!ar.fetch(k)){tell('置ける場所がありません。ほかの家具を動かしてみてください。');return false}after();return true};
 // 下の箱の中身：レイアウト・家具の一覧・色と素材
-const tab=t=>{tabNow=t;if(t!=='lay')tip.classList.remove('on');root.dataset.tab=edit?t:'';$$('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));if(edit&&t==='list')book.open(sel?SLOT[sel]||sel:undefined);else book?.close();if(edit&&t==='dye')dye.open(sel&&rm.paint.has(sel)?sel:'walls');else dye?.close();wake()};
+const tab=t=>{tabNow=t;if(t!=='lay')tip.classList.remove('on');root.dataset.tab=edit?t:'';$$('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));if(edit&&t==='list')book.open(sel?shelfOf(sel):undefined);else book?.close();if(edit&&t==='dye')dye.open(sel&&rm.paint.has(sel)?sel:'walls');else dye?.close();wake()};
 const mode=(on,t='lay')=>{
   edit=on;grip();menu(false);times(false);body.classList.toggle('edit',on);grab=null;if(on){$('#msg').hidden=true;opt.hold=opt.auto;opt.auto=false;L.go('rest');cam('all');marks();turned=false;go=goal(undefined,true);tab(t);if(t==='lay')tell(HELP);say.textContent=NM+'：模様がえを見ています'}
   else{const t=seen;tab('lay');choose(null);opt.auto=opt.hold;tip.classList.remove('on');after();const a=t&&ar.has(t)&&L.OWN[t];
@@ -233,7 +237,8 @@ draw();
 dye=rm.paint&&panel(root,rm.paint,{name:k=>k==='walls'?'お部屋':NAME[k],save:()=>host.paint(rm.paint.fin),redo:v=>{remake(rm.deco,v);host.paint(rm.paint.fin)},done(){rm.night(opt.morn?-1:opt.night);shade(true,true);wake()},quick:wake,aim(r){if(r==='ceil'){cam('all');marks();go={t:[0,1.35,0],az:now().az,el:.05,d:far()}}else if(now().el<.1)go=goal(undefined,true)}});
 if(!dye)$('[data-tab=dye]').hidden=true;
 // ---- 家具の一覧（host.list をわたされた時だけ） ----
-if(host.list){book=catalog(root,S,cv,{list:host.list,calm,fin:()=>rm.paint?.fin,look:k=>{const n=k==='out'?'window':k;if(WALL[n])see(n)},
+if(host.list){book=catalog(root,S,cv,{list:host.list,calm,more:MORE,name:k=>NAME[k],has:k=>ar.has(k),sel:()=>sel,deco:()=>rm.deco,
+  put(k){if(bring(k)){choose(k);see(k)}book.redraw();if(!ar.saved)tell('この端末には保存できませんでした。')},fin:()=>rm.paint?.fin,look:k=>{const n=k==='out'?'window':k;if(WALL[n])see(n)},
   async pick(slot,id){const d=await host.list.put(slot,id);if(dead)return;remake(d);const k=slot==='out'?'window':slot==='cushion'?'nook':slot==='snack'?'table':slot;if(rm.it[k]){if(!ar.has(k)&&ar.fetch(k))after();if(ar.has(k)){choose(k);see(k)}}else choose(null);book.redraw();if(!ar.saved)tell('この端末には保存できませんでした。')}})}
 else{$('#pick').hidden=$('#swap').hidden=$('[data-tab=list]').hidden=true}
 
@@ -258,7 +263,7 @@ $('#shot').onclick=async()=>{if(shooting||!fr||S.r.getContext().isContextLost())
     if(!dead)await host.photo?.(pic)}catch(e){console.warn(e);$('#pt').textContent='うまく撮れませんでした。もう一度ためしてください。'}finally{shooting=false}};
 on('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||host.quiet?.())return;if(photo){e.preventDefault();return camera(false)}if(!small&&!edit&&!gaze)host.close()},true); // 投稿の画面が閉じるより先に見る（いっしょに閉じてしまわないように）
 $('#home').onclick=()=>host.close();
-say.textContent=NM+'：'+L.A.rest.say();marks();light();if(kept.length)tell('新しい家具「'+kept.join('・')+'」がふえました。置く所が足りないので「しまった家具」に入れてあります。「レイアウト」から出せます。',true);else if(host.hint)tell(host.hint,true);if(ar.news.length)tell('冷蔵庫・キッチン・テレビ・洗濯機が使えるようになりました。「レイアウト」の「くらしの配置」で、まとめて置けます。',true);
+say.textContent=NM+'：'+L.A.rest.say();marks();light();if(kept.length)tell('新しい家具「'+kept.join('・')+'」がふえました。置く所が足りないので「しまった家具」に入れてあります。「レイアウト」から出せます。',true);else if(host.hint)tell(host.hint,true);if(ar.news.length)tell('新しい家具が使えるようになりました：'+ar.news.map(k=>NAME[k]).join('・')+'。「家具の一覧」の「'+MORE.filter(m=>m[2].some(k=>ar.news.includes(k))).map(m=>m[1]).join('」「')+'」から置けます。',true);
 requestAnimationFrame(tick);
 // 閉じる時は、絵をかく道具をぜんぶ返す（ほかの配信アプリのじゃまをしないように）
 const close=()=>{if(dead)return;dead=true;stop.abort();book?.end();clearTimeout(meT);clearTimeout(note);clearTimeout(bye);clearTimeout(hintT);c.dispose();cv.removeEventListener('webglcontextlost',lost);S.s.traverse(o=>{o.geometry?.dispose();o.shadow?.dispose?.()});S.s.environment?.dispose();S.r.dispose();S.r.forceContextLoss();root.replaceChildren();root.className='';delete root.dataset.ready};

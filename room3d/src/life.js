@@ -3,7 +3,7 @@ import {Vector3,Quaternion,Euler,Box3,Group,Sprite,SpriteMaterial} from 'three';
 import {SEAT} from './room.js';
 import {TALL} from './pose.js';
 import {texOf} from './real.js';
-import {FLAT,WALL} from './plan.js';
+import {FLAT,WALL,CEIL} from './plan.js';
 import {AXIS,FEET} from './bed.js';
 const {sin,cos,abs,min,max,PI,hypot,atan2,floor,exp}=Math;
 const mix=(a,b,k)=>a+(b-a)*k,ease=t=>{t=max(0,min(1,t));return t*t*(3-2*t)},turn=(a,b)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d};
@@ -38,7 +38,7 @@ export function life(M,rm,FT,o,ar){
   function survey(){
     solid.length=0;rm.g.updateMatrixWorld(true);for(const k in bx)delete bx[k];
     for(const k in it){if(!ar.has(k))continue;bx[k]=ar.pl.box[k].clone().applyMatrix4(it[k].matrixWorld);
-      if(k==='snack'||FLAT[k]||WALL[k])continue;const q=it[k].position;solid.push({k,p:[q.x,q.y,q.z,it[k].rotation.y],m:bx[k].max.y>.55?.36:.25})}
+      if(k==='snack'||FLAT[k]||WALL[k]||CEIL[k])continue;const q=it[k].position;solid.push({k,p:[q.x,q.y,q.z,it[k].rotation.y],m:bx[k].max.y>.55?.36:.25})}
     for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)block[j*nx+i]=room(X(i),Z(j))<0?1:0;
   }
   // いちばん近い物までの、あき（マイナスならぶつかる）
@@ -130,6 +130,11 @@ export function life(M,rm,FT,o,ar){
       spot:()=>({near:[[1.02,.30],[1.02,.02],[1.02,.62],[-1.02,.30],[-1.02,.62],[.1,1.42],[-.4,1.42],[.5,1.42]].map(([x,z])=>at('bed',x,0,z)),seat:at('bed',0,AXIS,FEET),r:it.bed.rotation.y,lie:1}),
       on(){it.bed.userData.tuck(.01)},off(){it.bed.userData.tuck(0)},
       pose(t,dt){const b=sin(t*1.5);const pj=o.pj?.()?1:0;it.bed.userData.tuck(min(1,.01+t/.5),b,pj);if(!(hi>0)&&t>1)shut=1;if(t>2&&every(t,dt,1.9))pop('zz',at('bed',.24,1.12,-.42),[.12,.26,.05]);return{armL:[.22,pj?-.10:-.36,.06],armR:[.22,pj?-.10:-.36,.06],head:[.62+b*.012,.16+sin(t*.23)*.12,sin(t*.17)*.05]}}},
+    // 扉：あけて外をのぞき、手をふって、しめる
+    door:{say:()=>o.morn?'朝の空気を入れています':o.night===1?'戸じまりをしています':'だれか来たかな？と、外をのぞいています',dur:15,az:.66,
+      spot:()=>({near:[[.20,1.02],[.30,1.10],[.10,1.12],[.24,1.3]].map(([x,z])=>at('door',x,0,z).setY(0)),r:it.door.rotation.y+PI}),off(){it.door.userData.open(0)},
+      pose(t,dt){const c=t%9.4,d=win(c,1.1,7.6,.9),r=max(win(c,.3,1.5,.4),win(c,7.1,8.2,.4)),l=win(c,2.3,3.9,.5),w=o.night===1?0:win(c,4.3,6.7,.35);it.door.userData.open(d);if(w>.5)joy=1;gape=w>.3?.75:l*.45;if(w>.95&&every(t,dt,.9))pop(o.morn?'note':'heart',top(.5,2.5,.1),[.06,.3,.04]);
+        return{side:sin(t*1.6)*.02*l,armL:[.30,mix(-.30,-.20,l),.10],armR:[mix(mix(.30,.02,r),.42,w),mix(mix(-.30,.04,r),.14+sin(t*9)*.10,w),mix(mix(.05,.42,r),.12,w)],head:[-.05*l,sin(t*1.3)*.30*l,mix(0,.13,w)],chest:[.09*max(r,l),0,0],lift:w>.9?abs(sin(t*6))*.05:0}}},
     // 冷蔵庫：扉をあけて、こっそりつまみ食い
     fridge:{say:()=>o.night===1?'こっそり夜食をさがしています':'つまみ食いをしています',dur:19,az:.66,
       spot:()=>({near:[[.16,.98],[.28,1.04],[.02,1.06]].map(([x,z])=>at('fridge',x,0,z).setY(0)),r:it.fridge.rotation.y+PI}),off(){it.fridge.userData.open(0);hold.berry.visible=false},
@@ -158,7 +163,7 @@ export function life(M,rm,FT,o,ar){
       pose:t=>o.watch?{turn:turn(cam,atan2(o.watch.x-g.position.x,o.watch.z-g.position.z)),head:[max(-.3,min(.18,(.7-o.watch.y)*.22)),0,sin(t*2.2)*.05],armL:REST,armR:REST}:({head:[0,sin(t*.9)*.22,sin(t*1.3)*.05],armL:[.298,-.313,.03],armR:[.298,-.313,.03]})},
   };
   // ---- 進み方：walk 歩く → hop 乗る → do する → down おりる ----
-  const NEED={sofa:'sofa',tea:'table',desk:'desk',nook:'nook',flowers:'flowers',trophy:'trophy',stars:'mobile',shelf:'shelf',sun:'window',sleep:'bed',fridge:'fridge',kitchen:'kitchen',tv:'tv',washer:'washer'};
+  const NEED={sofa:'sofa',tea:'table',desk:'desk',nook:'nook',flowers:'flowers',trophy:'trophy',stars:'mobile',shelf:'shelf',sun:'window',sleep:'bed',fridge:'fridge',kitchen:'kitchen',tv:'tv',washer:'washer',door:'door'};
   let act='rest',ph='do',t=0,wt=0,line=[],sp={near:g.position,r:cam},shut=0,hop=null,next=null,hi=0,face=cam,blink=2,extra=0,bake=1;
   g.position.set(me[0],0,me[1]);g.rotation.y=cam;foot=g.position.clone();survey();{const[x,z]=snap(...me);g.position.set(x,0,z);foot.copy(g.position)}sp={near:g.position.clone(),r:cam};
   const log=[];
@@ -210,10 +215,10 @@ export function life(M,rm,FT,o,ar){
     flyers(dt);
     const bk=bake;bake=0;return{moved:moved||lift>.01||!!p.turn||!!p.side,bake:bk&&(ph==='do'?'with':'without')};
   }
-  const bag={morn:{kitchen:4,fridge:1,washer:3,sleep:1,sun:6,tea:4,flowers:4,desk:1,nook:1,shelf:2,dance:2},day:{kitchen:2,fridge:3,tv:3,washer:3,sleep:1,sun:1,sofa:2,tea:3,desk:3,nook:2,flowers:3,trophy:2,stars:2,shelf:2,dance:2},eve:{kitchen:5,fridge:1,tv:4,sun:2,sofa:3,tea:3,desk:2,nook:3,flowers:1,trophy:1,stars:2,shelf:2,dance:2},night:{tv:3,fridge:2,sleep:9,sun:2,sofa:3,tea:2,desk:3,nook:3,stars:2,shelf:1}};
+  const bag={morn:{door:3,kitchen:4,fridge:1,washer:3,sleep:1,sun:6,tea:4,flowers:4,desk:1,nook:1,shelf:2,dance:2},day:{door:3,kitchen:2,fridge:3,tv:3,washer:3,sleep:1,sun:1,sofa:2,tea:3,desk:3,nook:2,flowers:3,trophy:2,stars:2,shelf:2,dance:2},eve:{door:2,kitchen:5,fridge:1,tv:4,sun:2,sofa:3,tea:3,desk:2,nook:3,flowers:1,trophy:1,stars:2,shelf:2,dance:2},night:{door:1,tv:3,fridge:2,sleep:9,sun:2,sofa:3,tea:2,desk:3,nook:3,stars:2,shelf:1}};
   const pick=()=>{const b={...bag[o.morn?'morn':o.night===1?'night':o.night?'eve':'day']};delete b[act];for(const k in b)if(!find(k))delete b[k];let r=Math.random()*Object.values(b).reduce((a,v)=>a+v,0);for(const k in b)if((r-=b[k])<0)return k;return'rest'};
   // 今の置き方で、行けない場所の名前
   const lost=()=>Object.keys(NEED).filter(k=>ar.has(NEED[k])&&!find(k));
-  const OWN={bed:'sleep',sofa:'sofa',lamp:'sofa',table:'tea',snack:'tea',stool:'tea',stool2:'tea',desk:'desk',chair:'desk',nook:'nook',yarn:'nook',flowers:'flowers',trophy:'trophy',chest:'trophy',mobile:'stars',plant:'stars',window:'sun',shelf:'shelf',frame:'shelf',rug:'dance',fridge:'fridge',kitchen:'kitchen',tv:'tv',washer:'washer'};
+  const OWN={bed:'sleep',sofa:'sofa',lamp:'sofa',table:'tea',snack:'tea',stool:'tea',stool2:'tea',desk:'desk',chair:'desk',nook:'nook',yarn:'nook',flowers:'flowers',trophy:'trophy',chest:'trophy',mobile:'stars',plant:'stars',window:'sun',shelf:'shelf',frame:'shelf',rug:'dance',fridge:'fridge',kitchen:'kitchen',tv:'tv',washer:'washer',door:'door'};
   return{grip,get cam(){return cam},look(a){cam=a;if(act==='rest'||act==='dance'){sp.r=a;bake=1}},get lying(){return lying()},at,lost,dodge,find,NEED,step,go,poke,pick,survey,path,room,solid,log,A,OWN,bx,snap,bake(){bake=1},talk(s=1.6){chat=s},wink(){if(shut)return;blink=max(blink,1);M.eyes.forEach(e=>{e.scale.y=.098})},get act(){return act},get phase(){return ph},get t(){return t},get spot(){return sp},say:()=>ph==='do'?A[act].say():null};
 }

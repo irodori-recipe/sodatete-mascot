@@ -8,6 +8,7 @@ import {studio} from './studio.js';
 import {bedOf} from './bed.js';
 import {theme as zipTheme} from './zip.js';
 import {kaden} from './kaden.js';
+import {hangs} from './hang.js';
 import {paints} from './paint.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -179,9 +180,9 @@ const FR={
   flowers(){let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647;return F.flowers({wood:wood(),soil:col('#4a3626',1),bloom(g){const st=col('#7f8f63',.8),st2=col('#66784f',.8),v=[col('#8d7bb0',.95),col('#a493c4',.95)];for(let i=0;i<34;i++){const x=(r()-.5)*.68,z=(r()-.5)*.16,h=.20+r()*.16,dx=(r()-.5)*.12,dz=(r()-.5)*.12;put(g,tube([[x,.19,z],[x+dx*.4,.19+h*.6,z+dz*.4],[x+dx,.19+h,z+dz]],.0032,i%2?st:st2,5));if(i%4===3)continue;for(let j=0;j<4;j++){const o=ball(1,v[(i+j)%2],7);put(g,o,x+dx,.19+h+j*.017,z+dz,{r:[dz*2,j,-dx*2]});o.scale.set(.0135-j*.0022,.012,.0135-j*.0022)}}for(let i=0;i<44;i++){const x=(r()-.5)*.72,z=(r()-.5)*.2,h=.09+r()*.11;put(g,tube([[x,.19,z],[x+(r()-.5)*.05,.19+h*.6,z],[x+(r()-.5)*.12,.19+h,z+(r()-.5)*.10]],.0045,i%2?st:st2,4))}}})},
 };
 // 2Dにない家具は、対になる家具のテーマに合わせる
-export const SLOT={nook:'cushion',yarn:'cushion',stool:'table',stool2:'table',desk:'shelf',chair:'shelf',chest:'trophy',flowers:'plant',bed:'sofa',fridge:'trophy',kitchen:'trophy',tv:'shelf',washer:'plant'};
+export const SLOT={nook:'cushion',yarn:'cushion',stool:'table',stool2:'table',desk:'shelf',chair:'shelf',chest:'trophy',flowers:'plant',bed:'sofa',fridge:'trophy',kitchen:'trophy',tv:'shelf',washer:'plant',door:'window',pendant:'lamp',chandelier:'lamp',planter:'plant'};
 // 家電。色は、入れかわりにしまう家具（本棚・トロフィー棚・植物）のテーマに合わせる
-const KD=kaden({put,box,turn,tube,ball,mat,col,tex,wood,pad,look:k=>TH[k]?.look});
+const KP={put,box,turn,tube,ball,mat,col,tex,wood,pad,look:k=>TH[k]?.look},KD={...kaden(KP),...hangs({...KP,star,cloth:c=>Q.cloth(c),basket:()=>Q.basket(),leafTex,glow})};
 const make=(k,d)=>{const s=SLOT[k]||k,T=themeOf(d,s),id=d?.[s]||'';if(KD[k])return KD[k](T?id.split('-')[0]:edge<1?'real':'');if(edge<1&&!T&&FR[k]&&!(k==='frame'&&MONO.test(id)))return FR[k](k==='window'?(/^(out-\w+|\w+-out)$/.test(d?.out)?d.out:''):k==='frame'&&/^art-/.test(id)?id:'');if(k==='nook')return F.nook(T);if(/^stool/.test(k)){const c=T?.stool;return c?F.stool(c[k==='stool'?0:1],T.stoolLeg()):F[k]()}if(k==='window')return(T||F).window(/^(out-\w+|\w+-out)$/.test(d?.out)?d.out:'');if(k==='frame')return T?T.frame(id):MONO.test(id)?TH.studio.frame(id):F.frame(/^art-/.test(id)?id:'');return(T?.[k]||F[k])()};
 // 天井の高さ H。お部屋の広さは W（幅）× D（奥行）。家具の大きさはどの広さでも同じで、置く場所だけ変わる
 const H=2.95;
@@ -191,16 +192,16 @@ export const SIZE={
   now:{W:4.8,D:4.8,me:[-.05,1.0],place:{rug:[.25,0,.55,0],sofa:[.45,0,-1.80,0],table:[1.62,0,-.35,0],snack:[1.62,.61,-.35,.5],shelf:[-2.17,0,-.55,Math.PI/2],window:[.45,1.25,-2.4,0],frame:[-2.4,1.75,.95,Math.PI/2],lamp:[2.02,0,-1.95,0],plant:[-1.68,0,-1.88,.4]}},
   a:wide(6.4,4.8,-.30,.45),b:wide(7.2,5.4,-.30,.45)};
 // 決まったお部屋（案Bの広さ）。背の高い物は壁ぎわ、低い物は手前。真ん中はめめの通り道
-SIZE.home={...SIZE.b,place:{...SIZE.b.place,bed:[-2.95,0,-1.64,0],sofa:[-.12,0,-2.10,0],window:[-.12,1.25,-2.7,0],lamp:[1.38,0,-2.25,0],shelf:[-3.37,0,.17,Math.PI/2],frame:[-3.6,1.75,1.30,Math.PI/2],plant:[-1.82,0,-2.11,.4],trophy:[2.50,1.52,-2.7,0],mobile:[-2.05,2.62,-2.7,0],chest:[2.50,0,-2.44,0],desk:[-3.24,0,1.42,Math.PI/2],chair:[-2.60,0,1.40,Math.PI/2],stool:[2.02,0,1.34,0],stool2:[3.20,0,-.44,.6],nook:[.35,0,2.02,.10],yarn:[1.42,0,2.32,.4],flowers:[2.98,0,2.42,0],fridge:[1.71,0,-2.38,0],kitchen:[2.76,0,-2.38,0],tv:[-3.37,0,.06,Math.PI/2],washer:[-1.96,0,-2.38,0]}};
+SIZE.home={...SIZE.b,place:{...SIZE.b.place,bed:[-2.95,0,-1.64,0],sofa:[-.12,0,-2.10,0],window:[-.12,1.25,-2.7,0],lamp:[1.38,0,-2.25,0],shelf:[-3.37,0,.17,Math.PI/2],frame:[-3.6,1.75,1.30,Math.PI/2],plant:[-1.82,0,-2.11,.4],trophy:[2.50,1.52,-2.7,0],mobile:[-2.05,2.62,-2.7,0],chest:[2.50,0,-2.44,0],desk:[-3.24,0,1.42,Math.PI/2],chair:[-2.60,0,1.40,Math.PI/2],stool:[2.02,0,1.34,0],stool2:[3.20,0,-.44,.6],nook:[.35,0,2.02,.10],yarn:[1.42,0,2.32,.4],flowers:[2.98,0,2.42,0],fridge:[1.71,0,-2.38,0],kitchen:[2.76,0,-2.38,0],tv:[-3.37,0,.06,Math.PI/2],washer:[-1.96,0,-2.38,0],door:[3.6,0,1.52,-Math.PI/2],pendant:[2.60,H,.45,0],chandelier:[-.30,H,.45,0],planter:[1.02,H,-2.22,0]}};
 // 家電を使う「くらしの配置」。本棚・観葉植物・チェストをしまって、そこに家電を置く
-SIZE.home.life={out:['shelf','plant','chest'],place:{sofa:[-.44,0,-2.10,0],window:[-.44,1.25,-2.7,0],lamp:[1.05,0,-2.36,0],trophy:[2.68,1.80,-2.7,0]}};
+SIZE.home.life={out:['shelf','plant','chest','door','pendant','chandelier','planter'],place:{sofa:[-.44,0,-2.10,0],window:[-.44,1.25,-2.7,0],lamp:[1.05,0,-2.36,0],trophy:[2.68,1.80,-2.7,0]}};
 export const PLACE=SIZE.now.place;
 // 家具1つの中の、同じ材質の部品をまとめて、描く回数をへらす（家具どうしはまとめない＝1つずつ動かせる）
 function pack(g){const by=new Map,out=[];g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert();
   const walk=o=>{for(const c of o.children){if(c.userData.live)continue;if(c.isMesh&&!c.material.transparent&&!c.children.length){const k=c.material.uuid+c.castShadow;(by.get(k)??by.set(k,[]).get(k)).push(c)}else walk(c)}};walk(g);
   for(const list of by.values()){if(list.length<2)continue;const geo=list.map(m=>{let q=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();for(const n in q.attributes)if(!['position','normal','uv','uv1'].includes(n))q.deleteAttribute(n);return q.applyMatrix4(inv.clone().multiply(m.matrixWorld))});
     const m=new Mesh(mergeGeometries(geo),list[0].material);m.castShadow=list[0].castShadow;m.receiveShadow=true;list.forEach(o=>o.removeFromParent());out.push(m)}
-  out.forEach(m=>g.add(m))}
+  out.forEach(m=>g.add(m));for(const c of g.children)if(c.userData.merge)pack(c)}
 // めめが手に持つ物（カップ・絵本・じょうろ）
 function hands(mug,pack){const c=new Group;if(mug)mug(c,-.06);else cup(c,0,-.06,0,'#f7eedb');
   const b=new Group,cv=col('#d9785a');for(const s of[-1,1]){const w=new Group;w.rotation.z=s*.22;put(w,box(.155,.012,.20,.004,cv),s*.078,0,0);put(w,box(.146,.016,.188,.004,col('#fdf6e6',.9)),s*.075,.012,0);b.add(w)}const pg=new Group;put(pg,box(.142,.003,.184,.001,col('#fdf6e6',.9)),.073,0,0);pg.position.y=.022;b.add(pg);b.userData.page=pg;

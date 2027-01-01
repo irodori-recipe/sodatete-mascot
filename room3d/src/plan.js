@@ -1,11 +1,12 @@
 // 家具の足もとの形と、「置ける・置けない」のきまり。もようがえ（arrange.js）と、めめの道さがし（life.js）の両方で使う
 import {Box3,Matrix4} from 'three';
 const {sin,cos,hypot,max,min,abs,PI}=Math;
-export const NAME={rug:'ラグ',sofa:'ソファ',table:'お茶のテーブル',shelf:'本棚',window:'窓',frame:'額の絵',lamp:'フロアランプ',plant:'観葉植物',trophy:'トロフィー棚',mobile:'星のモビール',chest:'チェスト',desk:'配信デスク',chair:'いす',stool:'赤いスツール',stool2:'白いスツール',nook:'絵本コーナー',bed:'ベッド',yarn:'毛糸のかご',flowers:'お花の木箱',fridge:'冷蔵庫',kitchen:'キッチン',tv:'テレビ',washer:'洗濯機'};
-export const OPT={fridge:1,kitchen:1,tv:1,washer:1}; // えらんで置く家具。はじめは「しまった家具」に入っている
-export const WALL={window:1,frame:1,trophy:1,mobile:1},FLAT={rug:1},LOW={rug:1,nook:1},ON={snack:'table'};
+export const NAME={rug:'ラグ',sofa:'ソファ',table:'お茶のテーブル',shelf:'本棚',window:'窓',frame:'額の絵',lamp:'フロアランプ',plant:'観葉植物',trophy:'トロフィー棚',mobile:'星のモビール',chest:'チェスト',desk:'配信デスク',chair:'いす',stool:'赤いスツール',stool2:'白いスツール',nook:'絵本コーナー',bed:'ベッド',yarn:'毛糸のかご',flowers:'お花の木箱',fridge:'冷蔵庫',kitchen:'キッチン',tv:'テレビ',washer:'洗濯機',door:'扉',pendant:'ペンダントライト',chandelier:'シャンデリア',planter:'吊るす植物'};
+export const OPT={fridge:1,kitchen:1,tv:1,washer:1,door:1,pendant:1,chandelier:1,planter:1}; // えらんで置く家具。はじめは「しまった家具」に入っている
+export const WALL={window:1,frame:1,trophy:1,mobile:1,door:1},STAND={door:1},CEIL={pendant:1,chandelier:1,planter:1},FLAT={rug:1},LOW={rug:1,nook:1},ON={snack:'table'};
+// STAND＝壁の家具のうち、床に立つ物（高さは変えない）。CEIL＝天井から吊るす物（めめは下を通れる）
 // 丸い物の半径（置く時・めめがよける時）
-const ROUND={table:[.56,.56],stool:[.23,.22],stool2:[.23,.22],lamp:[.27,.20],plant:[.36,.27],yarn:[.23,.22],chair:[.25,.25]};
+const ROUND={table:[.56,.56],stool:[.23,.22],stool2:[.23,.22],lamp:[.27,.20],plant:[.36,.27],yarn:[.23,.22],chair:[.25,.25],pendant:[.27,.27],chandelier:[.56,.56],planter:[.30,.30]};
 const OVAL={rug:[1.5,1.05],nook:[.76,.60]};
 export const HIGH=2.95; // 天井
 // 壁の家具がどの面にあるか。0 奥・1 左・2 手前・3 右
@@ -25,8 +26,8 @@ export function plan(it,{W,D}){
   const spin=(L,[x,,z,r])=>{const c=cos(r),s=sin(r);return L.map(([u,v])=>[x+u*c+v*s,z-u*s+v*c])};
   const cross=(A,B)=>{for(const[P,Q]of[[A,B],[B,A]])for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],nx=a[1]-c[1],nz=c[0]-a[0];let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const p of P){const d=p[0]*nx+p[1]*nz;a0=min(a0,d);a1=max(a1,d)}for(const p of Q){const d=p[0]*nx+p[1]*nz;b0=min(b0,d);b1=max(b1,d)}const e=.004*hypot(nx,nz);if(a1<=b0+e||b1<=a0+e)return false}return true};
   // お部屋からはみ出さないところへ
-  const keep=(k,p)=>{p=[...p];
-    if(WALL[k]){const q=box[k],i=side(p[3]),x=i&1,L=x?D:W,n=i===1||i===2,u=max(-L/2-(n?-q.max.x:q.min.x)+.03,min(L/2-(n?-q.min.x:q.max.x)-.03,x?p[2]:p[0]));p[1]=max(.20-q.min.y,min(HIGH-.02-q.max.y,p[1]));return x?[i===1?-W/2:W/2,p[1],u,i===1?PI/2:-PI/2]:[u,p[1],i?D/2:-D/2,i?PI:0]}
+  const keep=(k,p)=>{p=[...p];if(CEIL[k])p[1]=HIGH;
+    if(WALL[k]){const q=box[k],i=side(p[3]),x=i&1,L=x?D:W,n=i===1||i===2,u=max(-L/2-(n?-q.max.x:q.min.x)+.03,min(L/2-(n?-q.min.x:q.max.x)-.03,x?p[2]:p[0]));p[1]=STAND[k]?0:max(.20-q.min.y,min(HIGH-.02-q.max.y,p[1]));return x?[i===1?-W/2:W/2,p[1],u,i===1?PI/2:-PI/2]:[u,p[1],i?D/2:-D/2,i?PI:0]}
     let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const[x,z]of spin(full[k],p)){x0=min(x0,x);x1=max(x1,x);z0=min(z0,z);z1=max(z1,z)}
     p[0]+=max(0,-W/2+.02-x0)-max(0,x1-W/2+.01);p[2]+=max(0,-D/2+.02-z0)-max(0,z1-D/2+.01);return p};
   const inside=(k,p)=>{const q=keep(k,p);return hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])<1e-6};
