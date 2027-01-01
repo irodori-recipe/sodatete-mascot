@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+const rd=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
+const c={localStorage:{getItem:()=>null,setItem(){}},console};c.window=c;vm.createContext(c);vm.runInContext(['js/data.js','data/companions.js','data/events.js','data/news.js','data/furniture.js','js/tooldata.js','js/core.js','js/jewel.js','data/notice.js','js/menu.js'].map(f=>rd('app/'+f)).join('\n')+'\n;globalThis.T={ntList,ntNew,ntDay,NT_KIND,normalize,dayKey}',c);
+const T=c.T,N=c.NOTICES,J=x=>JSON.parse(JSON.stringify(x));
+test('お知らせの一覧：番号は新しい順で重ならず、日付・種類・文がそろっている',()=>{assert.ok(N.length);const id=J(N.map(n=>n[0]));assert.deepEqual(id,[...new Set(id)].sort().reverse());
+  for(const[i,k,t,p,b]of N){assert.match(i,/^\d{8}[a-z]$/);const d=T.ntDay(i);assert.equal(T.dayKey(new Date(d+'T12:00')),d);assert.ok(Object.hasOwn(T.NT_KIND,k),i);assert.ok(t&&p.length&&p.every(x=>x.trim()),i);assert.doesNotMatch(t+p.join(),/[<>]/);if(b)assert.equal(b.length,2)}});
+test('お知らせのボタンは、ほんとうにある操作だけ',()=>{const src=fs.readdirSync(new URL('../app/js/',import.meta.url)).map(f=>rd('app/js/'+f)).join('\n');for(const n of N)if(n[4]){const k=n[4][1].split(':')[0];assert.match(src,new RegExp(`[{,\\s]${k}(\\(|,)`),k)}});
+test('まだ読んでいない数：読んだら0。先の日付は出ない。30日より前は数えない',()=>{c.NOTICES=[['20270201a','info','先',['x']],['20270110b','new','b',['x']],['20270110a','new','a',['x']],['20261201a','fix','前',['x']]];
+  assert.deepEqual(J(T.ntList('2027-01-10').map(n=>n[0])),['20270110b','20270110a','20261201a']);assert.equal(T.ntNew({ntc:''},'2027-01-10').length,2);assert.equal(T.ntNew({ntc:'20270110a'},'2027-01-10').length,1);assert.equal(T.ntNew({ntc:'20270110b'},'2027-01-10').length,0);assert.equal(T.ntNew({ntc:'20270110b'},'2027-02-01').length,1);assert.equal(T.ntNew({},'2027-01-09').length,0);c.NOTICES=N});
+test('読んだ所の記録は、古い記録やおかしな値でも使える',()=>{assert.equal(T.normalize({}).ntc,'');assert.equal(T.normalize({ntc:'20261231a'}).ntc,'20261231a');for(const x of[1,null,'<b>','2026'])assert.equal(T.normalize({ntc:x}).ntc,'')});
+test('お知らせは、いつも新しいものを取りに行く',()=>{assert.match(rd('pwa/sw.js'),/\(news\|events\|words\|notice\)/);assert.match(rd('scripts/build.mjs'),/'data\/notice\.js'/)});
+test('新しいメニューは、合図のある端末だけ',()=>{assert.match(rd('app/js/menu.js'),/if\(!jwOn\(\)\)return;/);assert.match(rd('app/js/app.js'),/if\(window\.mnNav\)return/)});

@@ -57,10 +57,10 @@ function room(lv){
 const lvBar=()=>{const l=level(),a=needXP(l),b=l<100?needXP(l+1):a+1;return l>=100?100:Math.round((S.xp-a)/(b-a)*100)};
 function hud(){const u=nextUnlock();
   $('#hud').innerHTML=`<button class="lv" data-a="road" aria-label="レベル${level()}。成長の記録をひらく"><b><small>Lv</small>${level()}</b><span>${esc(nm())}<i class="bar" style="font-style:normal"><i style="width:${lvBar()}%"></i></i>${u?`${esc(u.names[0])}まで ${u.xp} XP`:'伝説の相棒！'}</span></button><button class="coin" data-a="closet" aria-label="グロウジュエル${S.coins}こ。クローゼットガチャをひらく">${coin}${S.coins}</button><button class="rnd" data-a="settings" aria-label="設定">${ic('gear')}</button>`;}
-function nav(){const N=S.owned.filter(i=>!S.seen.includes(i)&&i!=='outfit-salopette').length;
+function nav(){if(window.mnNav)return void($('#nav').innerHTML=mnNav());const N=S.owned.filter(i=>!S.seen.includes(i)&&i!=='outfit-salopette').length;
   $('#nav').innerHTML=[['home','ホーム','home'],['tools','ツール','grid'],['dress','着せ替え','shirt'],['zukan','図鑑','book']].map(([k,n,i])=>`<button data-a="go:${k}" ${tab===k?'aria-current="page"':''} style="position:relative">${ic(i)}${n}${k==='dress'&&N?`<span class="badge">${N}</span>`:''}</button>`).join('');}
 const guide=(t,mv='tilt')=>`<div class="guide" data-mv="${mv}"><button class="g" data-a="poke" aria-label="${esc(nm())}をなでる">${mascot()}</button><p>${esc(t)}</p></div>`;
-function views(){return{home:vHome,tools:vTools,dress:vDress,zukan:vZukan}[tab]()}
+function views(){return{home:vHome,tools:vTools,dress:vDress,zukan:vZukan,play:window.mnPlay}[tab]()}
 function render(keep){hud();nav();const v=$('#view'),y=v.scrollTop;window.room3Park?.();v.innerHTML=views();window.room3Place?.();v.scrollTop=keep?y:0;const g=v.querySelector('.guide');if(g&&!keep)setTimeout(()=>act(g,g.dataset.mv),250)}
 // 読みこみ途中はアイコンがまだないので、ある物だけ出す（home.js が最後にもう一度描く）
 // 広い画面だけに出す、このあとの予定と、よく使う道具（css/wide.css で切りかえ）
@@ -73,9 +73,9 @@ function vHome(){
    :n?`<button class="note${thumbOf(n)?' hasth':''}" data-a="streams">${thumbOf(n)||ic('cal')}<div><small>つぎの配信まで あと${left(n.at)}</small><strong>${esc(n.title)}</strong><small>${fmt(n.at)}</small></div>${ic('next')}</button>`
    :`<button class="note" data-a="addstream">${ic('cal')}<div><strong>つぎの配信を登録しよう</strong><small>準備のタイミングを<span class="nb">${esc(nm())}が</span>お知らせするよ</small></div>${ic('plus')}</button>`;
   const h3=window.room3Home?.();
-  return `<div class="home"><div class="room${h3?' r3h':''}">${h3?'<div id="r3slot"></div>':room(level())}${window.homeTop?.()||''}${h3?window.room3Top():''}<div class="bub" id="bub"${h3==='visit'?' hidden':''}>${bubIn(say)}</div>
-   <div class="scs l"><button class="sc" data-a="dues">${ic('bell')}おしらせ${d.length?`<span class="badge">${d.length}</span>`:''}</button><button class="sc" data-a="cal">${ic('cal')}予定</button>${window.room3Btn?.()||''}</div>
-   <div class="scs r"><button class="sc" data-a="talk">${ic('chat')}おはなし</button><button class="sc" data-a="closet">${ic('cap')}ガチャ</button>${h3?window.room3Big():window.rmBtn?.()||''}</div>
+  return `<div class="home${window.mnHome?' mn':''}"><div class="room${h3?' r3h':''}">${h3?'<div id="r3slot"></div>':room(level())}${window.homeTop?.()||''}${h3?window.room3Top():''}<div class="bub" id="bub"${h3==='visit'?' hidden':''}>${bubIn(say)}</div>
+   ${window.mnHome?mnHome(d.length):`<div class="scs l"><button class="sc" data-a="dues">${ic('bell')}おしらせ${d.length?`<span class="badge">${d.length}</span>`:''}</button><button class="sc" data-a="cal">${ic('cal')}予定</button>${window.room3Btn?.()||''}</div>
+   <div class="scs r"><button class="sc" data-a="talk">${ic('chat')}おはなし</button><button class="sc" data-a="closet">${ic('cap')}ガチャ</button>${h3?window.room3Big():window.rmBtn?.()||''}</div>`}
    ${h3?'':abed()?roomBed(`<button class="stage lie" data-a="poke" id="stage" aria-label="${esc(nm())}をなでる">${mascot({cls:'sleepy'})}</button>`):`<button class="stage" data-a="poke" id="stage" aria-label="${esc(nm())}をなでる"><span class="shadow"></span>${mascot({cls:slot()==='late'?'sleepy':''})}</button>`}</div>
    <div class="dock">${window.mvNote?.()||''}${window.syNote?.()||''}${window.homeNow?.()||''}${window.jwNow?.()||''}${card}${window.homeTopic?.()||''}<div class="two"><button class="btn pri" data-a="live">${ic('mic')}配信モード</button><button class="btn" data-a="reflect">${ic('pen')}ふりかえり</button></div>${homeWide()}</div></div>`;
 }
@@ -86,24 +86,24 @@ const TOOLS=[['配信のまえ',[['cal','cal','カレンダー'],['rank','rank',
   ['配信のあと',[['reflect','pen','ふりかえり'],['report','chart','レポート'],['result','frame','リザルト'],['album','img','サムネ<wbr>アルバム']]],
   ['企画とお礼',[['lots','cap','配信用ガチャ'],['wheels','wheel','ルーレット'],['panels','panel','パネル開け'],['vows','ban','禁止・<br>筋トレ'],['gifts','gift','返礼品',()=>S.gives.filter(g=>!g.done).length],['songs','song','楽曲申請']]]],MAXPIN=6;
 let pinning=false;
-function vTools(){const all=TOOLS.flatMap(g=>g[1]),pins=S.tpins.map(k=>all.find(t=>t[0]===k)).filter(Boolean),T=t=>TILE(t[0],t[1],t[2],t[3]?.()||''),E=t=>{const n=S.tpins.indexOf(t[0])+1;return`<button class="tile pk" data-a="pin:${t[0]}" aria-pressed="${n>0}">${ic(t[1])}${t[2]}${n?`<span class="badge">${n}</span>`:''}</button>`};
+function vTools(){const all=TOOLS.flatMap(g=>g[1]),G=window.mnPlay?TOOLS.filter(g=>g[0]!=='相棒とあそぶ'):TOOLS,pins=S.tpins.map(k=>all.find(t=>t[0]===k)).filter(Boolean),T=t=>TILE(t[0],t[1],t[2],t[3]?.()||''),E=t=>{const n=S.tpins.indexOf(t[0])+1;return`<button class="tile pk" data-a="pin:${t[0]}" aria-pressed="${n>0}">${ic(t[1])}${t[2]}${n?`<span class="badge">${n}</span>`:''}</button>`};
   if(pinning)return`<div class="page"><div class="pinh"><div><strong>ピン留めする道具をえらんでね</strong><small>えらんだ順に${MAXPIN}個まで（いま${pins.length}個）</small></div><button class="btn pri sm" data-a="pinok">できた！</button></div>${TOOLS.map(([h,L])=>`<h2>${h}</h2><div class="tiles">${L.map(E).join('')}</div>`).join('')}</div>`;
   return`<div class="page">${guide('今日はなにをする？ひとつだけでも、じゅうぶんだよ')}
   <div class="row bgr"><h2>よく使う道具</h2><button class="btn sm" data-a="pinsel">${ic('pin')}${pins.length?'えらび直す':'ピン留めする'}</button></div>${pins.length?`<div class="tiles">${pins.map(T).join('')}</div>`:'<p class="sub">よく使う道具をピン留めすると、ここに並びます。</p>'}
-  ${TOOLS.map(([h,L])=>`<h2>${h}</h2><div class="tiles">${L.map(T).join('')}</div>`).join('')}</div>`}
+  ${G.map(([h,L])=>`<h2>${h}</h2><div class="tiles">${L.map(T).join('')}</div>`).join('')}</div>`}
 const how=i=>i.how==='level'?`Lv${i.n}でもらえる`:i.how==='season'?`${i.n.join('・')}月にもらえる`:i.how==='gacha'?'ガチャでもらえる':i.how==='gift'?'素材の購入特典':'はじめから';
 // お気に入りのハート。はずしたものは、画面を切りかえるまでその場に残す
 const favB=(id,n)=>`<button class="hb" data-a="fav:${id}" aria-pressed="${S.favs.includes(id)}" aria-label="${esc(n)}をお気に入りにする">${ic('heart')}</button>`;
 function vDress(){
   const f=i=>filt==='all'||(filt==='fav'?owns(i.id)&&S.favs.includes(i.id):['outfit','head','acc'].includes(filt)?i.slot===filt:i.slot==='outfit'&&i.tag===filt);
   const its=ITEMS.filter(f).sort((a,b)=>owns(b.id)-owns(a.id));
-  return `<div class="page"><div class="fitw"><div class="fit" id="fit"><button data-a="poke" style="display:block;width:100%" aria-label="${esc(nm())}をなでる">${mascot()}</button></div><div class="chips">${[['all','すべて'],['fav',ic('heart')+'お気に入り'],['outfit','服'],['head','あたま'],['acc','小物'],['cute','服：かわいい'],['cool','服：かっこいい'],['any','服：どっちでも']].map(([k,n])=>`<button data-a="filt:${k}" aria-pressed="${filt===k}">${n}</button>`).join('')}</div></div>
+  return `<div class="page">${window.mnMate?.()||''}<div class="fitw"><div class="fit" id="fit"><button data-a="poke" style="display:block;width:100%" aria-label="${esc(nm())}をなでる">${mascot()}</button></div><div class="chips">${[['all','すべて'],['fav',ic('heart')+'お気に入り'],['outfit','服'],['head','あたま'],['acc','小物'],['cute','服：かわいい'],['cool','服：かっこいい'],['any','服：どっちでも']].map(([k,n])=>`<button data-a="filt:${k}" aria-pressed="${filt===k}">${n}</button>`).join('')}</div></div>
   <div class="two"><button class="btn sm" data-a="random">おまかせコーデ</button><button class="btn sm" data-a="strip">ぜんぶ外す</button></div>${file('zip',ic('box')+'購入特典を受け取る','btn sm wide')}
   <div class="grid">${its.map(i=>{const own=owns(i.id),on=S.equip[i.slot]===i.id;const b=`<button class="it ${own?'':'lock'}" data-a="${own?'wear':'hint'}:${i.id}" aria-pressed="${on}">${S.owned.includes(i.id)&&!S.seen.includes(i.id)&&i.how!=='base'?'<em>NEW</em>':''}<img alt="" src="${itemSrc(i)}">${esc(i.name)}<small>${own?(on?'着ているよ':TAGS[i.tag]):how(i)}</small></button>`;return own?`<div class="fw">${b}${favB(i.id,i.name)}</div>`:b}).join('')}</div>${filt==='fav'&&!its.length?'<p class="sub">服や小物の右上のハートを押すと、ここに集まります。</p>':''}</div>`;}
 function vZukan(){
   const own=ITEMS.filter(i=>owns(i.id)).length;
-  return `<div class="page">${guide(zt==='comp'?`お友だちは全部で${COMPANIONS.length}体。いつでも、だれとでも交代できるよ`:`いま${own}点。ゆっくり集めようね`)}
-  <div class="chips"><button data-a="zt:comp" aria-pressed="${zt==='comp'}">相棒</button><button data-a="zt:item" aria-pressed="${zt==='item'}">アイテム ${own}/${ITEMS.length}</button><button data-a="road" aria-pressed="false">成長の記録</button></div>
+  return `<div class="page">${window.mnMate?.()||''}${guide(zt==='comp'?`お友だちは全部で${COMPANIONS.length}体。いつでも、だれとでも交代できるよ`:`${window.mnMate?`${ITEMS.length}点のうち、`:'いま'}${own}点${window.mnMate?'あつまったよ':''}。ゆっくり集めようね`)}
+  ${window.mnMate?'':`<div class="chips"><button data-a="zt:comp" aria-pressed="${zt==='comp'}">相棒</button><button data-a="zt:item" aria-pressed="${zt==='item'}">アイテム ${own}/${ITEMS.length}</button><button data-a="road" aria-pressed="false">成長の記録</button></div>`}
   ${zt==='comp'?`<h2>オリジナル相棒</h2>${myList()}<h2>動物の相棒</h2><div class="pickm">${COMPANIONS.map(c=>`<button data-a="swap:${c.id}" aria-pressed="${S.comp===c.id}"><img alt="" loading="lazy" src="img/full-${c.id}.webp">${c.name}<br>${c.color}</button>`).join('')}</div>`
   :PACKS.map(p=>`<h2>${p.name}</h2><div class="grid">${p.items.map(i=>`<div class="it ${owns(i.id)?'':'lock'}"><img alt="" src="${itemSrc(i)}">${esc(i.name)}<small>${how(i)}</small></div>`).join('')}</div>`).join('')}</div>`;}
 // ---- かぶせる画面
@@ -148,7 +148,7 @@ function streamsSheet(keep){const u=upcoming();
    <div>${PREP.filter(p=>S.prep.includes(p[0])).map(p=>`<label class="chk"><input type="checkbox" data-c="prep:${s.id}:${p[0]}" ${s.checks.includes(p[0])?'checked':''}>${p[1]}</label>`).join('')}</div>
    <button class="btn sm wide" data-a="tdgo:${s.id}">${ic('img')}予告の画像をつくる</button><div class="row"><a class="btn sm grow" target="_blank" rel="noopener" href="${esc(calLink(s.title,s.at))}">カレンダーにも入れる</a><button class="btn sm" data-a="editstream:${s.id}">なおす</button><button class="btn sm bad" data-a="ask:stream:${s.id}">消す</button></div></div>`).join(''):`${guide('まだ予定はないよ。決まったら教えてね','nod')}`)+`<button class="btn pri wide" data-a="addstream">${ic('plus')}配信予定をつくる</button>`,{keep})}
 function duesSheet(keep){const d=dueList(),r=S.reminders.filter(x=>!x.done&&new Date(x.at)>new Date()).sort((a,b)=>a.at.localeCompare(b.at));
-  open(top_('おしらせ')+guide(d.length?'できるものからで大丈夫だよ':'いまのお知らせは、ぜんぶ見たよ','nod')
+  open(top_(window.mnNav?'リマインダー':'おしらせ')+guide(d.length?'できるものからで大丈夫だよ':'いまのお知らせは、ぜんぶ見たよ','nod')
    +d.map(x=>`<div class="note"><div><strong>${esc(x.name)}</strong><small>${esc(x.sub)}</small></div><button class="btn pri sm" data-a="due:${x.id}">できた</button></div>`).join('')
    +`<h2>自分でつくったリマインド</h2>`+(r.length?r.map(x=>`<div class="note"><div><strong>${esc(x.title)}</strong><small>${fmt(x.at)}${{daily:'・毎日',weekly:'・毎週',none:''}[x.repeat]}</small></div><a class="btn sm" target="_blank" rel="noopener" href="${esc(calLink(x.title,x.at,15))}">カレンダー</a><button class="rnd del" data-a="ask:reminder:${x.id}" aria-label="${esc(x.title)}を消す">${ic('trash')}</button></div>`).join(''):'<p class="sub">収録日や締め切りなど、おぼえておきたいことを預けられます。</p>')
    +`<button class="btn pri wide" data-a="addrem">${ic('plus')}リマインドをつくる</button><details><summary style="min-height:44px;font-weight:800">配信まえのお知らせを選ぶ</summary>${PREP.map(p=>`<label class="chk"><input type="checkbox" data-c="pset:${p[0]}" ${S.prep.includes(p[0])?'checked':''}>${p[1]}（${p[2]>=1440?p[2]/1440+'日':p[2]>=60?p[2]/60+'時間':p[2]+'分'}まえ）</label>`).join('')}</details><p class="sub">お知らせはアプリを開いているときに出ます。スマホの通知で受け取りたいものは「カレンダー」から登録できます。</p>`,{keep})}

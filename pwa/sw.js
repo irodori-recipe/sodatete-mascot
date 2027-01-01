@@ -1,7 +1,7 @@
 // 一度ひらけば電波がなくても使えるように、アプリの部品を端末に置いておく
 // 同じ github.io にある別のサイトの保存データには触らない（sodatete- で始まるものだけ扱う）
 const V='sodatete-app-__VERSION__',LIVE='sodatete-live',FONT='sodatete-font',FILES='__FILES__';
-const live=u=>/\/data\/(news|events|words)\.js$/.test(u.pathname);
+const live=u=>/\/data\/(news|events|words|notice)\.js$/.test(u.pathname);
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(V);
   for(let i=0;i<FILES.length;i+=12)await Promise.all(FILES.slice(i,i+12).map(async f=>{const r=await fetch(f,{cache:'reload'});if(!r.ok)throw new Error(f+' '+r.status);await c.put(f,r)}))})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('sodatete-app-')&&k!==V)await caches.delete(k);await self.clients.claim()})()));

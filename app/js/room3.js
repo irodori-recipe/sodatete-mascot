@@ -21,7 +21,7 @@ if(typeof A!=='undefined')(()=>{
   P.zin='<path d="M15.500 15.500 20 20M10.500 7.500v6M7.500 10.500h6M4 10.500a6.500 6.500 0 1 0 13 0a6.500 6.500 0 1 0-13 0"/>';P.zout='<path d="M15.500 15.500 20 20M7.500 10.500h6M4 10.500a6.500 6.500 0 1 0 13 0a6.500 6.500 0 1 0-13 0"/>';
   const wear3=()=>mine()?roomWear():[],suit=async l=>{const w=wear3();try{await roomThemes(window.Room3D,{},w)}finally{l.dress(w)}};
   let nearNow=false;const zlab=()=>nearNow?'お部屋の全体を見る':name()+'の近くで見る';
-  window.room3Top=()=>`<div class="r3t">${typeof roomOn==='function'&&roomOn()?`<button data-a="${room3New()?'room3list':'moyou'}">${ic('sofa')}模様がえ</button>`:''}<button data-a="r3zoom" aria-label="${esc(zlab())}">${ic(nearNow?'zout':'zin')}</button></div>`;
+  window.room3Top=()=>`<div class="r3t">${!window.mnNav&&typeof roomOn==='function'&&roomOn()?`<button data-a="${room3New()?'room3list':'moyou'}">${ic('sofa')}模様がえ</button>`:''}<button data-a="r3zoom" aria-label="${esc(zlab())}">${ic(nearNow?'zout':'zin')}</button></div>`;
   const lib=()=>window.Room3D||new Promise((ok,no)=>{const s=document.createElement('script');s.src=room3New()?'room3d/next.js':'room3d/room3d.js';s.onload=()=>window.Room3D?ok(window.Room3D):no(new Error('Room3D'));s.onerror=()=>{s.remove();no(new PackError('3Dのお部屋を読みこめませんでした。電波のよいところで、もう一度ためしてください'))};document.head.append(s)});
   const name=()=>mine()?nm():'めめ',drop=()=>{clearTimeout(bye);if(live3){live3.close();live3=window.room3Now=null}};
   async function start(){if(live3||busy)return;busy=true;box().innerHTML='<p class="r3w" role="status">お部屋のドアをあけています…</p>';
@@ -47,7 +47,7 @@ if(typeof A!=='undefined')(()=>{
   // ホームの「模様がえ」から：お部屋を大きくひらいて、家具の一覧を出す
   async room3list(){A.room3();while(busy)await new Promise(r=>setTimeout(r,80));if(room3Full)live3?.list()},
   room3(){if(room3Full||!room3On())return;window.voStop?.();full(true);start();$('#r3-home')?.focus({preventScroll:true})},
-  room3x(){if(!room3Full)return;full(false);if(tab==='home')render(1);else room3Park();$('[data-a=room3]')?.focus({preventScroll:true})}});
+  room3x(){if(!room3Full)return;full(false);if(tab==='home')render(1);else room3Park();$('[data-a=room3],#nav [data-a=room]')?.focus({preventScroll:true})}});
   render(1);
 })();
 if(typeof module!=='undefined')Object.assign(module.exports,{room3On,dyeOn,room3New});
