@@ -22,9 +22,10 @@ if(typeof window!=='undefined'&&typeof A!=='undefined')(()=>{
     <h2>相棒とすごす</h2><div class="tiles">${TILE('talk','chat','おはなし')}${TILE('jwhome','heart','なでる')}${TILE('focus','desk','いっしょに<br>作業',S.fc?'!':'')}</div>
     <h2>あつめる</h2><div class="tiles">${TILE('closet','cap','ガチャ')}${TILE('jewels','star','ジュエルを<br>ためる',j?'!':'')}${TILE('ktzukan','book','料理図鑑')}</div></div>`};
   // ---- 公式からのお知らせ。ひらいたら、読んだことにする
+  const shop_=b=>/^https:\/\/irodori-recipe\.booth\.pm\/items\/\d+$/.test(b?.[1]||''); // お店へのリンクは、彩レシピのBOOTHだけ
   const act_=a=>{const[k,v]=a.split(':');return k==='room'||typeof A[k]==='function'?[k,v]:null};
   function notice(){const L=ntList(),N=new Set(ntNew(S).map(n=>n[0]));if(L[0]&&L[0][0]>(S.ntc||'')){S.ntc=L[0][0];save();if(tab==='home')render(1)}
-    open(top_('お知らせ')+(L.length?L.map((n,i)=>`<details class="card ntc"${i<1?' open':''}><summary><span><i class="k-${n[1]}">${NT_KIND[n[1]]}</i><time>${+n[0].slice(4,6)}/${+n[0].slice(6,8)}</time>${N.has(n[0])?'<b>NEW</b>':''}</span><strong>${esc(n[2])}</strong></summary>${n[3].map(t=>`<p>${esc(t)}</p>`).join('')}${n[4]&&act_(n[4][1])?`<button class="btn wide" data-a="ntgo:${n[0]}">${esc(n[4][0])}${ic('next')}</button>`:''}</details>`).join(''):guide('いまは、お知らせはないよ','nod')))}
+    open(top_('お知らせ')+(L.length?L.map((n,i)=>`<details class="card ntc"${i<1||n[5]?' open':''}><summary><span><i class="k-${n[1]}">${NT_KIND[n[1]]}</i><time>${+n[0].slice(4,6)}/${+n[0].slice(6,8)}</time>${N.has(n[0])?'<b>NEW</b>':''}</span><strong>${esc(n[2])}</strong></summary>${n[5]?`<img class="ntp" src="${n[5]}" alt="" width="600" height="600" loading="lazy">`:''}${n[3].map(t=>`<p>${esc(t)}</p>`).join('')}${shop_(n[4])?`<a class="btn wide" href="${n[4][1]}" target="_blank" rel="noopener">${esc(n[4][0])}${ic('next')}</a>`:n[4]&&act_(n[4][1])?`<button class="btn wide" data-a="ntgo:${n[0]}">${esc(n[4][0])}${ic('next')}</button>`:''}</details>`).join(''):guide('いまは、お知らせはないよ','nod')))}
   Object.assign(A,{notice(){notice()},ntgo(id){const n=ntList().find(x=>x[0]===id),t=n?.[4]&&act_(n[4][1]);if(!t)return;close();A[t[0]](t[1])},mnz(k){zt=k;tab='zukan';render()},
     // 3Dのホームなら大きいお部屋、絵本のホームなら模様がえの画面をひらく
     room(){if(window.room3Home?.())A.room3();else if(roomOn())A.moyou();else if(room3On())A.room3()}});

@@ -16,3 +16,5 @@
 @media(max-width:699px){@container (max-height:410px){.room:not(.r3h)>.scs{bottom:30px;gap:5px}.room:not(.r3h)>.scs .sc{height:54px;gap:0}}
 @container (max-height:365px){.room:not(.r3h)>.scs{bottom:28px;gap:4px}.room:not(.r3h)>.scs .sc{height:48px}.room:not(.r3h)>.bub:not(:has(.nsa)){top:56px;padding-block:6px;font-size:14px;line-height:1.35}}}
 .ntc summary strong{word-break:auto-phrase;text-wrap:balance}
+.ntc .ntp{display:block;width:100%;max-width:360px;height:auto;margin:10px auto 0;border-radius:14px}
+.ntc a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
