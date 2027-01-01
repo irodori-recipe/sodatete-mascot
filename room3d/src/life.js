@@ -68,7 +68,7 @@ export function life(M,rm,FT,o,ar){
   let still=1;
   const wear=(p,k)=>{for(const n of['hip','chest','head','legL','legR'])B[n].quaternion.slerp(q0.setFromEuler(e0.set(...(p[n]??[0,0,0]))),k);
     [['armL',1],['armR',-1]].forEach(([n,s],i)=>{const a=p[n]??REST;B[n].quaternion.slerp(q0.setFromUnitVectors(d0[i],v0.set(a[0]*s,a[1],a[2]).normalize()),k)});};
-  const SITLEG=(t,w=.12)=>({legL:[-1.42+sin(t*2.2)*w,.16,0],legR:[-1.42-sin(t*2.2)*w,-.16,0]});
+  const SITLEG=(t,w=.12)=>(w*=o.lap?.()?.5:1,{legL:[-1.42+sin(t*2.2)*w,.16,0],legR:[-1.42-sin(t*2.2)*w,-.16,0]});
   const seatY=h=>h-.25*S;
   const facing=L=>L.map((c,i)=>[abs(turn(cam,c.r))+i*.01,c]).sort((a,b)=>a[0]-b[0]).map(c=>c[1]); // 顔が見える向きを先に
   // 顔：joy＝＞＜の目、gape＝口のひらき（0〜1。きめない時は、その子のふだんの口）、chat＝おしゃべりの残り時間
@@ -177,6 +177,8 @@ export function life(M,rm,FT,o,ar){
     begin(name,goal);return true};
   // 家具が来たら、ぴょんとよける
   const lying=()=>!!sp.lie&&ph==='do';
+  // 自分で作った3Dの、背中とこしの部品（羽・しっぽ）と、長い髪の先も、ふとんの中へ
+  let inBed=null;const tucked=v=>{if(v===inBed)return;inBed=v;for(const b of[B.chest,B.hip])for(const e of b.children)if(e.userData.own)e.visible=!v;M.hair?.lie?.(v?1:0)};
   const dodge=()=>{if(ph==='hop'||ph==='down'||ph==='do'&&sp.seat||room(g.position.x,g.position.z)>-.06)return false;const q=snap(g.position.x,g.position.z);if(hypot(q[0]-g.position.x,q[1]-g.position.z)<.03)return false;if(ph==='do')A[act].off?.();hop={a:g.position.clone(),b:new Vector3(q[0],ground(...q),q[1]),r0:g.rotation.y,r1:g.rotation.y};ph='down';t=0;bake=1;next=['rest'];o.say?.('おっとっと',act,ph);return true};
   const poke=()=>{if(!hi)hi=2.2;pop('heart',lying()?at('bed',0,1.25,-.35):top(0,2.7,.2),[0,.3,.05])};
   function start(){ph='do';t=0;bake=1;A[act].on?.();o.say?.(A[act].say(),act,ph)}
@@ -207,7 +209,7 @@ export function life(M,rm,FT,o,ar){
     g.position.y=mix(g.position.y-extra,y,air?1:k);extra=lift;g.position.y+=lift;
     wear(p,k);
     still+=dt;const br=sin(still*1.9);B.chest.scale.set(1+br*.008,1+br*.010,1+br*.014);B.head.scale.set(1/(1+br*.008),1/(1+br*.010),1/(1+br*.014));
-    M.sway(still,lift,ph==='walk'?sin(wt*11.5):0);if(M.tail)M.tail.visible=!lying(); // しっぽは、ふとんの中へ
+    M.sway(still,lift,ph==='walk'?sin(wt*11.5):0);if(M.tail)M.tail.visible=!lying();tucked(lying()); // しっぽは、ふとんの中へ
     blink-=dt;if(blink<-.16)blink=2+Math.random()*3.2;{chat=max(0,chat-dt);const to=chat>0&&!shut?talk(still):gape??(shut?0:M.base),v=M.open+(to-M.open)*(1-exp(-dt*20));M.say(abs(v-to)<.004?to:v)}
     M.swap(joy?'joy':shut&&M.eyes[0].scale.y<.022?'nap':0);const c=shut?.10:blink<0?max(.09,abs(blink+.08)/.08):1;M.eyes.forEach(e=>{e.scale.y+=((M.K.tall||.098)*c-e.scale.y)*(shut?k:1)});
     // 足もとのかげ

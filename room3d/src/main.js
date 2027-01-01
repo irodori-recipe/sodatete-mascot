@@ -33,7 +33,7 @@ let pan=false,seenAz=9;const wrap=(a,b)=>{const d=(b-a)%(2*Math.PI);return d>Mat
 const opt={size:Z,night:0,auto:!calm,say(text,act,ph){say.textContent=NM+'：'+text;$$('[data-act]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.act===act));if(ph==='do'&&st.cam==='near'&&!held&&!gaze&&!pan)go=goal(side(act))}};
 let zm=0;const cam=v=>{st.cam=v;zm=v==='near'?1:0;pan=false};
 let fw=0,small=!!host.mini,turned=false,sv=0,W=0,H=0,till=0,last=0,fr=0,go=null,held=false,sun=0;
-opt.pj=()=>WR.on.includes('std:outfit-roomwear');const ar=arrange(rm,Z,host),L=life(M,rm,FT,opt,ar),kept=ar.settle(()=>{L.survey();return L.lost().length}),dawn=morning(rm);let lamp=rm.it.lamp.userData.light;
+opt.pj=()=>WR.on.includes('std:outfit-roomwear');opt.lap=()=>WR.lap;const ar=arrange(rm,Z,host),L=life(M,rm,FT,opt,ar),kept=ar.settle(()=>{L.survey();return L.lost().length}),dawn=morning(rm);let lamp=rm.it.lamp.userData.light;
 const wake=()=>{till=performance.now()+3000},mix=(a,b,k)=>a+(b-a)*k;
 // 影は、動いた分だけ作り直す。ランプの影は重いので、めめが落ち着いた時だけ
 S.r.shadowMap.autoUpdate=false;S.k.shadow.autoUpdate=lamp.shadow.autoUpdate=false;

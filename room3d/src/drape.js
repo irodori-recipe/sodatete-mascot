@@ -2,8 +2,10 @@
 import {SkinnedMesh,Mesh,Group,BufferGeometry,Float32BufferAttribute,Uint16BufferAttribute,MeshStandardMaterial,CanvasTexture,SRGBColorSpace,RepeatWrapping,Vector3,Quaternion,Shape,ExtrudeGeometry,LatheGeometry,Vector2,DoubleSide,FrontSide,BackSide} from 'three';
 import {BASE as P,BONES,ell,smin} from './body.js';
 import {step,smax,ARM} from './cloth.js';
-const {sin,cos,abs,min,max,hypot,PI}=Math,TAU=2*PI,mix=(a,b,k)=>a+(b-a)*k;
+const {sin,cos,abs,min,max,hypot,exp,PI}=Math,TAU=2*PI,mix=(a,b,k)=>a+(b-a)*k;
 const ID=Object.fromEntries(BONES.map(([n],i)=>[n,i])),AT=Object.fromEntries(BONES.map(([n,,p])=>[n,p]));
+// すわった時のスカート：足の上はふっくら、ひざの間と足の外がわは、いすの方へたれる（中が見えないように）
+const LAP={leg:.085,mid:.30,side:.06};
 export {DoubleSide,FrontSide,BackSide,mix,TAU};
 export function drape(K,M){const pins=[];
   const wt=(x,y,z,arm=0)=>{const c=max(0,min(1,(y-.42)/.45)),a=arm*step(.24,.58,abs(x));return[[ID.hip,(1-c)*(1-a)],[ID.chest,c*(1-a)],[x>0?ID.armL:ID.armR,a],[0,0]]};
@@ -19,7 +21,7 @@ export function drape(K,M){const pins=[];
     cord(N,f,r,m,o={}){const n=6,p=[[],[]],ix=[],cn=[];for(const s of[0,1]){const C=Array.from({length:N+1},(_,i)=>new Vector3(...f(i/N,s))),up=new Vector3(0,1,0);for(let i=0;i<=N;i++){const t=C[o.ring?(i+1)%N:min(N,i+1)].clone().sub(C[o.ring?(i-1+N)%N:max(0,i-1)]).normalize();up.addScaledVector(t,-up.dot(t));if(up.lengthSq()<1e-6)up.set(0,0,1).addScaledVector(t,-t.z);up.normalize();const b=t.clone().cross(up);for(let k=0;k<n;k++){const a=k/n*TAU;p[s].push(C[i].x+(up.x*cos(a)+b.x*sin(a))*r,C[i].y+(up.y*cos(a)+b.y*sin(a))*r,C[i].z+(up.z*cos(a)+b.z*sin(a))*r);if(!s)cn.push(C[i].toArray())}}}
       for(let i=0;i<N;i++)for(let k=0;k<n;k++){const a=i*n+k,b=i*n+(k+1)%n,c=a+n,d=b+n;ix.push(a,b,c,b,d,c)}skin(p[0],p[1],null,ix,m,{...o,wp:i=>cn[i]})},
     // すそのひろがる形。sy/sz＝すわった時の［正面,横,うしろ］の高さと奥行き、w・n＝ひだの深さと数
-    bell:o=>(th,v,s)=>{const a=cos(th),f=step(.15,.80,a),b=step(.0,.9,-a),y1=s?mix(mix(o.sy[1],o.sy[0],f),o.sy[2],b):o.y1,rz1=s?mix(mix(o.sz[1],o.sz[0],f),o.sz[2],b):o.rz1,rx1=s?o.sx:o.rx1,q=v**(o.e||.8),ph=th*o.n,sq=o.knife?abs((ph/PI%2+2)%2-1)*2-1:cos(ph),w=1+o.w*(o.knife?min(1,.25+v):v*v)*sq;return[sin(th)*mix(o.rx0,rx1,q)*w,o.y0+(y1-o.y0)*(s?v**mix(.95,1.25,f):v)-(o.dip||0)*v*v*(1+sq)*.5,cos(th)*mix(o.rz0,rz1,q)*w]},
+    bell:o=>{const lap=o.sy[0]>.5;if(lap)K.lap=true;return(th,v,s)=>{const a=cos(th),f=lap?step(.46,.80,a):step(.15,.80,a),b=step(.0,.9,-a),t=abs(Math.atan2(sin(th),a)),y1=s?mix(mix(o.sy[1]-(lap?LAP.side:0),o.sy[0],f),o.sy[2],b)+(lap?LAP.leg*exp(-(((t-.42)/.20)**2))-LAP.mid*exp(-((t/.17)**2)):0):o.y1,rz1=s?mix(mix(o.sz[1],o.sz[0],f),o.sz[2],b):o.rz1,rx1=s?o.sx:o.rx1,q=v**(o.e||.8),ph=th*o.n,sq=o.knife?abs((ph/PI%2+2)%2-1)*2-1:cos(ph),w=1+o.w*(o.knife?min(1,.25+v):v*v)*sq;return[sin(th)*mix(o.rx0,rx1,q)*w,o.y0+(y1-o.y0)*(s?v**mix(.95,1.25,f):v)-(o.dip||0)*v*v*(1+sq)*.5,cos(th)*mix(o.rz0,rz1,q)*w]}},
     // 腕にそって回した形（ひらいたそでなど）。[太さ,肩からの長さ]
     sleeve(pts,m,{w=0,n=9}={}){for(const s of[1,-1]){const g=new Group,G=new LatheGeometry(pts.map(q=>new Vector2(...q)),48),p=G.attributes.position;if(w)for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),k=1+w*step(pts[0][1],pts.at(-1)[1],p.getY(i))*cos(a*n);p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}G.computeVertexNormals();for(const q of[].concat(m))g.add(new Mesh(G,q));g.position.set(ARM.a[0]*s,ARM.a[1],ARM.a[2]);g.quaternion.setFromUnitVectors(new Vector3(0,1,0),new Vector3(ARM.dir[0]*s,ARM.dir[1],ARM.dir[2]).normalize());const h=new Group;h.add(g);K.on(s>0?'armL':'armR',h)}},
     flat(S,m,d=.016,b=.008){const q=new Mesh(new ExtrudeGeometry(S,{depth:d,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:3,curveSegments:10}),m);q.geometry.translate(0,0,-d/2);return q},
