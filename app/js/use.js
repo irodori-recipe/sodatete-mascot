@@ -8,7 +8,7 @@ const useLines=(l,p)=>Object.fromEntries(Object.entries(l).map(([k,a])=>{const o
 // このあとの予定。リマインドと配信予定を、近い順にならべる
 const usePlans=(s,now=new Date())=>[...s.reminders.map(x=>({...x,go:'dues'})),...s.streams.map(x=>({...x,go:'streams'}))].filter(x=>!x.done&&new Date(x.at)>now).sort((a,b)=>a.at.localeCompare(b.at));
 // ツールに出す道具。ここにない物は「ほかの道具」に入る
-const USE_TOOLS={life:[['毎日のこと',['cal','dues','reflect','habits','focus','timers','subs','news']],['たのしむ',['oshi','bgm','studio','wheels','cnts','topics']]],easy:[['毎日のこと',['cal','dues','reflect','timers']],['たのしむ',['oshi','bgm','studio']]]};
+const USE_TOOLS={life:[['毎日のこと',['cal','dues','reflect','habits','focus','timers','subs','packs','news']],['たのしむ',['oshi','bgm','studio','wheels','cnts','topics']]],easy:[['毎日のこと',['cal','dues','reflect','timers']],['たのしむ',['oshi','bgm','studio']]]};
 function useSplit(T,u){const all=T.flatMap(g=>g[1]),pick_=USE_TOOLS[u].map(([h,L])=>[h,L.map(k=>all.find(t=>t[0]===k)).filter(Boolean)]),on=new Set(USE_TOOLS[u].flatMap(g=>g[1]));return{main:pick_,rest:T.map(([h,L])=>[h,L.filter(t=>!on.has(t[0]))]).filter(g=>g[1].length)}}
 if(typeof window!=='undefined'&&typeof A!=='undefined')(()=>{
   if(!jwOn())return;
