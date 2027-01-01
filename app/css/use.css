@@ -1,0 +1,5 @@
+/* 使い方の切りかえ */
+.usl{display:grid;gap:8px}.usl>*{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;min-height:64px;padding:8px 16px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:20px;cursor:pointer}
+.usl strong{display:block;font-size:17px}.usl small{display:block;font-size:14px;line-height:1.45;color:var(--sub)}.usl [aria-pressed=true],.usl label:has(:checked){background:var(--soft);border-color:var(--ac)}.usl [aria-pressed=true] strong:after,.usl label:has(:checked) strong:after{content:"えらんでいるよ";margin-left:8px;padding:1px 10px;border-radius:11px;background:var(--ac);color:var(--bt);font-size:12px}
+.usl input{position:absolute;opacity:0;width:1px;height:1px}.usl label:has(:focus-visible){outline:3px solid var(--st);outline-offset:2px}
+form:has([name=use]:not([value=live]):checked) .obst{display:none}.obst{display:grid;gap:14px}

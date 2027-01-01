@@ -53,7 +53,7 @@ function normalize(r){
   for(const m of ['light','dark']) if(THEMES.some(t=>t.mode===m&&t.id===obj(r.theme)[m])) s.theme[m]=r.theme[m];
   for(const [k,v] of Object.entries(obj(r.accent))) if(/^#[0-9a-f]{6}$/i.test(v)) s.accent[k]=v;
   for(const [k,v] of Object.entries(obj(r.draft))) s.draft[k]=Object.fromEntries(Object.entries(obj(v)).map(([a,b])=>[a,typeof b==='boolean'?b:str(b,1000)]));
-  toolNormalize(s,r); s.dish=dishNorm(r.dish); s.koro=koroNorm(r.koro); s.ntc=/^\d{8}[a-z]$/.test(r.ntc)?r.ntc:''; s.room3=room3Norm(r.room3);
+  toolNormalize(s,r); s.dish=dishNorm(r.dish); s.koro=koroNorm(r.koro); s.use=['life','easy'].includes(r.use)?r.use:'live'; s.ntc=/^\d{8}[a-z]$/.test(r.ntc)?r.ntc:''; s.room3=room3Norm(r.room3);
   // お部屋の家具（番号）と、模様がえ {置く場所: 家具の番号}
   const fid_=v=>typeof v==='string'&&/^[a-z0-9]{2,20}-[a-z0-9]{2,20}$/.test(v);s.furn=[...new Set(Array.isArray(r.furn)?r.furn.filter(fid_):[])].slice(0,500);
   s.deco=Object.fromEntries(Object.entries(obj(r.deco)).filter(([k,v])=>/^[a-z]{2,12}$/.test(k)&&(v==='off'||fid_(v))).slice(0,40));
