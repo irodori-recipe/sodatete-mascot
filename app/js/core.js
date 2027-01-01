@@ -47,13 +47,13 @@ function normalize(r){
   for(const k of ['outfit','head','acc']){const id=obj(r.equip)[k]; s.equip[k]=(s.owned.includes(id)||ALL&&ITEMS.some(i=>i.id===id))&&id.startsWith(k+'-')?id:'';}
   s.streams=list(r.streams).filter(x=>okDT(x.at)).map(x=>({id:okId(x.id),title:str(x.title,20)||'配信',at:x.at,weekly:!!x.weekly,memo:str(x.memo,500),thumb:str(x.thumb,40),bgm:str(x.bgm,40),done:!!x.done,checks:Array.isArray(x.checks)?x.checks.filter(c=>PREP.some(p=>p[0]===c)):[]}));
   s.reminders=list(r.reminders).filter(x=>okDT(x.at)).map(x=>({id:okId(x.id),title:str(x.title,40)||'リマインド',at:x.at,repeat:['none','daily','weekly'].includes(x.repeat)?x.repeat:'none',done:!!x.done}));
-  s.reflections=list(r.reflections).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.date)).map(x=>({id:okId(x.id),date:x.date,title:str(x.title,40),hi:str(x.hi,1000),next:str(x.next,1000),fol:x.fol===''||x.fol==null?'':num(x.fol)}));
+  s.reflections=list(r.reflections).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.date)).map(x=>({id:okId(x.id),date:x.date,title:str(x.title,40),hi:str(x.hi,1000),next:str(x.next,1000),fol:x.fol===''||x.fol==null?'':num(x.fol),...([1,2,3,4,5].includes(x.md)?{md:x.md}:{}),...([1,2,3].includes(x.sl)?{sl:x.sl}:{})}));
   if(Array.isArray(r.prep)) s.prep=PREP.map(p=>p[0]).filter(p=>r.prep.includes(p));
   if(['auto','light','dark'].includes(r.mode)) s.mode=r.mode;
   for(const m of ['light','dark']) if(THEMES.some(t=>t.mode===m&&t.id===obj(r.theme)[m])) s.theme[m]=r.theme[m];
   for(const [k,v] of Object.entries(obj(r.accent))) if(/^#[0-9a-f]{6}$/i.test(v)) s.accent[k]=v;
   for(const [k,v] of Object.entries(obj(r.draft))) s.draft[k]=Object.fromEntries(Object.entries(obj(v)).map(([a,b])=>[a,typeof b==='boolean'?b:str(b,1000)]));
-  toolNormalize(s,r); s.dish=dishNorm(r.dish); s.koro=koroNorm(r.koro); s.use=['life','easy'].includes(r.use)?r.use:'live'; s.ntc=/^\d{8}[a-z]$/.test(r.ntc)?r.ntc:''; s.room3=room3Norm(r.room3);
+  toolNormalize(s,r); s.dish=dishNorm(r.dish); s.koro=koroNorm(r.koro); s.habits=hbNorm(r.habits); s.use=['life','easy'].includes(r.use)?r.use:'live'; s.ntc=/^\d{8}[a-z]$/.test(r.ntc)?r.ntc:''; s.room3=room3Norm(r.room3);
   // お部屋の家具（番号）と、模様がえ {置く場所: 家具の番号}
   const fid_=v=>typeof v==='string'&&/^[a-z0-9]{2,20}-[a-z0-9]{2,20}$/.test(v);s.furn=[...new Set(Array.isArray(r.furn)?r.furn.filter(fid_):[])].slice(0,500);
   s.deco=Object.fromEntries(Object.entries(obj(r.deco)).filter(([k,v])=>/^[a-z]{2,12}$/.test(k)&&(v==='off'||fid_(v))).slice(0,40));
