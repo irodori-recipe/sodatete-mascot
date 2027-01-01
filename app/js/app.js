@@ -79,7 +79,7 @@ function vHome(){
    ${window.mnHome?mnHome(d.length):`<div class="scs l"><button class="sc" data-a="dues">${ic('bell')}おしらせ${d.length?`<span class="badge">${d.length}</span>`:''}</button><button class="sc" data-a="cal">${ic('cal')}予定</button>${window.room3Btn?.()||''}</div>
    <div class="scs r"><button class="sc" data-a="talk">${ic('chat')}おはなし</button><button class="sc" data-a="closet">${ic('cap')}ガチャ</button>${h3?window.room3Big():window.rmBtn?.()||''}</div>`}
    ${h3?'':abed()?roomBed(`<button class="stage lie" data-a="poke" id="stage" aria-label="${esc(nm())}をなでる">${mascot({cls:'sleepy'})}</button>`):`<button class="stage" data-a="poke" id="stage" aria-label="${esc(nm())}をなでる"><span class="shadow"></span>${mascot({cls:slot()==='late'?'sleepy':''})}</button>`}</div>
-   <div class="dock">${window.mvNote?.()||''}${window.syNote?.()||''}${ut(window.homeNow?.()||'','')}${window.jwNow?.()||''}${window.oshHome?.()||''}${card}${window.homeTopic?.()||''}<div class="two">${U?U.two:`<button class="btn pri" data-a="live">${ic('mic')}配信モード</button><button class="btn" data-a="reflect">${ic('pen')}ふりかえり</button>`}</div>${homeWide()}</div></div>`;
+   <div class="dock">${window.mvNote?.()||''}${window.syNote?.()||''}${ut(window.homeNow?.()||'','')}${window.jwNow?.()||''}${window.oshHome?.()||''}${window.sbHome?.()||''}${card}${window.homeTopic?.()||''}<div class="two">${U?U.two:`<button class="btn pri" data-a="live">${ic('mic')}配信モード</button><button class="btn" data-a="reflect">${ic('pen')}ふりかえり</button>`}</div>${homeWide()}</div></div>`;
 }
 const TILE=(a,i,n,b)=>`<button class="tile" data-a="${a}">${ic(i)}${n}${b?`<span class="badge">${b}</span>`:''}</button>`;
 // 道具の一覧。[操作, アイコン, 名前, しるしの数]
