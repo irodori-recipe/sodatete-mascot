@@ -13,7 +13,8 @@ const L=()=>window.useL?.()||LINES[pers()];
 const ut=(a,b)=>window.useLife?.()?b:a; // 使い方が「ライバー」ならa、「くらし・のんびり」ならb（use.js）
 const slot=()=>{const h=new Date().getHours();return h<4?'late':h<11?'morning':h<17?'day':h<23?'evening':'late'};
 function chat(){ // 予定に合わせて話す。なければ時間帯か、いつものひとこと
-  const w=ut(waiting()[0]),n=ut(0,1)?usePlans(S)[0]:nextStream(),r=Math.random();
+  const w=ut(waiting()[0]),n=ut(0,1)?usePlans(S)[0]:nextStream(),r=Math.random(),o=window.oshSay?.();
+  if(o&&r<.5) return o;
   if(w&&r<.6) return fill(pick(L().after),{t:w.title});
   if(r>.86){const t=newsTalk();if(t)return t}
   if(n&&r<.4) return fill(pick(L().next),{t:n.title,r:left(n.at)});
@@ -78,7 +79,7 @@ function vHome(){
    ${window.mnHome?mnHome(d.length):`<div class="scs l"><button class="sc" data-a="dues">${ic('bell')}おしらせ${d.length?`<span class="badge">${d.length}</span>`:''}</button><button class="sc" data-a="cal">${ic('cal')}予定</button>${window.room3Btn?.()||''}</div>
    <div class="scs r"><button class="sc" data-a="talk">${ic('chat')}おはなし</button><button class="sc" data-a="closet">${ic('cap')}ガチャ</button>${h3?window.room3Big():window.rmBtn?.()||''}</div>`}
    ${h3?'':abed()?roomBed(`<button class="stage lie" data-a="poke" id="stage" aria-label="${esc(nm())}をなでる">${mascot({cls:'sleepy'})}</button>`):`<button class="stage" data-a="poke" id="stage" aria-label="${esc(nm())}をなでる"><span class="shadow"></span>${mascot({cls:slot()==='late'?'sleepy':''})}</button>`}</div>
-   <div class="dock">${window.mvNote?.()||''}${window.syNote?.()||''}${ut(window.homeNow?.()||'','')}${window.jwNow?.()||''}${card}${window.homeTopic?.()||''}<div class="two">${U?U.two:`<button class="btn pri" data-a="live">${ic('mic')}配信モード</button><button class="btn" data-a="reflect">${ic('pen')}ふりかえり</button>`}</div>${homeWide()}</div></div>`;
+   <div class="dock">${window.mvNote?.()||''}${window.syNote?.()||''}${ut(window.homeNow?.()||'','')}${window.jwNow?.()||''}${window.oshHome?.()||''}${card}${window.homeTopic?.()||''}<div class="two">${U?U.two:`<button class="btn pri" data-a="live">${ic('mic')}配信モード</button><button class="btn" data-a="reflect">${ic('pen')}ふりかえり</button>`}</div>${homeWide()}</div></div>`;
 }
 const TILE=(a,i,n,b)=>`<button class="tile" data-a="${a}">${ic(i)}${n}${b?`<span class="badge">${b}</span>`:''}</button>`;
 // 道具の一覧。[操作, アイコン, 名前, しるしの数]
