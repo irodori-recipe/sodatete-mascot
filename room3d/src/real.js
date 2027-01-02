@@ -116,6 +116,9 @@ export function fitUV(g,[su,sv]){
   }
   return g;
 }
+// その物だけが使っている材質と絵。家具を片づける時に、いっしょに捨てる（ほかの家具と共有している物には付けない）
+const lone=m=>{m.userData.lone=true;return m};
+export const rid=o=>{o.geometry?.dispose();if(o.isLight)o.dispose?.();for(const m of[].concat(o.material||[]))if(m.userData.lone){m.map?.dispose();m.dispose()}};
 // 家具の足もとの、やわらかいかげ
 export function contact(w,d,round=false,power=.42,pad=.22){
   const W=w+pad*2,H=d+pad*2,c=paint(64,64,()=>[0,0,0]),x=c.getContext('2d'),I=x.getImageData(0,0,64,64);
@@ -126,7 +129,7 @@ export function contact(w,d,round=false,power=.42,pad=.22){
     I.data[k]=52;I.data[k+1]=30;I.data[k+2]=16;I.data[k+3]=255*power*t*t*(3-2*t);
   }
   x.putImageData(I,0,0);
-  const m=new Mesh(new PlaneGeometry(W,H),new MeshBasicMaterial({map:texOf(c),transparent:true,depthWrite:false}));
+  const m=new Mesh(new PlaneGeometry(W,H),lone(new MeshBasicMaterial({map:texOf(c),transparent:true,depthWrite:false})));
   m.rotation.x=-Math.PI/2;m.position.y=.005;m.renderOrder=2;
   return m;
 }
@@ -145,6 +148,6 @@ export const sky=n=>keep('sky'+(+n),()=>{const night=+n===1,morn=n<0,eve=!night&
 }))});
 export function glow(r){
   const c=canvas(128,128,x=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,205,130,.55)');g.addColorStop(.35,'rgba(255,180,95,.2)');g.addColorStop(1,'rgba(255,170,80,0)');x.fillStyle=g;x.fillRect(0,0,128,128)});
-  const s=new Sprite(new SpriteMaterial({map:texOf(c),blending:AdditiveBlending,depthWrite:false,transparent:true}));
+  const s=new Sprite(lone(new SpriteMaterial({map:texOf(c),blending:AdditiveBlending,depthWrite:false,transparent:true})));
   s.scale.setScalar(r);return s;
 }

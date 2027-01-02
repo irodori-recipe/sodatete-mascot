@@ -18,3 +18,4 @@
 .ntc summary strong{word-break:auto-phrase;text-wrap:balance}
 .ntc .ntp{display:block;width:100%;max-width:360px;height:auto;margin:10px auto 0;border-radius:14px}
 .ntc a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+#zpl{display:grid;gap:8px}

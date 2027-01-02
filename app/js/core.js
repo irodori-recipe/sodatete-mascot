@@ -8,8 +8,10 @@ const localDT=d=>`${dayKey(d)}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-// 描いた子は5人まで。もらった相棒は、べつに12人まで
-const mineCap=a=>{let n=0,g=0;return a.filter(m=>m.gift===true?g++<12:n++<5)};
+// NEXT_TEST の間は、新しいお部屋まわりを、ためす端末（隠しコマンド）だけに出す。記録の形は、どの端末でも同じように残す
+const nxOn=()=>{if(typeof window==='undefined'||!window.NEXT_TEST)return true;try{return localStorage.getItem('sodatete-app-test')==='1'}catch{return false}};
+// 描いた子は5人まで。もらった相棒は、べつに30人まで
+const mineCap=a=>{let n=0,g=0;return a.filter(m=>m.gift===true?g++<30:n++<5)};
 const FRESH=()=>({v:1,ready:false,user:'',comp:'jolly-green',mname:'',persona:'genki',status:'active',xp:0,coins:0,kake:0,rsoff:[],favs:[],ledger:{},furn:[],deco:{},owned:['outfit-salopette'],seen:[],equip:{outfit:'outfit-salopette',head:'',acc:''},streams:[],reminders:[],reflections:[],prep:PREP.map(p=>p[0]),mode:'auto',theme:{light:'00',dark:'00'},accent:{},draft:{},mine:[],...TOOL_FRESH()});
 const str=(v,n=200)=>typeof v==='string'?v.slice(0,n):'';
 const okDT=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v)&&!isNaN(new Date(v));
@@ -20,8 +22,11 @@ const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 const okId=v=>/^[a-z0-9]{4,24}$/.test(v)?v:uid();
 // 読み込んだデータを、知っている形だけに整える
 // 3Dのお部屋の、家具の置き場所 {v, p:今の場所, last:しまう前の場所, out:しまった家具}。場所は [横, 高さ, 奥行き, 向き]
-function room3Norm(r){r=obj(r);const at=o=>Object.fromEntries(Object.entries(obj(o)).filter(([k,v])=>/^[a-z0-9]{2,20}$/.test(k)&&Array.isArray(v)&&v.length===4&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<20)).slice(0,200).map(([k,v])=>[k,v.map(n=>Math.round(n*1e4)/1e4)])),p=at(r.p),fin=finNorm(r.fin);
-  return Object.keys(p).length||fin?{v:1,...(fin&&{fin}),p,last:at(r.last),out:[...new Set(Array.isArray(r.out)?r.out:[])].filter(k=>typeof k==='string'&&Object.hasOwn(p,k))}:null}
+function room3Norm(r){r=obj(r);const at=o=>Object.fromEntries(Object.entries(obj(o)).filter(([k,v])=>/^[a-z0-9]{2,20}$/.test(k)&&Array.isArray(v)&&v.length===4&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<20)).slice(0,200).map(([k,v])=>[k,v.map(n=>Math.round(n*1e4)/1e4)])),p=at(r.p),fin=finNorm(r.fin),air=/^[a-z]{2,10}$/.test(r.air)?r.air:'',up=room3Up(r.up,at),den=room3Up(r.den,at);
+  return Object.keys(p).length||fin||air||up||den?{v:1,...(fin&&{fin}),...(air&&{air}),...(up&&{up}),...(den&&{den}),p,last:at(r.last),out:[...new Set(Array.isArray(r.out)?r.out:[])].filter(k=>typeof k==='string'&&Object.hasOwn(p,k))}:null}
+// 2階（up）とサブルーム（den）の模様がえ {p:置き場所, last, out:しまった家具, fin:色と素材, deco:{場所:家具の番号}, name:自分でつけた名前（サブルームだけ、12文字まで）}。さわっていない間は、なし
+function room3Up(r,at){r=obj(r);const p=at(r.p),name=typeof r.name==='string'?[...r.name.replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069]/g,' ').replace(/\s+/g,' ').trim()].slice(0,12).join('').trim():'',fin=finNorm(r.fin),deco=Object.fromEntries(Object.entries(obj(r.deco)).filter(([k,v])=>/^[a-z]{2,12}$/.test(k)&&typeof v==='string'&&/^[a-z0-9]{2,20}-[a-z0-9]{2,20}$/.test(v)).slice(0,40));
+  return Object.keys(p).length||fin||name||Object.keys(deco).length?{...(name&&{name}),...(fin&&{fin}),...(Object.keys(deco).length&&{deco}),p,last:at(r.last),out:[...new Set(Array.isArray(r.out)?r.out:[])].filter(k=>typeof k==='string'&&Object.hasOwn(p,k))}:null}
 // 3Dのお部屋の、色と素材 {look:'real', p:{'家具@テーマ':{部分:'素材:色'}}}
 function finNorm(r){r=obj(r);const p={};for(const[k,v]of Object.entries(obj(r.p)).slice(0,300)){if(!/^[a-z0-9]{2,20}@[a-z0-9]{0,24}$/.test(k))continue;const e=Object.entries(obj(v)).filter(([i,c])=>/^[a-z]{2,8}\d?$/.test(i)&&typeof c==='string'&&/^[a-z]{2,12}(-[a-z]{2,12})?(:[0-9a-f]{6})?$/.test(c)).slice(0,8);if(e.length)p[k]=Object.fromEntries(e)}
   return r.look==='real'||Object.keys(p).length?{...(r.look==='real'&&{look:'real'}),p}:null}
@@ -34,7 +39,7 @@ function koroNorm(r){r=obj(r);const n=(v,m)=>Number.isInteger(v)&&v>=0&&v<=m?v:0
 function normalize(r){
   const f=FRESH(),s={...f}; r=obj(r);
   s.ready=!!r.ready; s.user=str(r.user,20); s.mname=str(r.mname,20);
-  s.mine=mineCap(list(r.mine).filter(m=>/^my-[a-z0-9]{4,24}$/.test(m.id))).map(m=>({...(m.gift===true&&{gift:true,p:Object.hasOwn(PERSONA,m.p)?m.p:'',...(m.vo===true&&{vo:true})}),id:m.id,name:str(m.name,20)||'オリジナル',mode:m.mode===3?3:1,back:!!m.back,neck:rng(m.neck,-30,30),s:rng(m.s,.4,2,1),dx:rng(m.dx,-30,30),dy:rng(m.dy,-30,30),eye:rng(m.eye,-20,20),top:rng(m.top,-30,30,rng(m.eye,-20,20)),...(m.hs&&{hs:rng(m.hs,.6,1.6,1)}),...(+m.ex&&{ex:rng(m.ex,-10,10)}),...(m.ew&&+m.ew!==1&&{ew:rng(m.ew,.5,1.4,1)}),skin:/^#[0-9a-f]{6}$/i.test(m.skin)?m.skin:'#ffebde'}));
+  s.mine=mineCap(list(r.mine).filter(m=>/^my-[a-z0-9]{4,24}$/.test(m.id))).map(m=>({...(m.gift===true&&{gift:true,p:Object.hasOwn(PERSONA,m.p)?m.p:'',...(m.vo===true&&{vo:true})}),id:m.id,name:str(m.name,20)||'オリジナル',mode:m.mode===3?3:1,back:!!m.back,neck:rng(m.neck,-30,30),s:rng(m.s,.4,2,1),dx:rng(m.dx,-30,30),dy:rng(m.dy,-30,30),eye:rng(m.eye,-20,20),top:rng(m.top,-30,30,rng(m.eye,-20,20)),...(m.hs&&{hs:rng(m.hs,.6,1.6,1)}),...(+m.ex&&{ex:rng(m.ex,-10,10)}),...(m.ew&&+m.ew!==1&&{ew:rng(m.ew,.5,1.4,1)}),...(m.dof===true&&{dof:true}),skin:/^#[0-9a-f]{6}$/i.test(m.skin)?m.skin:'#ffebde'}));
   if(COMPANIONS.some(c=>c.id===r.comp)||s.mine.some(m=>m.id===r.comp)) s.comp=r.comp;
   if(Object.hasOwn(PERSONA,r.persona)) s.persona=r.persona;
   s.status=r.status==='debut'?'debut':'active'; s.xp=num(r.xp); s.coins=num(r.coins); s.kake=num(r.kake); s.rsoff=['bd','pt','time','com','view','like','comn','folt','dpt','dtime','dcom','dlike','dfol'].filter(k=>Array.isArray(r.rsoff)&&r.rsoff.includes(k));
@@ -74,7 +79,12 @@ const level=()=>levelOf(S.xp);
 const stageOf=lv=>STAGES.filter(s=>s[0]<=lv).at(-1)[1];
 const owns=id=>ALL||S.owned.includes(id);
 const item=id=>ITEMS.find(i=>i.id===id)||window.MYPV?.find(i=>i.id===id);
-const unlocksAt=lv=>[...STAGES.filter(s=>s[0]===lv).map(s=>`称号「${s[1]}」`),...ROOM.filter(r=>r[0]===lv).map(r=>r[1]),...ITEMS.filter(i=>i.how==='level'&&i.n===lv).map(i=>i.name)];
+const unlocksAt=lv=>[...STAGES.filter(s=>s[0]===lv).map(s=>`称号「${s[1]}」`),...ROOM.filter(r=>r[0]===lv).map(r=>r[1]),...ITEMS.filter(i=>i.how==='level'&&i.n===lv).map(i=>i.name),...(nxOn()?GROW:[]).filter(g=>g[0]===lv).map(g=>`${GROW_N[g[1]]}「${g[3]}」`)];
+// レベルアップのジュエル。受け取ったしるしは ledger の lvup:レベル。この決まりができる前に上がったぶんは「ジュエルをためる」で受け取る
+const lvJewel=lv=>LV_JEWEL[STAGES.some(s=>s[0]===lv)?1:0];
+const lvUps=s=>!nxOn()?[]:Array.from({length:levelOf(s.xp)-1},(_,i)=>i+2).filter(l=>!s.ledger['lvup:'+l]).map(l=>({key:'lvup:'+l,coins:lvJewel(l)}));
+// 3Dのお部屋で使える、しぐさ・舞うもの・お庭の飾り
+const grown=(lv=level())=>{const o={mote:[],air:[],yard:[]};for(const[n,k,id]of nxOn()?GROW:[])if(ALL||n<=lv)o[k].push(id);return o};
 const nextUnlock=()=>{for(let l=level()+1;l<=100;l++){const u=unlocksAt(l);if(u.length)return{lv:l,names:u,xp:needXP(l)-S.xp}}return null};
 function grantItems(){ // レベルと季節で手に入る服をまとめて受け取る。一度もらったものは消えない
   const lv=level(),m=new Date().getMonth()+1,got=[];
@@ -86,6 +96,7 @@ function gain({key,xp=0,coins=0}){
   if(key&&S.ledger[key]) return {xp:0,coins:0,up:[]};
   if(key) S.ledger[key]=1;
   const before=level(); S.xp+=xp; S.coins+=coins; const up=[]; for(let l=before+1;l<=level();l++)up.push(l);
+  for(const l of up)if(nxOn()&&!S.ledger['lvup:'+l]){S.ledger['lvup:'+l]=1;S.coins+=lvJewel(l);coins+=lvJewel(l)}
   return {xp,coins,up,items:up.length?grantItems():[]};
 }
 const merge=(...r)=>({xp:r.reduce((a,b)=>a+b.xp,0),coins:r.reduce((a,b)=>a+b.coins,0),up:r.flatMap(x=>x.up),items:r.flatMap(x=>x.items||[])});

@@ -11,7 +11,9 @@ export const ell=(x,y,z,rx,ry,rz)=>{const a=hypot(x/rx,y/ry,z/rz),b=hypot(x/rx/r
 export const cap=(x,y,z,{a,b,ra,rb})=>{const bx=b[0]-a[0],by=b[1]-a[1],bz=b[2]-a[2],px=x-a[0],py=y-a[1],pz=z-a[2],t=max(0,min(1,(px*bx+py*by+pz*bz)/(bx*bx+by*by+bz*bz)));return hypot(px-bx*t,py-by*t,pz-bz*t)-(ra+(rb-ra)*t)};
 export const smin=(a,b,k)=>{const h=max(k-abs(a-b),0)/k;return min(a,b)-h*h*k*.25};
 export function parts(P,x,y,z){const h=P.head,t=P.torso,ax=abs(x);
-  let H=ell(x,y-h.y,z,h.rx,y>h.y?h.up:h.dn,h.rz);if(P.puff){const[a,b,c,rx,ry,rz]=P.puff;H=smin(H,ell(ax-a,y-b,z-c,rx,ry,rz),.10)}if(P.nub){const[b,c,rx,ry,k]=P.nub;H=smin(H,ell(x,y-b,z-c,rx,ry,.105),k)}
+  let H=ell(x,y-h.y,z,h.rx,y>h.y?h.up:h.dn,h.rz);if(P.puff){const[a,b,c,rx,ry,rz,k=.10]=P.puff;H=smin(H,ell(ax-a,y-b,z-c,rx,ry,rz),k)}if(P.nub){const[b,c,rx,ry,k]=P.nub;H=smin(H,ell(x,y-b,z-c,rx,ry,.105),k)}
+  // あごの下：口もとから首までを、段のない曲線でつなぐ、かたむけた玉 [高さ, 前後, よこ, 長さ, 厚み, かたむき, つなぎ]
+  if(P.chin){const[b,c,rx,rl,rs,a,k]=P.chin,Y=y-b,Z=z-c,C=Math.cos(a),S=Math.sin(a);H=smin(H,ell(x,Y*C+Z*S,Z*C-Y*S,rx,rl,rs),k)}
   return[H,ell(x,y-t.y,z,t.rx,y>t.y?t.up:t.dn,t.rz),cap(ax,y,z,P.arm),cap(ax,y,z,P.leg)]}
 export function sdf(P,x,y,z){const[h,t,a,l]=parts(P,x,y,z);return smin(smin(smin(t,l,.09),a,.12),h,.085)}
 export function grad(P,x,y,z,o){const e=.0015;o.set(sdf(P,x+e,y,z)-sdf(P,x-e,y,z),sdf(P,x,y+e,z)-sdf(P,x,y-e,z),sdf(P,x,y,z+e)-sdf(P,x,y,z-e));return o.normalize()}
@@ -43,7 +45,7 @@ export function build(P,s=.03){const{pos,ix}=net((x,y,z)=>sdf(P,x,y,z),[-.95,-.0
     pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;grad(P,x,y,z,g);nor.set([g.x,g.y,g.z],i*3);
     // 骨の重み：近い部分ほど強く。胴は腰と胸で分ける
     const[h,t,a,l]=parts(P,x,y,z),e=d=>exp(-max(d,0)/.045),c=max(0,min(1,(y-.42)/.45)),T=e(t),L=x>0;w.fill(0);
-    w[3]=e(h);w[1]=T*(1-c);w[2]=T*c;w[L?4:5]=e(a);w[L?6:7]=e(l);
+    w[3]=e(h);w[1]=T*(1-c);w[2]=T*c;w[L?4:5]=e(a);w[L?6:7]=e(l);if(P.firm){const q=max(0,min(1,h/.022));for(let b=1;b<8;b++)if(b!==3)w[b]*=q} // 顔は、頭の骨だけで動く
     const o=[...w.keys()].sort((p,q)=>w[q]-w[p]).slice(0,4),S=o.reduce((m,b)=>m+w[b],0);o.forEach((b,m)=>{si[i*4+m]=b;sw[i*4+m]=w[b]/S})}
   const G=new BufferGeometry;G.setAttribute('position',new BufferAttribute(new Float32Array(pos),3));G.setAttribute('normal',new BufferAttribute(nor,3));
   G.setAttribute('skinIndex',new Uint16BufferAttribute(si,4));G.setAttribute('skinWeight',new BufferAttribute(sw,4));G.setIndex(ix);return G}

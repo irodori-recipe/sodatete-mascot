@@ -10,6 +10,7 @@ const LOOK={
   studio:{body:'#4a4a55',tint:'#33333c',trim:'#c9ccd4',pot:'#3a4670',towel:['#c9ccd4','#3a4670','#8fc3e0']},
 };
 // テーマごとの色と素材をひとまとめにする（家電・扉・吊るす家具で使う）
+export const STEP=.42; // キッチンの踏み台の高さ
 export const kits=({mat,col,wood,look=()=>null})=>{
   const steel=()=>mat('kd-steel',()=>({color:0xc4c8cf,roughness:.28,metalness:.65})),white=()=>col('#fffdf6',.5),gold=()=>mat('kd-gold',()=>({color:0xd9a95c,roughness:.35,metalness:.5}));
   const kit=id=>{const z=LOOK[id]?null:look(id),l=z||LOOK[id]||LOOK[''],s=id==='studio',r=id==='real';return{...l,zip:!!z,id:z||LOOK[id]?id:'',B:col(l.body,.32),T:col(l.tint,.32),R:col(l.trim,.4),top:z?col(z.top,.3):s?col('#26262d',.3):id==='sweets'?col('#e6b06a',.6):wood(),grip:s||r?steel():z||id==='sweets'?gold():wood(),leg:s||r?steel():z?col(z.leg,.42):wood()}};
@@ -64,6 +65,8 @@ export const kaden=({put,box,turn,tube,ball,mat,col,tex,wood,pad,look=()=>null})
       const bz=.13,bx=.045;put(g,box(.20,.016,.26,.008,l.id==='studio'?col('#e9e2d2',.6):col('#edc98a',.7)),bx,T+.008,bz);const ca=turn([[0,0],[.010,.004],[.027,.12,.012],[0,.13]],col('#ea8a3c',.6),16);put(g,ca,bx-.035,T+.040,bz-.06,{r:[PI/2,0,.12]});for(let i=0;i<3;i++)put(g,turn([[0,0],[.022,0,.004],[.022,.012,.004],[0,.012]],col('#ef9a4c',.6),16),bx+.05,T+.016,bz-.06+i*.05);
       // 奥の調味料
       for(const[x,c,h]of[[-.58,'#f6ecd6',.10],[-.50,'#cf6f50',.085]]){put(g,turn([[0,0],[.030,0,.006],[.030,h,.008],[0,h]],col(c,.4),18),x,T,-.21);put(g,turn([[0,h],[.026,h,.004],[.024,h+.028,.008],[0,h+.028]],l.grip,18),x,T,-.21)}
+      // 踏み台（お料理の間だけ出す）
+      const q=live(g);put(q,box(.36,.032,.27,.014,l.T),0,STEP-.016,0);for(const s of[-1,1])put(q,box(.030,STEP-.03,.24,.008,l.grip),s*.145,(STEP-.03)/2,0);put(q,box(.27,.026,.15,.010,l.T),0,STEP*.48,.02);q.visible=false;g.userData.step=q;
       g.userData.pot=[P,Y+.12,pz];g.userData.cook=v=>{fl.visible=v>0;on.visible=!v;off.visible=!!v;gl.emissiveIntensity=v?.8:0};g.userData.stir=a=>{soup.rotation.y=a};return g},
     // テレビ：低い台の上の、レトロな形
     tv(id){const l=kit(id),r=l.id==='real',s=l.id==='studio'||r,g=new Group,W=1.10,D=.40,h=.40;g.add(contact(W,D,false,.55));for(const x of[-1,1])for(const z of[-1,1])put(g,turn([[0,0],[.017,0,.006],[.028,.14],[0,.14]],l.leg,16),x*(W/2-.09),0,z*(D/2-.07));put(g,box(W,h-.13,D,.03,s&&!r?l.B:l.zip||l.id==='sweets'?l.T:wood()),0,.13+(h-.13)/2,0);

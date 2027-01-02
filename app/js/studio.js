@@ -268,9 +268,11 @@ st.addEventListener('input',e=>{const k=e.target.dataset.e;if(!k||!W)return;if(t
 st.addEventListener('change',e=>{if(e.target.dataset.e)touching=''});
 // ---- 読みこみ
 document.addEventListener('change',async e=>{const k=e.target.dataset?.s;if(!k)return;const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
-  if(k==='zip'){open(`<div class="fit" id="ld" style="width:150px">${mascot()}</div><h2>中身を見ているよ</h2><p class="sub">${esc(fs[0].name)}</p>`,{mid:1});const t=setInterval(()=>act($('#ld'),'nod'),900);
-    try{await loadStudio();pend=await openPack(fs[0]);pend.file=fs[0].name;await packSheet()}catch(x){close();oops(x,'読みこめませんでした')}finally{clearInterval(t)}return}
+  if(k==='zip')return zipIn(fs[0]);
   if(k==='img')await addImages(fs,e.target.dataset.role||(view==='edit'?cat:view==='lib'?'AUTO':'CHAR'))});
+// ZIPの中身を見分けて、受け取りの画面を出す（「3Dの姿」の画面にZIPを入れた時も、ここに来る）
+async function zipIn(f){open(`<div class="fit" id="ld" style="width:150px">${mascot()}</div><h2>中身を見ているよ</h2><p class="sub">${esc(f.name)}</p>`,{mid:1});const t=setInterval(()=>act($('#ld'),'nod'),900);
+    try{await loadStudio();pend=await openPack(f);pend.file=f.name;await packSheet()}catch(x){close();oops(x,'読みこめませんでした')}finally{clearInterval(t)}}
 // iPadの写真などの、長い英数字だけの名前は、役割の名前に置きかえる
 const okName=(n,role)=>/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(n)||!n?ROLES[role]||'画像':n.slice(0,40);
 async function addImages(fs,role){const auto=role==='AUTO';if(auto)role='OTHER';let add=[],ng=0,oha=null;
@@ -284,6 +286,8 @@ async function addImages(fs,role){const auto=role==='AUTO';if(auto)role='OTHER';
 async function register(list,pack){favOn=false;const nw=[];for(const a of list){a.id=await assetId(a.blob,a.group||a.name);if(!assets.has(a.id)&&!nw.some(x=>x.id===a.id)){a.at=Date.now()+nw.length;a.pack=pack?.id||'';nw.push(a)}}
   await DB.addAll(nw,pack);for(const a of nw)assets.set(a.id,a);if(pack&&!packs.some(p=>p.id===pack.id))packs.push(pack);navigator.storage?.persist?.().catch(()=>{});return nw}
 async function packSheet(){const p=pend;
+  // 大きくひらいた3Dのお部屋で、お部屋ではない物を読みこんだ時は、お部屋を出てから見せる
+  if(window.room3Full&&!p.addon?.room)A.room3x();
   if(p.mate){pend=null;return mateSheet(p.mate)}
   if(p.addon&&!p.loose&&!p.assets.length){close();pend=null;return takeGift(p)}
   if(p.loose){p.on=new Set();p.role='AUTO';return looseSheet()}

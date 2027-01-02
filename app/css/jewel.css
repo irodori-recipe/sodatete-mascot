@@ -37,3 +37,4 @@
 @keyframes fcv{to{transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.fcs .fcp,.fcs .fcv{animation:none}}
 @media (orientation:landscape) and (max-height:520px){.fcs{width:210px}.fct{font-size:52px}}
+.lvj{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;font-size:17px}.reward .lvj{font-size:26px}

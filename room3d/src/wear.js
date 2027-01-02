@@ -92,6 +92,6 @@ const D={
   ...D6,
 };
 // room.js の「テーマ」と同じ形でわたす。kind:'std'
-// ベッドでは服をぬぐ。パジャマは着たまま、くつだけぬぐ
+// ベッドとお風呂では服をぬぐ。パジャマは着たまま、くつだけぬぐ
 const PJ=['outfit-roomwear'];
-export const clothes={names:Object.keys(D),wear(n,M){const K=drape(kit(M),M);D[n](K,M);for(const m of K.out){const b=m.userData.bone;(b?M.B[b]:M.g).add(m);m.traverse(e=>{e.userData.of=n})}if(K.hide)K.hide.visible=false;return{lap:K.lap,step({bed,busy,s=0}){for(const m of K.out)m.visible=!bed&&!(busy&&m.userData.held)||bed&&(PJ.includes(n)&&!/^leg/.test(m.userData.bone||''));if(K.hide)K.hide.visible=!!bed;K.sit(s)},off(){if(K.hide)K.hide.visible=true;K.end()}}}};
+export const clothes={names:Object.keys(D),wear(n,M){const K=drape(kit(M),M);D[n](K,M);for(const m of K.out){const b=m.userData.bone;(b?M.B[b]:M.g).add(m);if(b==='head'&&/^head-(?!glasses|headphone)/.test(n))m.position.y+=M.K?.hy||0;m.traverse(e=>{e.userData.of=n})}if(K.hide)K.hide.visible=false;return{lap:K.lap,step({bed,bath,busy,s=0}){bed=bed||bath;for(const m of K.out)m.visible=!bed&&!(busy&&m.userData.held)||bed&&!bath&&(PJ.includes(n)&&!/^leg/.test(m.userData.bone||''));if(K.hide)K.hide.visible=!!bed;K.sit(s)},off(){if(K.hide)K.hide.visible=true;K.end()}}}};

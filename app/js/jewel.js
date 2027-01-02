@@ -23,7 +23,7 @@ function jwCount(s,k){return k==='ref'||k==='pet'||k==='rc'||k==='habit'||k==='o
 // いま受け取れるもの {key, coins}
 const jwWeeks=s=>Array.from({length:Math.floor(jwDays(s,'login')/JW.days)},(_,i)=>({key:'days:'+(i+1)*JW.days,coins:JW.week})).filter(x=>!s.ledger[x.key]);
 const jwTier=(s,t)=>{const n=jwCount(s,t[0]);return t[4].filter(([g])=>n>=g).map(([g,c])=>({key:`tr:${t[0]}:${g}`,coins:c})).filter(x=>!s.ledger[x.key])};
-const jwAll=s=>[...jwWeeks(s),...JW_TR.flatMap(t=>jwTier(s,t))],jwSum=L=>L.reduce((a,x)=>a+x.coins,0);
+const jwAll=s=>[...lvUps(s),...jwWeeks(s),...JW_TR.flatMap(t=>jwTier(s,t))],jwSum=L=>L.reduce((a,x)=>a+x.coins,0);
 // 作業の時間を足して、25分ごとのジュエルを数える。とちゅうの分は、つぎに持ちこす
 function jwWork(min){const L=S.ledger;L.focus=(L.focus||0)+Math.max(0,Math.floor(min));const n=Math.floor(L.focus/JW.unit)-(L.focusp||0);if(n<=0)return gain({});L.focusp=(L.focusp||0)+n;
   const a=gain({key:'work:'+dayKey(),coins:JW.focus});return merge(a,gain({coins:(n-(a.coins?1:0))*JW.more}))}
@@ -39,6 +39,7 @@ if(typeof window!=='undefined'&&typeof A!=='undefined')(()=>{
   function jewels(keep){const L=jwAll(S),d=jwDays(S,'login'),left=JW.days-d%JW.days,w=jwWeeks(S),m=(S.ledger.focus||0)%JW.unit;
     open(top_('ジュエルをためる')+`<div class="jwh">${coin}<b>${S.coins}</b><span>100こで、ガチャを1回まわせます</span></div>
     ${L.length?`<button class="btn pri wide" data-a="jwget">${coin} ${jwSum(L)}こ、まとめて受け取る</button>`:''}
+    ${lvUps(S).length?`<div class="card"><h2>レベルアップのごほうび</h2><div class="row bgr"><p class="sub">レベルが1上がるごとに +${LV_JEWEL[0]}、称号がふえるレベルは +${LV_JEWEL[1]}。<br>これまでに上がったぶんも、受け取れます。</p><button class="btn pri sm" style="white-space:nowrap;flex:none" data-a="jwget:lvup">${J(jwSum(lvUps(S)))} 受け取る</button></div></div>`:''}
     <div class="card"><h2>今日のぶん</h2><div class="jwl">${day(done('login'),'home','アプリをひらく','',25)}${day(done('pet'),'heart',`${esc(nm())}をなでる`,'ホームで、相棒をさわってね',JW.pet,done('pet')?'':'jwhome')}${day(done('diary'),'pen',ut('ふりかえりを書く','日記を書く'),'ひとことでも大丈夫',JW.diary,'reflect')}${day(done('work'),'clock','作業タイマーで25分','勉強や家事、作業のおともに',JW.focus,'focus')}${day(done('habit'),'stamp','習慣のスタンプを押す','自分で決めた習慣を、ひとつできたら',25,'habits')}${day(done('osk'),'oshi','推し活を書く','見た・聴いただけでも大丈夫',JW.oshi,'oshi')}${day(done('pack'),'bag','持ち物をチェックする','リストの1つめで、もらえるよ',JW.pack,'packs')}${day(done('cook'),'pot','キッチンで料理をつくる',`${esc(nm())}に差し入れてね`,10,'kitchen')}${day(done('koro'),'koro','ころころおやつで遊ぶ','15こ以上落とした回',10,'koro')}${day(done('stream'),ut('mic','pen'),ut('配信をする・ふりかえりを書く','日記を書いたおまけ'),ut('どちらかで、1日1回','日記と一緒に受け取れます'),50)}${day(done('prep'),'cal',ut('配信の予定や準備をする','予定をいれる'),'',25,ut('streams','addrem'))}</div><p class="sub">日付が変わると、また受け取れます。</p></div>
     <div class="card"><h2>もっとためたい日は</h2><p>作業タイマーは、<b>25分ごとに +${JW.more}</b>。何回でも受け取れます。</p><button class="btn wide" data-a="focus">${ic('clock')}作業タイマーをひらく</button><p>キッチンの料理は、2品目が +5、3品目からは +2。<b>ひらめきレシピ</b>を見つけると、さらに +10。</p><button class="btn wide" data-a="kitchen">${ic('pot')}キッチンをひらく</button><p>ころころおやつは、2回目が +5、3回目からは +2。大きいおやつを<b>はじめて作る</b>と +10。</p><button class="btn wide" data-a="koro">${ic('koro')}ころころおやつをひらく</button></div>
     <div class="card"><h2>通算の来店</h2><p><b class="jwn">${d}</b>日 来てくれました</p><i class="bar jwb"><i style="width:${(d%JW.days)/JW.days*100}%"></i></i><div class="row bgr"><p class="sub">${JW.days}日ごとに +${JW.week}。あと${left}日<br>お休みしても、日数は減りません。</p>${w.length?`<button class="btn pri sm" data-a="jwget:days">${J(jwSum(w))} 受け取る</button>`:''}</div></div>
@@ -72,7 +73,7 @@ if(typeof window!=='undefined'&&typeof A!=='undefined')(()=>{
   window.jwNow=()=>S.fc?`<button class="note" data-a="focus" data-fcn>${ic(S.fc.m==='rest'?'cup':'clock')}<div><small>${S.fc.m==='rest'?'ひと休み中':S.fc.end?'作業中':'作業を止めています'}</small><strong data-fct>${tmClock(fleft())}</strong></div>${ic('next')}</button>`:'';
   TOOLS[0][1].push(['focus','desk','作業タイマー',()=>S.fc?'!':'']);
   Object.assign(A,{jewels(){jewels()},focus(){focus()},jwhome(){close();tab='home';render();toast(nm()+'をなでてみて','さわると、よろこぶよ','sway')},
-    jwget(k){const L=!k?jwAll(S):k==='days'?jwWeeks(S):jwTier(S,JW_TR.find(t=>t[0]===k));if(!L.length)return;const r=merge(...L.map(gain));jewels(1);reward(r,k==='days'?'いつも来てくれて、ありがとう！':'がんばったぶん、うけとってね！');burst(innerWidth/2,innerHeight*.4,16)},
+    jwget(k){const L=!k?jwAll(S):k==='lvup'?lvUps(S):k==='days'?jwWeeks(S):jwTier(S,JW_TR.find(t=>t[0]===k));if(!L.length)return;const r=merge(...L.map(gain));jewels(1);reward(r,k==='days'?'いつも来てくれて、ありがとう！':'がんばったぶん、うけとってね！');burst(innerWidth/2,innerHeight*.4,16)},
     fclen(n){len=+n;focus(1)},fcgo(){begin('work',len)},fcrest(){begin('rest',5)},
     fcstop(){const f=S.fc;if(!f)return focus();if(f.end){f.left=fleft();f.end=0}else{f.end=Date.now()+f.left;run()}save();focus(1);wake()},fcend(){fin(false)}});
   document.addEventListener('submit',async e=>{const f=e.target;if(f.dataset.f!=='jword')return;const t=f.w.value;if(!jwNorm(t))return toast('あいことばを入れてね','','tilt');
