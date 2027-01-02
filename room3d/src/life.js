@@ -224,7 +224,7 @@ export function life(M,rm,FT,o,ar,ext){
       const fold=ph==='hop'?ease((u-.35)/.6):1-ease(u/.6),sit=hop.lie||hop.st?0:fold;g.rotation.x=hop.lie?-PI/2*fold:0;gape=.6;p={legL:[-1.42*sit,.1,0],legR:[-1.42*sit,-.1,0],armL:[.42,.02,.12],armR:[.42,.02,.12]};
       if(u>=1){if(ph==='hop'){start();if(next){const n=next;next=null;go(...n)}}else{const n=next??['rest'];next=null;begin(...n)}}
     }else{
-      const a=A[act];p=a.pose.call(a,t,dt)??{};if(p.joy!==undefined)joy=p.joy;if(p.shut)shut=1;if(p.gape!==undefined)gape=p.gape;if(o.pose&&!sp.lie)p=posed(p);g.rotation.x=sp.lie?-PI/2:p.tip??0;if(sp.seat)y=sp.seat.y;lift=p.lift??0;y+=base=p.base??0;
+      const a=A[act];p=a.pose.call(a,t,dt)??{};if(p.joy!==undefined)joy=p.joy;if(p.shut)shut=1;if(p.gape!==undefined)gape=p.gape;if(o.pose&&!sp.lie)p=posed(p);if(o.freeze&&act==='rest'){p={armL:REST,armR:REST};joy=0;shut=0;gape=null;hi=0;chat=0;blink=1}g.rotation.x=sp.lie?-PI/2:p.tip??0;if(sp.seat)y=sp.seat.y;lift=p.lift??0;y+=base=p.base??0;
       g.rotation.y+=turn(g.rotation.y,sp.r+(p.turn??0))*(1-exp(-dt*(p.live?30:10)));
       const sd=p.side??0;const fo=adv=p.fore??0;g.position.x=(sp.seat??sp.near).x+cos(sp.r)*sd+sin(sp.r)*fo;g.position.z=(sp.seat??sp.near).z-sin(sp.r)*sd+cos(sp.r)*fo;
       if((o.auto||a.once)&&t>a.dur&&!next)go(o.auto?(a.then&&find(a.then)?a.then:pick()):'rest');
@@ -232,7 +232,7 @@ export function life(M,rm,FT,o,ar,ext){
     if(hi>0){hi=max(0,hi-dt);shut=0;joy=1;gape=1;if(ph==='do'&&!sp.lie&&!Object.keys(hold).some(n=>hold[n].visible)){p={...p,armL:[.42,.10+sin(t*11)*.11,.12]};if(!sp.seat)lift+=abs(sin(hi*7))*.10*min(1,hi)}}
     g.position.y=mix(g.position.y-extra,y,air?1:k);extra=lift;g.position.y+=lift;
     wear(p,k);
-    still+=dt;const br=sin(still*1.9);B.chest.scale.set(1+br*.008,1+br*.010,1+br*.014);{const q=M.K?.hs||1;B.head.scale.set(q/(1+br*.008),q/(1+br*.010),q/(1+br*.014))}
+    const fz=o.freeze&&ph==='do'&&act==='rest';if(!fz)still+=dt;const br=fz?0:sin(still*1.9);B.chest.scale.set(1+br*.008,1+br*.010,1+br*.014);{const q=M.K?.hs||1;B.head.scale.set(q/(1+br*.008),q/(1+br*.010),q/(1+br*.014))}
     M.sway(still,lift,ph==='walk'?sin(wt*11.5):0);if(M.tail)M.tail.visible=!lying();tucked(lying()||!!o.dip); // しっぽは、ふとんやお湯の中へ
     blink-=dt;if(blink<-.16)blink=2+Math.random()*3.2;{chat=max(0,chat-dt);const to=chat>0&&!shut?talk(still):gape??(shut?0:M.base),v=M.open+(to-M.open)*(1-exp(-dt*20));M.say(abs(v-to)<.004?to:v)}
     M.swap(joy?'joy':shut&&M.eyes[0].scale.y<.022?'nap':0);const c=shut?.10:blink<0?max(.09,abs(blink+.08)/.08):1;M.eyes.forEach(e=>{e.scale.y+=((M.K.tall||.098)*c-e.scale.y)*(shut?k:1)});

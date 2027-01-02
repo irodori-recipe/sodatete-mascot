@@ -150,7 +150,7 @@ function tick(t){
     till=t+300;
   }else if(zm>0&&!gaze&&!pan&&!free()){const k=1-Math.exp(-dt*5),p=look(),d=p.map((v,i)=>(v-c.target.getComponent(i))*k);const v=new Vector3(...d);c.target.add(v);S.c.position.add(v)}
   if(photo){c.target.clamp(LO,HI)}
-  c.update();cutaway(dt);{const a=c.getAzimuthalAngle();if(!held&&!go&&!gaze&&Math.abs(wrap(a,seenAz))<.002&&Math.abs(wrap(a,L.cam))>.05)L.look(a);seenAz=a}
+  c.update();cutaway(dt);{const a=c.getAzimuthalAngle();if(!held&&!go&&!gaze&&Math.abs(wrap(a,seenAz))<.002&&!(opt.freeze&&hatSet)){if(Math.abs(wrap(a,L.cam))>.05)L.look(a);if(opt.freeze)hatSet=true}seenAz=a}
 book?.step(dt);
   S.r.render(S.s,S.c);
   if(baked){M.body.castShadow=true;shade(true,false);baked=false}
@@ -306,14 +306,14 @@ const paper=()=>{const[b,ink]=backs(ph.bg,st.time,opt.place);cv.style.background
   const e=$('#cap'),h=Math.min(cv.clientWidth,cv.clientHeight),r=cv.parentNode;e.hidden=!ph.name;if(ph.name){const w=words();e.children[0].textContent=w[0];e.children[1].textContent=w[1];e.style.cssText=`left:${cv.offsetLeft+h*.045}px;bottom:${r.clientHeight-cv.offsetTop-cv.clientHeight+h*.04}px;font-size:${h*.045}px;color:${ink[0]};text-shadow:0 0 .35em ${ink[1]},0 0 .12em ${ink[1]}`}};
 const pmarks=()=>{$$('[data-p]').forEach(b=>b.setAttribute('aria-pressed',ph[b.dataset.p]===b.dataset.v));$('#name1').setAttribute('aria-pressed',ph.name)};
 const setPose=v=>{ph.pose=opt.pose=v;opt.auto=wasAuto&&!v;if(v&&v!=='look'&&L.act!=='rest'&&!(L.act==='sofa'&&L.phase==='do'))L.go('rest');pmarks();wake()};
-const camera=on=>{if(edit)return;photo=on;if(!on)body.classList.remove('hatm');off.set(0,0,0);body.classList.toggle('photo',on);c.enablePan=on;c.minDistance=on?2.6:2.4;turned=false;go=null;cam('all');grip();
+const camera=on=>{if(edit)return;photo=on;if(!on){body.classList.remove('hatm');opt.freeze=false}off.set(0,0,0);body.classList.toggle('photo',on);c.enablePan=on;c.minDistance=on?2.6:2.4;turned=false;go=null;cam('all');grip();
   if(on){wasAuto=opt.auto;Object.assign(ph,{pose:'',bg:'room',name:false});cv.style.setProperty('--ra',SHAPE[ph.shape][0]/SHAPE[ph.shape][1]);$('#pt').textContent=matchMedia('(pointer:coarse)').matches?'指1本で回す、2本で大きさと位置':'ドラッグで回す、ホイールで大きさ、右ボタンで位置';pmarks()}
   else{opt.pose='';opt.auto=wasAuto;opt.eye=null;cv.style.background='';$('#cap').hidden=true}
   marks();W=0;wake();(on?$('#shot'):$('#photo')).focus({preventScroll:true})};
 $$('[data-p]').forEach(b=>{b.onclick=()=>{const k=b.dataset.p,v=b.dataset.v;if(k==='pose')return setPose(v);ph[k]=v;if(k==='shape')cv.style.setProperty('--ra',SHAPE[v][0]/SHAPE[v][1]);else paper();pmarks();wake()}});
 $('#name1').onclick=()=>{ph.name=!ph.name;pmarks();paper()};
-const hatShow=()=>{$('#hatb').hidden=!hatFix()},hatMarks=v=>$$('[data-hat]').forEach(e=>{const i=+e.dataset.hat;e.value=v[i];e.nextElementSibling.textContent=i===2?v[i]+'%':(v[i]>0?'+':'')+v[i]}),hatPut=v=>{host.hat.set(v);hatMarks(v);hatFix();shade(true,true);wake()};
-$('#hatb').onclick=()=>{camera(true);if(!photo)return;body.classList.add('hatm');hatMarks(host.hat.get());$('[data-k="cam"][data-v="near"]').click();setPose('look');if(L.act!=='rest')L.go('rest');$('#hatx').focus({preventScroll:true})};$('#hatx').onclick=()=>camera(false);
+let hatSet=false;const hatShow=()=>{$('#hatb').hidden=!hatFix()},hatMarks=v=>$$('[data-hat]').forEach(e=>{const i=+e.dataset.hat;e.value=v[i];e.nextElementSibling.textContent=i===2?v[i]+'%':(v[i]>0?'+':'')+v[i]}),hatPut=v=>{host.hat.set(v);hatMarks(v);hatFix();shade(true,true);wake()};
+$('#hatb').onclick=()=>{camera(true);if(!photo)return;body.classList.add('hatm');hatMarks(host.hat.get());$('[data-k="cam"][data-v="near"]').click();opt.auto=false;opt.freeze=true;hatSet=false;if(L.act!=='rest')L.go('rest');$('#hatx').focus({preventScroll:true})};$('#hatx').onclick=()=>camera(false);
 $$('[data-hat]').forEach(e=>{e.oninput=()=>{const v=[...host.hat.get()];v[+e.dataset.hat]=+e.value;hatPut(v)};e.onchange=()=>host.hat.keep()});
 $('#hat0').onclick=()=>{hatPut([0,0,100]);host.hat.keep()};hatShow();
 $('#photo').onclick=()=>camera(true);$('#px').onclick=()=>camera(false);
