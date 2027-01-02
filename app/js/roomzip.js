@@ -27,9 +27,11 @@ async function read3(z,root,n,kind,no){const f=z.entries.find(x=>x.name===(root+
 const roomWear=()=>Object.values(S.equip||{}).flatMap(id=>typeof id==='string'&&/^(outfit|head|acc)-[a-z]+$/.test(id)?['std:'+id]:typeof id==='string'&&id?wearOf3(id):[]);
 function wearOf3(id){for(const k in W3)for(const w of W3[k].wear)if(w.replace('-',`-${k}-`)===id)return[k+':'+w];
   const l=Object.values(RMZ).flatMap(z=>{const m=id.split('-'+z.addon+'-');return m.length===2&&z.wear.includes(m[1])?[z.key+':'+m[1]]:[]});return l.length?l:/^(outfit|head|acc)-gift-/.test(id)?['std:'+id]:[]}
+// 3Dの部品への読みこみは、1つにつき1回。読みこみ中にもう一度たのまれたら、同じ読みこみが終わるのを待つ（待たないと、木の家具のまま置かれてしまう）
+const once3=(q,f)=>q.in3===q.ver?q.job3:(q.in3=q.ver,q.job3=f());
 // 使うテーマだけを、3Dの部品に読みこませる。こわれていて読めない時は、木のカフェの家具で代わりにする
 async function roomThemes(L,deco,wear){const want=new Set([...Object.values(deco).map(v=>String(v).split('-')[0]),...wear.map(w=>w.split(':')[0])]);
-  for(const k of want)if(W3[k]&&W3[k].in3!==W3[k].ver){const q=W3[k];q.in3=q.ver;try{await L.wear(k,await q.bin.arrayBuffer())}catch(e){console.warn(e);delete W3[k];toast('服の3Dを読みこめなかったよ','もう一度、ZIPを読みこんでみてね','tilt')}}
-  for(const k of want){const z=RMZ[k];if(!z||z.in3===z.ver)continue;z.in3=z.ver;try{await L.theme(k,await z.model.arrayBuffer(),{[k+'-out']:{src:z.src[k+'-out'],lit:z.lit},[k+'-frame']:{src:z.src[k+'-frame'],crop:z.crop}})}catch(e){console.warn(e);toast('3Dの家具を読みこめなかったよ','もう一度、ZIPを読みこんでみてね。それまでは、木の家具を置いておくね','tilt')}}}
+  for(const k of want){const q=W3[k];if(q)await once3(q,async()=>{try{await L.wear(k,await q.bin.arrayBuffer())}catch(e){console.warn(e);delete W3[k];toast('服の3Dを読みこめなかったよ','もう一度、ZIPを読みこんでみてね','tilt')}})}
+  for(const k of want){const z=RMZ[k];if(z)await once3(z,async()=>{try{await L.theme(k,await z.model.arrayBuffer(),{[k+'-out']:{src:z.src[k+'-out'],lit:z.lit},[k+'-frame']:{src:z.src[k+'-frame'],crop:z.crop}})}catch(e){console.warn(e);toast('3Dの家具を読みこめなかったよ','もう一度、ZIPを読みこんでみてね。それまでは、木の家具を置いておくね','tilt')}})}}
 // もらった相棒の頭を、3Dの部品に読みこませる。読めない時は、いままでどおり、めめのお部屋に遊びに来た形にする
-async function mate3(L,id){const q=M3[id];if(!q||q.in3===q.ver)return;q.in3=q.ver;try{await L.mate(id,await q.bin.arrayBuffer())}catch(e){console.warn(e);delete M3[id];toast('相棒の3Dを読みこめなかったよ',S.mine.some(m=>m.id===id&&m.gift)?'もう一度、相棒のZIPを読みこんでみてね':'「相棒をかえる」の「直す」から、3Dをつけ直してみてね','tilt')}}
+async function mate3(L,id){const q=M3[id];if(q)await once3(q,async()=>{try{await L.mate(id,await q.bin.arrayBuffer())}catch(e){console.warn(e);delete M3[id];toast('相棒の3Dを読みこめなかったよ',S.mine.some(m=>m.id===id&&m.gift)?'もう一度、相棒のZIPを読みこんでみてね':'「相棒をかえる」の「直す」から、3Dをつけ直してみてね','tilt')}})}

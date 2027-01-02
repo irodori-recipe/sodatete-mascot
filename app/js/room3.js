@@ -28,20 +28,20 @@ if(typeof A!=='undefined')(()=>{
         photo:c=>postSheet({title:'写真が撮れたよ',name:`${n}のお部屋_${dayKey()}`,text:()=>[`${pSafe(n)}のお部屋で、写真を撮りました📷`,'#そだマス'+(S.ptag&&S.ptag!=='#そだマス'?' '+S.ptag:'')].join('\n\n'),make:async()=>[c]}),
         poke(){window.jwPet?.();if(room3Full||!mine())return;speak(fill(pick(L_().tap)));window.voSay?.(say)}});
       if(!live3.ok)throw new PackError('この端末では、3Dを表示できませんでした');live3.name=n;live3.mate=who;live3.mv=ver;live3.deco=look;window.room3Now=live3;if(!room3Full)$('#r3slot')?room3Place():room3Park()}
-    catch(e){drop();box().innerHTML='';broken=true;full(false);if(tab==='home')render(1);oops(e,'3Dのお部屋をひらけませんでした')}finally{busy=false}}
+    catch(e){drop();box().innerHTML='';broken=true;full(false);box().hidden=true;if(tab==='home')render(1);oops(e,'3Dのお部屋をひらけませんでした')}finally{busy=false}}
   // 大きくひらいたお部屋から、家具をえらぶ。閉じたら、新しい家具でひらき直す
   function room3Pick(){A.moyou();const t=setInterval(()=>{if($('.ov'))return;clearInterval(t);if(room3Full&&live3&&live3.deco!==deco3()){drop();start().then(()=>$('#r3-pick')?.focus({preventScroll:true}))}},250)}
   const L_=()=>L();
   function full(on){window.room3Full=on;$('#app').classList.toggle('r3',on);for(const e of['#hud','#view','#nav','#mini'])$(e).inert=on;if(on){$('#studio').after(box());box().hidden=false}live3?.mini(!on)}
   // ホームを描き直す時は、3Dの画面をいったん外へよけて、新しいホームへもどす
-  window.room3Park=()=>{if(room3Full)return;const b=box();if(b.parentNode!==$('#app'))$('#studio').after(b);b.hidden=true;clearTimeout(bye);if(live3)bye=setTimeout(drop,6e4)};
+  window.room3Park=()=>{if(room3Full)return;const b=box();if(b.parentNode!==$('#app'))$('#studio').after(b);b.hidden=true;clearTimeout(bye);if(live3)bye=setTimeout(()=>{if(!room3Full)drop()},6e4)};
   window.room3Place=()=>{const s=$('#r3slot');if(room3Full||!s)return;clearTimeout(bye);// 模様がえの画面をひらいている間は待って、閉じてから新しい家具に置きかえる
     if(live3&&(live3.name!==name()||live3.mate!==mate()||live3.mv!==mv()))drop();if(live3&&live3.deco!==deco3()){if($('.ov')){clearTimeout(later);later=setTimeout(()=>{if(live3)room3Place()},300)}else drop()}s.append(box());box().hidden=false;if(live3)suit(live3);start()};
   Object.assign(A,{home3(){kind=room3Home()?'2d':'3d';broken=false;try{localStorage.setItem(KIND,kind)}catch{}if(kind==='2d')drop();render(1);$('[data-a=home3]')?.focus({preventScroll:true})},
   r3zoom(){live3?.near()},
   // ホームの「模様がえ」から：お部屋を大きくひらいて、家具の一覧を出す
   async room3list(){A.room3();while(busy)await new Promise(r=>setTimeout(r,80));if(room3Full)live3?.list()},
-  room3(){if(room3Full||!room3On())return;window.voStop?.();full(true);start();$('#r3-home')?.focus({preventScroll:true})},
+  room3(){if(room3Full||!room3On())return;window.voStop?.();clearTimeout(bye);full(true);start();$('#r3-home')?.focus({preventScroll:true})},
   room3x(){if(!room3Full)return;full(false);if(tab==='home')render(1);else room3Park();$('[data-a=room3],#nav [data-a=room]')?.focus({preventScroll:true})}});
   render(1);
 })();
