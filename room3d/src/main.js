@@ -32,6 +32,8 @@ let S;
 try{S=stage(cv)}catch(e){console.warn(e);$('#msg').textContent='この端末では、3Dを表示できませんでした。';$('#home').onclick=()=>host.close();return{ok:false,mini(){},close(){root.replaceChildren()}}}
 const M=mate(host.mate,{line:1,kind:kindOf(host.mate)});let rm=room(true,['home'],host.deco,()=>wake?.(),host.fin?structuredClone(host.fin):null);const FT=foot(),c=new OrbitControls(S.c,cv),st={time:(h=>h<5||h>=19?'night':h<10?'morn':h<16?'day':'eve')(new Date().getHours()),cam:'all'};
 M.line.forEach(l=>{l.visible=false});const WR=wearOf(M);WR.dress(host.wear||[]);
+// 頭の飾り・帽子の位置。[高さ, 前後, 大きさ%]。相棒と飾りの組ごとに覚える（host.hat があるときだけ）
+const hats=()=>host.hat?M.B.head.children.filter(m=>/^head-/.test(m.userData.of||'')):[],hatFix=()=>{const L=hats(),v=L.length?host.hat.get():[0,0,100],k=v[2]/100;for(const m of L){const p=m.userData.p0??=m.position.clone(),s=m.userData.s0??=m.scale.clone();m.position.set(p.x*k,.56+(p.y-.56)*k+v[0]*.02,p.z*k+v[1]*.02);m.scale.copy(s).multiplyScalar(k)}return L.length};
 S.s.add(M.g,rm.g,FT);
 Object.assign(c,{enablePan:false,enableDamping:true,dampingFactor:.12,minDistance:2.4,maxDistance:60,minPolarAngle:.35,maxPolarAngle:1.53,rotateSpeed:.85});
 // pan＝2本指で、見る場所を自分で決めている間。めめを追いかけるのをやめる
@@ -133,7 +135,7 @@ function tick(t){
   last=t;
   if(!fit())return;
   if(photo){opt.eye=S.c.position;if(free()){off.set(0,0,0);off.fromArray(eye()).negate().add(c.target)}}
-  const e=L.step(calm&&L.phase==='do'&&L.act!=='out'&&L.act!=='steps'?0:dt);if(jump){jump=false;travel(opt.dest||(opt.place==='home'?'yard':'home'))}WR.step({bed:L.lying,bath:opt.place==='bath',busy:Object.values(rm.hand).some(h=>h.visible),night:opt.night,t:sway});
+  const e=L.step(calm&&L.phase==='do'&&L.act!=='out'&&L.act!=='steps'?0:dt);if(jump){jump=false;travel(opt.dest||(opt.place==='home'?'yard':'home'))}WR.step({bed:L.lying&&L.NEED[L.act]==='bed',bath:opt.place==='bath',busy:Object.values(rm.hand).some(h=>h.visible),night:opt.night,t:sway});
   if(!calm){rm.sway(sway+=dt);if(opt.place==='home')dawn.drift(sway);mist?.step(sway,S.c)}
   if(ar.drag&&moved){moved=false;rm.it[ar.drag.k].userData.push?.(.16);if(ar.drag.k!=='rug'&&!WALL[ar.drag.k]&&!CEIL[ar.drag.k]){if(t-sv>110){sv=t;L.survey();L.dodge()}else moved=true}shade(true,(opt.night&&ar.drag.k==='lamp'||opt.morn&&ar.drag.k==='window')&&fr%5===0)}
   // めめの影：動いている間は毎回、じっとしている時は時々
@@ -161,7 +163,7 @@ function tap(x,y){
   if(gaze)return peek();
   const r=cv.getBoundingClientRect();mouse.set((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2);ray.setFromCamera(mouse,S.c);
   const p=M.g.position,q=(b)=>ray.ray.intersectBox(b,hit)?hit.distanceTo(S.c.position):1e9;
-  if(L.lying){const v=L.at('bed',0,.85,-.1);mb.min.copy(v).addScalar(-.42);mb.max.copy(v).addScalar(.42)}else{mb.min.set(p.x-.36,p.y,p.z-.36);mb.max.set(p.x+.36,p.y+1.3,p.z+.36)}
+  if(L.lying){const v=L.at(L.NEED[L.act],0,.85,-.1);mb.min.copy(v).addScalar(-.42);mb.max.copy(v).addScalar(.42)}else{mb.min.set(p.x-.36,p.y,p.z-.36);mb.max.set(p.x+.36,p.y+1.3,p.z+.36)}
   let best=q(mb),who='meme';
   const h=ar.pick(mouse.x,mouse.y,S.c);if(h&&(h.k!=='rug'||opt.place!=='home')&&h.d<best){best=h.d;who=h.k}
   if(who==='meme'&&best<1e9){host.poke?.();if(!small&&!photo)menu(true);return L.poke()}menu(false);
@@ -304,12 +306,16 @@ const paper=()=>{const[b,ink]=backs(ph.bg,st.time,opt.place);cv.style.background
   const e=$('#cap'),h=Math.min(cv.clientWidth,cv.clientHeight),r=cv.parentNode;e.hidden=!ph.name;if(ph.name){const w=words();e.children[0].textContent=w[0];e.children[1].textContent=w[1];e.style.cssText=`left:${cv.offsetLeft+h*.045}px;bottom:${r.clientHeight-cv.offsetTop-cv.clientHeight+h*.04}px;font-size:${h*.045}px;color:${ink[0]};text-shadow:0 0 .35em ${ink[1]},0 0 .12em ${ink[1]}`}};
 const pmarks=()=>{$$('[data-p]').forEach(b=>b.setAttribute('aria-pressed',ph[b.dataset.p]===b.dataset.v));$('#name1').setAttribute('aria-pressed',ph.name)};
 const setPose=v=>{ph.pose=opt.pose=v;opt.auto=wasAuto&&!v;if(v&&v!=='look'&&L.act!=='rest'&&!(L.act==='sofa'&&L.phase==='do'))L.go('rest');pmarks();wake()};
-const camera=on=>{if(edit)return;photo=on;off.set(0,0,0);body.classList.toggle('photo',on);c.enablePan=on;c.minDistance=on?2.6:2.4;turned=false;go=null;cam('all');grip();
+const camera=on=>{if(edit)return;photo=on;if(!on)body.classList.remove('hatm');off.set(0,0,0);body.classList.toggle('photo',on);c.enablePan=on;c.minDistance=on?2.6:2.4;turned=false;go=null;cam('all');grip();
   if(on){wasAuto=opt.auto;Object.assign(ph,{pose:'',bg:'room',name:false});cv.style.setProperty('--ra',SHAPE[ph.shape][0]/SHAPE[ph.shape][1]);$('#pt').textContent=matchMedia('(pointer:coarse)').matches?'指1本で回す、2本で大きさと位置':'ドラッグで回す、ホイールで大きさ、右ボタンで位置';pmarks()}
   else{opt.pose='';opt.auto=wasAuto;opt.eye=null;cv.style.background='';$('#cap').hidden=true}
   marks();W=0;wake();(on?$('#shot'):$('#photo')).focus({preventScroll:true})};
 $$('[data-p]').forEach(b=>{b.onclick=()=>{const k=b.dataset.p,v=b.dataset.v;if(k==='pose')return setPose(v);ph[k]=v;if(k==='shape')cv.style.setProperty('--ra',SHAPE[v][0]/SHAPE[v][1]);else paper();pmarks();wake()}});
 $('#name1').onclick=()=>{ph.name=!ph.name;pmarks();paper()};
+const hatShow=()=>{$('#hatb').hidden=!hatFix()},hatMarks=v=>$$('[data-hat]').forEach(e=>{const i=+e.dataset.hat;e.value=v[i];e.nextElementSibling.textContent=i===2?v[i]+'%':(v[i]>0?'+':'')+v[i]}),hatPut=v=>{host.hat.set(v);hatMarks(v);hatFix();shade(true,true);wake()};
+$('#hatb').onclick=()=>{camera(true);if(!photo)return;body.classList.add('hatm');hatMarks(host.hat.get());$('[data-k="cam"][data-v="near"]').click();setPose('look');if(L.act!=='rest')L.go('rest');$('#hatx').focus({preventScroll:true})};$('#hatx').onclick=()=>camera(false);
+$$('[data-hat]').forEach(e=>{e.oninput=()=>{const v=[...host.hat.get()];v[+e.dataset.hat]=+e.value;hatPut(v)};e.onchange=()=>host.hat.keep()});
+$('#hat0').onclick=()=>{hatPut([0,0,100]);host.hat.keep()};hatShow();
 $('#photo').onclick=()=>camera(true);$('#px').onclick=()=>camera(false);
 $('#shot').onclick=async()=>{if(shooting||!fr||S.r.getContext().isContextLost())return;shooting=true;
   try{const[w,h]=SHAPE[ph.shape];L.wink();const pic=develop(S,w,h,...backs(ph.bg,st.time,opt.place),ph.name?words():null);
@@ -326,5 +332,5 @@ const close=()=>{if(dead)return;dead=true;home.rm.paint?.end();made.forEach(q=>q
 const mini=on=>{small=on;if(edit)mode(false);if(gaze)watch(false);if(photo)camera(false);menu(false);times(false);skies(false);tip.classList.remove('on');body.classList.toggle('r3s',on);cam('all');grip();marks();turned=false;W=0;wake()};
 mini(small);
 $('#pick').onclick=()=>mode(true,'list');
-return{ok:true,mini,close,list(){if(!small&&book&&!edit)mode(true,'list')},set(k){if(!book||small)return;if(!edit||tabNow!=='list')edit?tab('list'):mode(true,'list');choose(null);book.open('set');return choice('set',k)},redeco(d){if(!upOn())remake(d);book?.redraw()},get tab(){return edit?tabNow:''},get pan(){return pan},shut,talk(s){L.talk(s);wake()},dress(l){WR.dress(l);wake();shade(true,true)},get wear(){return WR.on},near(on=zm<=.5){cam(on?'near':'all');turned=false;off.set(0,0,0);go=goal(L.phase==='do'?side(L.act):undefined);marks();wake();return on},get zoom(){return zm},get book(){return book},get L(){return L},get ar(){return ar},get rm(){return rm},get place(){return opt.place},travel,cam:now,at(k){const v=L.bx[k].getCenter(new Vector3).project(S.c),r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},me(){const v=new Vector3(...eye());v.project(S.c);const r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},get edit(){return edit},get gaze(){return gaze},get photo(){return photo}}
+return{ok:true,mini,close,list(){if(!small&&book&&!edit)mode(true,'list')},set(k){if(!book||small)return;if(!edit||tabNow!=='list')edit?tab('list'):mode(true,'list');choose(null);book.open('set');return choice('set',k)},redeco(d){if(!upOn())remake(d);book?.redraw()},get tab(){return edit?tabNow:''},get pan(){return pan},shut,talk(s){L.talk(s);wake()},dress(l){WR.dress(l);hatShow();wake();shade(true,true)},get wear(){return WR.on},near(on=zm<=.5){cam(on?'near':'all');turned=false;off.set(0,0,0);go=goal(L.phase==='do'?side(L.act):undefined);marks();wake();return on},get zoom(){return zm},get book(){return book},get L(){return L},get ar(){return ar},get rm(){return rm},get place(){return opt.place},travel,cam:now,at(k){const v=L.bx[k].getCenter(new Vector3).project(S.c),r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},me(){const v=new Vector3(...eye());v.project(S.c);const r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},get edit(){return edit},get gaze(){return gaze},get photo(){return photo}}
 }

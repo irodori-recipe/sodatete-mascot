@@ -97,6 +97,8 @@
 /* 写真：絵をかく所が、そのまま写真の形になる */
 #room3 #r3-photo{position:absolute;left:96px;top:10px;z-index:2}
 #room3.edit #r3-photo,#room3.gaze #r3-photo,#room3 #r3-ph{display:none}
+#room3 #r3-hat{display:none}#room3.photo.hatm footer>#r3-ph{display:none}#room3.photo.hatm footer>#r3-hat{display:grid;gap:8px;justify-items:center;width:100%;max-width:420px;margin:0 auto}
+#room3.hatm #r3-hat .top{display:flex;align-items:center;gap:10px;width:100%}#room3.hatm #r3-hat .rpt{flex:1;margin:0;font-size:13px}#room3.hatm #r3-hat label{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.5em;align-items:center;gap:8px;width:100%;font-size:14px;min-height:40px}#room3.hatm #r3-hat input{width:100%;min-width:0;accent-color:#4b7d2c}#room3.hatm #r3-hat output{text-align:right}
 #room3.photo header,#room3.photo footer>:not(#r3-ph),#room3.photo #r3-look,#room3.photo #r3-photo,#room3.photo #r3-edit{display:none}
 #room3.photo{grid-template-rows:minmax(0,1fr) auto}
 #room3.photo .st{container-type:size;margin-top:max(12px,var(--top))}

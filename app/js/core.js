@@ -12,7 +12,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const nxOn=()=>{if(typeof window==='undefined'||!window.NEXT_TEST)return true;try{return localStorage.getItem('sodatete-app-test')==='1'}catch{return false}};
 // 描いた子は5人まで。もらった相棒は、べつに30人まで
 const mineCap=a=>{let n=0,g=0;return a.filter(m=>m.gift===true?g++<30:n++<5)};
-const FRESH=()=>({v:1,ready:false,user:'',comp:'jolly-green',mname:'',persona:'genki',status:'active',xp:0,coins:0,kake:0,rsoff:[],favs:[],ledger:{},furn:[],deco:{},owned:['outfit-salopette'],seen:[],equip:{outfit:'outfit-salopette',head:'',acc:''},streams:[],reminders:[],reflections:[],prep:PREP.map(p=>p[0]),mode:'auto',theme:{light:'00',dark:'00'},accent:{},draft:{},mine:[],...TOOL_FRESH()});
+const FRESH=()=>({v:1,ready:false,user:'',comp:'jolly-green',mname:'',persona:'genki',status:'active',xp:0,coins:0,kake:0,rsoff:[],favs:[],ledger:{},furn:[],deco:{},hat3:{},owned:['outfit-salopette'],seen:[],equip:{outfit:'outfit-salopette',head:'',acc:''},streams:[],reminders:[],reflections:[],prep:PREP.map(p=>p[0]),mode:'auto',theme:{light:'00',dark:'00'},accent:{},draft:{},mine:[],...TOOL_FRESH()});
 const str=(v,n=200)=>typeof v==='string'?v.slice(0,n):'';
 const okDT=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v)&&!isNaN(new Date(v));
 const num=v=>Number.isFinite(+v)&&+v>=0?Math.floor(+v):0;
@@ -62,6 +62,8 @@ function normalize(r){
   // お部屋の家具（番号）と、模様がえ {置く場所: 家具の番号}
   const fid_=v=>typeof v==='string'&&/^[a-z0-9]{2,20}-[a-z0-9]{2,20}$/.test(v);s.furn=[...new Set(Array.isArray(r.furn)?r.furn.filter(fid_):[])].slice(0,500);
   s.deco=Object.fromEntries(Object.entries(obj(r.deco)).filter(([k,v])=>/^[a-z]{2,12}$/.test(k)&&(v==='off'||fid_(v))).slice(0,40));
+  // 3Dの帽子や飾りの位置 {相棒|飾り: [高さ, 前後, 大きさ%]}
+  const hn=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)));s.hat3=Object.fromEntries(Object.entries(obj(r.hat3)).filter(([k,v])=>/^[a-z0-9-]{1,60}\|head-[a-z0-9-]{1,80}$/.test(k)&&Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)).slice(0,200).map(([k,v])=>[k,[hn(v[0],-30,20),hn(v[1],-20,20),hn(v[2],60,130)]]));
   return s;
 }
 let S,saveOK=true;
